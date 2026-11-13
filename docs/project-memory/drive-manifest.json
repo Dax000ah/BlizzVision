@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-03",
+  "updated": "2026-11-04",
   "manifest_drive_file_id": "1x-w4TxZImoTo5My9llTNu6avXI-SHqZc",
   "project_instructions_drive_file_id": "1SDaK1sk_0B2yu0gsQ6wQvxHNgSLj_-oV",
   "timezone": "America/Los_Angeles",
-  "installed_version": "0.11.5",
+  "installed_version": "0.11.9",
   "sync_policy": "Dated mirrors, updated during project work; no automatic or background synchronization. Google Docs offline availability has not been enabled through the connector.",
   "project_folder": {
     "success": true,
@@ -1284,6 +1284,63 @@
     "package": {
       "id": "1DE0sAj0uG3hvIS7mD4L0TsIfV5TNtNWR",
       "url": "https://drive.google.com/file/d/1DE0sAj0uG3hvIS7mD4L0TsIfV5TNtNWR/view"
+    }
+  },
+  "party_icons_2026_11_04": {
+    "version": "0.11.6",
+    "checkpoint_pushed": "71d25c9",
+    "default": "showPartyClassIcons=true",
+    "toggle": "Options > Map markers > Class icons above party/raid members",
+    "native": "GC-225 pending; friendly nameplate range/permission required",
+    "git": "New feature uncommitted after pushed 71d25c9",
+    "checks": "20 Lua 5.1 suites; structure; 32-file ZIP and both installed folders match source; 17,555 third-party files unchanged",
+    "install": "In-place exact source update: automatic review blocked clearing; no stale files, backups or SavedVariables writes",
+    "closeout": {
+      "id": "1LJLU7zppzXCKzHDyjemxupEbyg3kJkG0",
+      "url": "https://drive.google.com/file/d/1LJLU7zppzXCKzHDyjemxupEbyg3kJkG0/view"
+    },
+    "package": {
+      "id": "1YQCU4urKqH0jVcm3WM4MMOCSDCP0ZOUR",
+      "url": "https://drive.google.com/file/d/1YQCU4urKqH0jVcm3WM4MMOCSDCP0ZOUR/view"
+    }
+  },
+  "markers_options_2026_11_04": {
+    "version": "0.11.7",
+    "tab": "Markers",
+    "party_toggle": "Top section above divider and map settings",
+    "checks": "20 suites, structure and ZIP/source match pass; native layout pending",
+    "git": "Uncommitted; earlier checkpoint 71d25c9 remains pushed",
+    "closeout": {
+      "id": "1hhhEtTUufiqfPzW3oABx0KMj2koBk3Kx",
+      "url": "https://drive.google.com/file/d/1hhhEtTUufiqfPzW3oABx0KMj2koBk3Kx/view"
+    },
+    "package": {
+      "id": "1elgOTiEWjE0bXRA1w2HIxOMNXhObqlUD",
+      "url": "https://drive.google.com/file/d/1elgOTiEWjE0bXRA1w2HIxOMNXhObqlUD/view"
+    }
+  },
+  "marker_heading_2026_11_04": {
+    "version": "0.11.8",
+    "header": "Map markers — party/raid; GameFontNormal",
+    "scope": "Our map pins only; TomTom waypoint appearance uses its own controls",
+    "checks": "20 suites,structure,ZIP/install source matches,diff PASS",
+    "native": "matching heading/scope note pending",
+    "git": "Uncommitted after pushed71d25c9"
+  },
+  "launcher_recovery_2026_11_04": {
+    "version": "0.11.9",
+    "action": "/gcompass options > Show minimap icon; explicit lower-right315 restore",
+    "native": "GC-226 pending; hover/overlap cause not confirmed",
+    "checks": "20 suites; two actual Forever libraries;32-file ZIP/source/both installs;diff PASS",
+    "spoken": "Copied unchanged Alliance3437 +Shared2229 voice-pack files to Forever; restart/playback GC-227 pending",
+    "git": "Uncommitted after pushed71d25c9",
+    "closeout": {
+      "id": "1dwuhzZvjayXZDsYRyvYl1_-iBQNC2DDF",
+      "url": "https://drive.google.com/file/d/1dwuhzZvjayXZDsYRyvYl1_-iBQNC2DDF/view"
+    },
+    "package": {
+      "id": "17w9tXT5IIS4cUmCktD4vd6xs7ZpZXwwb",
+      "url": "https://drive.google.com/file/d/17w9tXT5IIS4cUmCktD4vd6xs7ZpZXwwb/view"
     }
   }
 }

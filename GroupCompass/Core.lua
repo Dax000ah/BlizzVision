@@ -256,6 +256,7 @@ frame:SetScript("OnEvent", function(_, event, name)
                 addon.WaypointUI.Refresh()
             end
             addon.Options.Initialize()
+            addon.PartyMarkers.Initialize()
             addon.Routing.Refresh()
             print("Group Compass " .. addon.Compat.Version() .. " loaded. /gcompass demo for a solo preview.")
         elseif name == "ShortestPathForever" then addon.Routing.Refresh() end

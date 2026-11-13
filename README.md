@@ -1,5 +1,13 @@
 # Group Compass for WoW Classic Era/Hardcore and Forever
 
+**0.11.7 options:** cyan icon > Markers; party class icons are the first setting,
+separated from map appearance controls by a divider. Use /reload after updating.
+
+**0.11.6 party class icons:** default-on personal badges above visible group nameplates.
+Toggle: cyan icon > Markers > Class icons above party/raid members.
+Friendly nameplates (Shift+V) and client permission required; native check pending.
+[Setup and verification](docs/PARTY_CLASS_ICONS_0.11.6.md).
+
 **0.11.5 minimap help fix:** uses the standard shared LibDBIcon launcher when
 available, so Leatrix's button group retains our left/right-click help. Existing
 positions migrate; standalone fallback remains. [Checks and setup](docs/LAUNCHER_COMPAT_0.11.5.md).
@@ -64,7 +72,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.5 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.11 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
@@ -81,7 +89,8 @@ refresh markers immediately, alongside the regular 0.1-second updates.
 
 Right-click the cyan minimap button for **Golden path targets**; left-click opens
 options. Select a TomTom waypoint or member to request a route through the
-unmodified Shortest Path public API v1. No provider patch is required on Forever.
+public API of Shortest Path Forever (version 1 or 2). Both lists open when
+routing is unavailable. Hover over a marked row to see why a route is unavailable.
 Members are current-location snapshots: reselect after they move. Retry resubmits
 our current target; Stop cancels only our route. For other journeys use Shortest
 Path's controls. Its automatic guide/arrow followers stay as configured there.
@@ -337,7 +346,7 @@ Native menu/map behavior still needs in-game confirmation (GC-212).
 The saved-waypoint list now offers Navigate, explicit Replace, provider status and
 Stop route. /gcompass route ID requests a route; route replace ID confirms replacing
 another journey; route stop cancels only ours; route status reports availability.
-Shortest Path Forever API v1 is optional and supplies the map routes. Without a
+Shortest Path Forever API v1 or v2 is optional and supplies the map routes. Without a
 compatible provider, waypoints and party tracking keep working and routing is
 explicitly unavailable. Do not expect live route planning on unported Hardcore.
 

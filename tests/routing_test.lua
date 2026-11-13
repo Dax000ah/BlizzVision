@@ -77,6 +77,10 @@ local query=methods.CurrentStop
 methods.CurrentStop=function() error("ownership fault") end
 assert(not r.Start(3) and not r.Stop() and r.Status():find("ownership fault"))
 methods.CurrentStop=query
-methods.version=2; r.Refresh(); assert(not r.Sources())
+methods.version=2
+assert(r.Sources(), "Shortest Path API v2 must expose route targets")
+assert(r.SelectSource("party","friend") and last[2]==.4)
+assert(r.Stop() and not ours)
+methods.version=3; r.Refresh(); assert(not r.Sources())
 methods.version=1; r.Command("3"); assert(ours); r.Command("stop"); assert(not ours)
 io.write("PASS: stock API allowlist, repeated requests, owned cancellation, snapshots, quest capability and native settings handoff\n")

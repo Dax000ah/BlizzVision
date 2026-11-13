@@ -167,3 +167,5 @@ retain launcher tooltip/click actions. No third-party patches or settings writes
 Preserve cyan icon, clicks, safe drag, saved position and standalone fallback.
 Optional load-order dependency only; no new required addon or copied libraries.
 GC-224 native collector check remains open.
+
+R19: Default-on local class badges over visible group-member nameplates only; saved immediate toggle; no provider edits, shared raid marks or forced CVars. Respect protected plates/range. GC-225 native acceptance pending.

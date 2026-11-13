@@ -14,6 +14,14 @@ ns.StartJourney=function(point)
  requests=requests+1; goal=point; guided=true; ns.JourneyChanged(point); return true
 end
 ns.ClearJourney=function() goal=nil;guided=false;ns.JourneyChanged(nil) end
+if FOREVER_API_KIT then
+    ForeverCore = {}
+    local safeCall = FOREVER_API_KIT:gsub("APIKit%.lua$", "SafeCall.lua")
+    assert(loadfile(safeCall))("ForeverCore", ForeverCore)
+    assert(loadfile(FOREVER_API_KIT))("ForeverCore", ForeverCore)
+    local context = ForeverCore.SafeCallFor("ShortestPathForever")
+    ns.core = {SafeCall = function(...) return context:SafeCall(...) end}
+end
 assert(loadfile(PROVIDER_API))("ShortestPathForever",ns)
 local api=ShortestPathForever.API
 assert(api.GetGuidance==nil and api.SelectRouteSource==nil and api.GetRouteSources==nil and api.GetRouteStatus==nil)
@@ -64,6 +72,9 @@ if PROVIDER_RESTEDXP then
     assert(loadfile("GroupCompass/Destinations.lua"))("GroupCompass",consumer)
     routing.Refresh();consumer.Destinations.Refresh()
     ns.db.restedxp=true
+    local objectives = PROVIDER_RESTEDXP:gsub("RestedXP%.lua$", "Objectives.lua")
+    local loadObjectives = loadfile(objectives)
+    if loadObjectives then loadObjectives("ShortestPathForever", ns) end
     assert(loadfile(PROVIDER_RESTEDXP))("ShortestPathForever",ns)
     local marks=consumer.Destinations.Sample()
     assert(#marks==1 and marks[1].label=="[RXP] Step 22" and not frame.texture.shown)

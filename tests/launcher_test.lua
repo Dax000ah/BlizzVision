@@ -66,6 +66,8 @@ else
         self.button:SetScript("OnEnter",function()data.OnTooltipShow(tip);tip:Show()end)
         self.button:SetScript("OnLeave",function()tip:Hide()end)
     end,GetMinimapButton=function(self)return self.button end,
+    Show=function(self,name)assert(name=="GroupCompass");self.button:Show()end,
+    ShowOnEnter=function(self,name,v)assert(name=="GroupCompass");self.button.showOnMouseover=v end,
     Refresh=function(self,name,db)self.refreshes=(self.refreshes or 0)+1;self.button.db=db end}
     LibStub=function(name)return name=="LibDBIcon-1.0" and icons or name=="LibDataBroker-1.1" and broker end
 end
@@ -112,3 +114,13 @@ addon.Settings.Set("compassWidth",900);assert(not button.shown)
 addon.Settings.Reset();assert(GroupCompassDB.minimapPos==225 and button.db==GroupCompassDB)
 print((LAUNCHER_LIBRARY_ROOT or LAUNCHER_LIBRARY_CHUNKS) and "PASS: actual LibDBIcon/LDB launcher, tooltip, dispatch, drag, saved position and collector ownership (native frames doubled)"
     or "PASS: standard launcher registration, collector tooltip, clicks, drag suppression and position migration")
+
+local width=GroupCompassDB.compassWidth
+button:Hide()
+if icons.ShowOnEnter then icons:ShowOnEnter("GroupCompass",true)end
+addon.Options.ShowMinimapIcon()
+assert(button.shown and not button.showOnMouseover and GroupCompassDB.minimapPos==315 and GroupCompassDB.buttonAngle==315)
+assert(GroupCompassDB.compassWidth==width,"recovery must preserve other settings")
+button:Hide();addon.Options.Refresh();assert(not button.shown,"normal refresh still respects collector hiding")
+addon.Settings.Initialize();assert(GroupCompassDB.minimapPos==315,"recovered position persists")
+print("PASS: explicit launcher recovery restores hidden/hover-only icon and lower-right position without changing unrelated settings")

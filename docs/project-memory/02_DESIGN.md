@@ -440,3 +440,24 @@ changed. Missing libraries retain the standalone custom button, sharing the same
 click/tooltip functions. Canonical minimapPos migrates from buttonAngle; aliases
 stay compatible. Library owns normal drag/placement; ordinary options refreshes
 never force icon visibility/position. Only explicit Reset/position changes Refresh.
+
+PartyMarkers.lua: event-driven per-nameplate own overlay, public group predicates, round Blizzard class texture + existing ring art. One marker reused per plate, all hidden before roster refresh, removed units cleared. No third-party frame/state hooks. Toggle in Map markers, showPartyClassIcons=true; native GC-225 pending.
+
+Final compatibility review: use native GetUnit() when available (including nil after removal); otherwise read Era native UnitFrame.unit only when accessible. Both native layouts and stale legacy-field clearing have regression coverage. All 17,555 third-party files hashed unchanged during installation.
+
+## November 4 — 0.11.7 Markers options organization
+
+Renamed Map markers tab to Markers. Party member markers now has its own heading,
+class-icon toggle and short group-only explanation at the TOP. A visible divider
+separates the map-marker icon, size, effect, color and preview controls below.
+Options panel is 100 UI pixels taller so all controls/footer remain separated.
+Settings defaults and behavior are unchanged; no migration or provider edits.
+
+Files for this follow-up: Options.lua, GroupCompass.toc (0.11.7), existing
+options_test.lua and classic_test.lua, README, this guide/status/memory updates.
+The earlier 0.11.6 feature remains uncommitted alongside this follow-up.
+20 Lua 5.1 suites pass, including top-before-map ordering and unchanged toggle
+persistence/help/reset, structure and ZIP integrity/source checks pass.
+Native appearance still needs Tony's check: /reload, cyan left-click > Markers;
+class-icon checkbox should be the first setting, map controls below the divider.
+No new dependency, duplicated toggle or obsolete runtime file introduced.

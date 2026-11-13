@@ -1,7 +1,7 @@
 local _, addon = ...
 addon.Routing = {}
 local routing = addon.Routing
--- Use only upstream API v1. No injected methods, private state or settings writes.
+-- Use the public route methods shared by Shortest Path API v1 and v2.
 local owner, api, selected, target, owned, active = "GroupCompass", nil, nil, nil, false, false
 local message, outcome, fault = "Routing requires Shortest Path Forever.", nil, nil
 local function publish(value)
@@ -42,14 +42,14 @@ end
 function routing.Refresh()
     fault = nil
     local candidate = type(ShortestPathForever) == "table" and ShortestPathForever.API or nil
-    local available = type(candidate) == "table" and candidate.version == 1
+    local available = type(candidate) == "table" and (candidate.version == 1 or candidate.version == 2)
     for _, name in ipairs({"Navigate", "Cancel", "CurrentStop", "Active"}) do
         available = available and type(candidate[name]) == "function"
     end
     candidate = available and candidate or nil
     if candidate ~= api then api, selected, target, outcome = candidate, nil, nil, nil end
     owned, active = false, false
-    if not api then publish("Routing requires a compatible Shortest Path Forever API v1."); return end
+    if not api then publish("Routing requires Shortest Path Forever with API v1 or v2."); return end
     owned = call("CurrentStop", owner) ~= nil
     if fault then owned = false; publish(fault); return end
     active = call("Active") == true

@@ -1,5 +1,6 @@
 -- A small API double validates display logic, not the actual WoW renderer.
 local addon = {}
+addon.PartyMarkers = {Initialize=function() end}
 local optionsToggled, initialized = 0, false
 assert(loadfile("GroupCompass/Settings.lua"))("GroupCompass", addon)
 local initialize = addon.Settings.Initialize

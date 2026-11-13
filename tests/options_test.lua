@@ -87,7 +87,7 @@ assert(GroupCompassDB.compassWidth==1000 and GroupCompassDB.textSize==20)
 assert(GroupCompassDB.compassHeight==76 and sliders[2].minimum==76 and sliders[2].value==76)
 assert(compassUpdates==2 and updates==mapBefore, 'compass changes must not rebuild world pins')
 sliders[2]:SetValue(120); assert(GroupCompassDB.compassHeight==120)
-click('Map markers')
+click('Markers')
 assert(not sliders[1].parent.shown and sliders[4].parent.shown)
 assert(applied.minimap == 20 and applied.world == 24)
 click("Head & shoulders  v"); click("Star")
@@ -121,7 +121,7 @@ click("Waypoints & help"); assert(waypointsOpened == 1 and not GroupCompassOptio
 print("PASS: single draggable minimap button, options toggling, controls, live previews, saving and reset")
 
 local toggle
-for _,f in ipairs(frames) do if f.kind=="CheckButton" then toggle=f end end
+for _,f in ipairs(frames) do if f.kind=="CheckButton" and f.parent==sliders[1].parent then toggle=f end end
 assert(toggle and toggle.checked==true and toggle.parent==sliders[1].parent)
 local mapCount,compassCount=updates,compassUpdates
 toggle:SetChecked(false);toggle.scripts.OnClick(toggle)
@@ -150,3 +150,26 @@ openError=nil;SlashCmdList.ACECONSOLE_RXP=nil;click("RestedXP settings")
 assert(GroupCompassOptions.shown,"missing RXP settings handler must not throw or close the panel")
 click("Compass");assert(sliders[1].parent.shown and not sliders[4].parent.shown)
 print("PASS: Other addons tab, native settings/report handoffs, help, missing addons, errors and tab reuse")
+
+local partyRefreshes=0
+addon.PartyMarkers={Refresh=function()partyRefreshes=partyRefreshes+1 end}
+click("Markers")
+local partyToggle
+for _,f in ipairs(frames)do if f.kind=="CheckButton" and f.parent==sliders[4].parent then partyToggle=f end end
+assert(partyToggle and partyToggle.checked)
+assert(partyToggle.point[3] > sliders[4].point[3], "party toggle must precede map controls")
+local mapBefore=updates
+partyToggle:SetChecked(false);partyToggle.scripts.OnClick(partyToggle)
+assert(GroupCompassDB.showPartyClassIcons==false and partyRefreshes==1 and updates==mapBefore)
+partyToggle.scripts.OnEnter(partyToggle)
+assert(GameTooltip.title=="Party class icons" and GameTooltip.help:find("group only",1,true) and GameTooltip.wrap)
+partyToggle.scripts.OnLeave(partyToggle)
+click("Reset defaults");assert(GroupCompassDB.showPartyClassIcons and partyToggle.checked and partyRefreshes==2)
+print("PASS: party class icon checkbox defaults on, live refresh, reset and visibility help")
+
+local width=GroupCompassDB.compassWidth
+GroupCompassMinimapButton:Hide();click("Show minimap icon")
+assert(GroupCompassMinimapButton.shown and GroupCompassDB.minimapPos==315 and GroupCompassDB.buttonAngle==315)
+assert(GroupCompassDB.compassWidth==width)
+addon.Settings.Initialize();assert(GroupCompassDB.minimapPos==315)
+print("PASS: visible recovery control restores standalone launcher and saves its position")

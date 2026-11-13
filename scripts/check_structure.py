@@ -23,6 +23,7 @@ required = [
     "GroupCompass/TomTomBridge.lua", "tests/tomtom_test.lua",
     "GroupCompass/Waypoints.lua", "GroupCompass/WaypointUI.lua", "tests/waypoints_test.lua", "tests/waypoint_ui_test.lua",
     "GroupCompass/RouteMenu.lua", "tests/route_menu_test.lua",
+    "GroupCompass/PartyMarkers.lua", "tests/party_markers_test.lua",
 ]
 for name in required:
     path = root / name
@@ -31,7 +32,7 @@ toc = root / "GroupCompass/GroupCompass.toc"
 lines = toc.read_text(encoding="utf-8").splitlines()
 assert "## Interface: 11509, 16001" in lines
 scripts = [line.strip() for line in lines if line.strip() and not line.startswith("#")]
-assert scripts == ["Compat.lua", "Settings.lua", "Direction.lua", "Projection.lua", "Layout.lua", "Tracking.lua", "Demo.lua", "TomTomBridge.lua", "Waypoints.lua", "Routing.lua", "Destinations.lua", "MarkerStyle.lua", "Maps.lua", "Maps.xml", "WaypointUI.lua", "RouteMenu.lua", "Options.lua", "Core.lua"], "Incorrect load order"
+assert scripts == ["Compat.lua", "Settings.lua", "Direction.lua", "Projection.lua", "Layout.lua", "Tracking.lua", "Demo.lua", "TomTomBridge.lua", "Waypoints.lua", "Routing.lua", "Destinations.lua", "MarkerStyle.lua", "PartyMarkers.lua", "Maps.lua", "Maps.xml", "WaypointUI.lua", "RouteMenu.lua", "Options.lua", "Core.lua"], "Incorrect load order"
 assert "## OptionalDeps: ShortestPathForever, TomTom, Leatrix_Plus" in lines
 assert "## SavedVariables: GroupCompassDB" in lines
 assert "## SavedVariablesPerCharacter: GroupCompassWaypointsDB" in lines

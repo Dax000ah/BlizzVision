@@ -1,5 +1,153 @@
 # Group Compass project checkpoints
 
+## November 13 — 0.11.11 restores access to the TomTom route menu
+
+The TomTom waypoint submenu had the same routing check as the party submenu.
+Both lists now open during combat or when Shortest Path is unavailable. A marked
+destination row shows why routing is unavailable.
+
+The menu regression reproduced the block before the fix. All 20 Lua suites and
+the offline checks against installed TomTom 4.4.1 and Shortest Path 1.35.2 passed.
+The ZIP passed verification and all 32 files in the Forever install match source.
+Restart Forever and select a nearby saved waypoint to verify the route in game.
+
+## November 13 — 0.11.10 restores party route selection on Forever
+
+Installed Shortest Path Forever v1.35.2 reports API v2. Group Compass 0.11.9
+accepted only API v1, which blocked the Party members submenu before it read
+WoW's roster. Group Compass now accepts the documented v1 and v2 contracts and
+lets players browse the party list even when routing is unavailable. The member
+row explains unavailable coordinates, combat, or a provider problem as applicable.
+
+The two regression checks reproduced the failure before the fix. All 20 Lua
+suites, structure, and ZIP verification passed. The public API composition check
+passed with the installed Forever Shortest Path and ForeverCore, and with the
+existing Hardcore API v1 test copy. Game services and journey execution were
+simulated. Installed Group Compass 0.11.10 in Forever and verified all 32 files
+against source. Native test pending. Restart Forever, right-click the cyan icon,
+open Party members, and select a nearby teammate outdoors to check the map route.
+
+## November 5 — Forever icon visible and RestedXP Resume investigated
+
+Tony confirmed the Group Compass minimap icon is now visible. The separate
+RestedXP golden path issue remains open. The screenshot shows the pet spellbook.
+It does not establish whether the guide step has an active waypoint or whether
+Shortest Path has a live route. Saved settings have Journeys and Follow RestedXP
+guides enabled. Shortest Path v1.22.31 on Forever passes the existing stock API
+and RestedXP integration check. An additional in-memory replay verified that
+native Resume clears the route for an arrowless step and restores it with a valid
+waypoint. The client and journey execution were simulated in both checks.
+
+The Group Compass guide controls shortcut opens Shortest Path settings. Use the
+native Resume guide button under Guidance. The live `/path report` and current
+RestedXP step text are needed to distinguish an absent waypoint, a paused or
+replaced journey, a planning failure, and a route drawing issue. Runtime and
+installation files were left as found during this investigation.
+
+## November 4 — 0.11.9 explicit minimap-icon recovery
+
+Tony confirms /gcompass options opens but the minimap button is still unseen.
+The addon is enabled and its saved DB has no hide flag. Live screenshot shows
+other buttons near our saved225-degree lower-left position; overlap is a plausible
+cause, NOT confirmed. Leatrix has Hide addon buttons ON but Enhance minimap OFF
+in the last saved settings, so it is not established as the active cause.
+No speculative automatic collector override or provider patch was applied.
+
+Options now has a Show minimap icon button beside Waypoints & help, available
+from every tab. Explicitly clicking moves only GC to315 degrees (lower-right),
+updates its saved position via our Settings, clears its library hover-only hiding
+through public ShowOnEnter(false), and calls public LibDBIcon Show. Standalone
+fallback uses its own Show. Normal refreshes still respect collector hiding;
+this is an explicit recovery action and other addons may reapply hiding later.
+No other appearance/route settings are reset. No CVar or SavedVariables file edit.
+
+All20 Lua5.1 suites PASS, including hidden and hover-only recovery, unrelated
+settings preservation, ordinary-refresh ownership, fallback and saved position.
+Actual Forever TomTom and Leatrix library compositions PASS unchanged; native
+frames/collector are doubled. Structure, ZIP32/source/install and diff PASS.
+Both exact GC folders are0.11.9. GC-226 OPEN: /reload > /gcompass options > Show
+minimap icon, confirm lower-right cyan icon, clicks and reload persistence.
+Do not claim the native missing-icon issue resolved until Tony confirms.
+
+Related installation repair: Forever lacked Spoken audio packs. Copied existing
+SpokenQuestsAudioAlliance3437 files and SpokenQuestsAudioShared2229 files from
+Hardcore, unchanged version2.4.0; all5666 file hashes and TOC references verified.
+Both declare Forever16001 and data-module1, supported by installed Spoken Quests
+3.8.0 loader. No Spoken source code/settings changes. GC-227 OPEN: fully exit and
+reopen Forever to discover folders, then /spq diagnostics or a spoken quest test.
+Computer Use was stopped by Tony with Escape; no further game input performed.
+Separate Questie missing LibQuestieDB errors seen in log were left untouched.
+
+No new commit/push; origin/main remains71d25c9. Prior0.11.6–0.11.8 work preserved.
+
+## November 4 — 0.11.8 matching headings and map scope
+
+Map markers now uses the same GameFontNormal section-header font as Party member
+markers. Label: Map markers — party/raid. Added a visible line directing TomTom
+waypoint appearance to Other addons > TomTom settings. Global shape/size/effect/
+color controls affect our party/raid map pins only. Existing maps_test verifies
+TomTom pins are not duplicated; no TomTom settings or runtime code changed.
+
+Changed in this follow-up: Options.lua, GroupCompass.toc, classic_test.lua
+(version), README startup text, status/start/actions/progress notes, manifest,
+and this closeout supplement. Previous uncommitted 0.11.6/0.11.7 work preserved.
+20 Lua 5.1 suites PASS; structure/ZIP32 integrity and source checks PASS;
+git diff --check PASS. Installed both exact GroupCompass folders with32 matching
+files, no stale files, removals or backups. No SavedVariables/provider writes.
+Manual: /reload > cyan icon > Markers; check matching headings and scope note.
+No new commit/push; origin/main remains71d25c9. Native appearance pending.
+
+## November 4 — 0.11.7 Markers options organization
+
+Renamed Map markers tab to Markers. Party member markers now has its own heading,
+class-icon toggle and short group-only explanation at the TOP. A visible divider
+separates the map-marker icon, size, effect, color and preview controls below.
+Options panel is 100 UI pixels taller so all controls/footer remain separated.
+Settings defaults and behavior are unchanged; no migration or provider edits.
+
+Files for this follow-up: Options.lua, GroupCompass.toc (0.11.7), existing
+options_test.lua and classic_test.lua, README, this guide/status/memory updates.
+The earlier 0.11.6 feature remains uncommitted alongside this follow-up.
+20 Lua 5.1 suites pass, including top-before-map ordering and unchanged toggle
+persistence/help/reset, structure and ZIP integrity/source checks pass.
+Native appearance still needs Tony's check: /reload, cyan left-click > Markers;
+class-icon checkbox should be the first setting, map controls below the divider.
+No new dependency, duplicated toggle or obsolete runtime file introduced.
+
+## November 4 — 0.11.6 personal group class icons
+
+Requested checkpoint was completed BEFORE feature edits: 71d25c9, pushed to
+origin/main. It contains the reviewed 0.11.5 launcher fix; Tony confirmed its
+Leatrix tooltip in game. The new 0.11.6 work remains uncommitted for review.
+
+GC now draws a small round Blizzard class icon with a class-colored border
+above visible friendly nameplates for party/raid members only, excluding self,
+pets, NPCs and unrelated players. Personal display only; no shared raid markers,
+nameplate CVars or third-party code/settings are changed. Default ON for new and
+existing profiles. Left-click cyan icon > Map markers > Class icons above
+party/raid members; OFF applies immediately, survives reload, Reset restores ON.
+
+Uses public C_NamePlate/nameplate events and group predicates; forbidden plates
+are skipped. Requires friendly nameplates visible (Shift+V), nameplate range and
+client permission. Protected dungeon/raid plates can be unavailable; this does
+not bypass those restrictions. Combat alone does not disable accessible plates.
+Real group only: demo creates no overhead icons. BetterBlizzPlates class icons
+should be OFF or PvP-restricted to avoid duplicate icons over teammates.
+
+BetterBlizzPlates v2.2.2 screenshot has BOTH Arena only and BG only checked. Its
+class-icon code applies both restrictions, so that combination hides icons.
+Use BG only ON / Arena only OFF for battlegrounds, or the reverse for arenas
+on clients supporting them. These modes still include non-party friendlies;
+BetterBlizzPlates is not the documented party-only solution.
+
+Verification: 20 Lua 5.1 suites and structure pass. New regression covers startup
+plates, party/raid filter, class swap, roster leave/join, plate reuse/removal,
+combat, secret/unknown data, protected/unavailable plates, saved false, reset,
+checkbox help and no unnecessary map rebuild. Native WoW rendering is doubled.
+GC-225 OPEN: after full client restart confirm class icon only above a real
+teammate, stranger/NPC/pet exclusion, live OFF/ON, reload persistence and icon
+placement alongside enabled nameplate addons, in Hardcore and stock Forever.
+
 ## November 3 —0.11.5 Leatrix launcher-tooltip compatibility fix
 
 Screenshot's generic custom-button tooltip came from Leatrix Plus replacing our
@@ -1458,3 +1606,14 @@ reported GC-224 tooltip failure; saved-drag and standalone/Forever gameplay gate
 are not inferred from that confirmation. All 19 Lua 5.1 suites, structure check,
 actual Forever TomTom launcher-library composition and git diff --check pass
 again before the requested checkpoint. No provider or SavedVariables edits.
+
+### November 4 install and final review
+
+Installed 32 byte-for-byte source files into each exact GroupCompass directory
+in Hardcore and Forever. The automatic review blocked directory clearing; used
+a safer in-place copy with an exact filename-set check (no stale files, removals
+or backups). No SavedVariables were written. Build ZIP integrity/source match
+and git diff --check passed. Docs describe the same toggle and native limits.
+Current feature is uncommitted; earlier milestone 71d25c9 is pushed.
+
+Native update November 4: Tony reports seeing the marker. The saved-toggle UI and party-only exclusion checks still await confirmation; direct him to cyan left-click > Map markers, below Marker colors. Do not infer Forever/instance acceptance from this observation.

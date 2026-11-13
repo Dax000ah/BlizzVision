@@ -104,6 +104,15 @@ local function updateBorderButton(reset)
     borderButton:ClearAllPoints()
     borderButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radiusX, math.sin(angle) * radiusY)
 end
+function options.ShowMinimapIcon()
+    if not borderButton then return end
+    -- Explicit recovery only: normal refreshes still respect button collectors.
+    settings.Set("minimapPos", 315)
+    if iconLibrary then
+        if type(iconLibrary.ShowOnEnter) == "function" then iconLibrary:ShowOnEnter("GroupCompass", false) end
+        iconLibrary:Show("GroupCompass")
+    else borderButton:Show() end
+end
 function options.Refresh()
     updateBorderButton()
     if not panel then return end
@@ -115,7 +124,7 @@ function options.Refresh()
 end
 local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
-    panel:SetSize(430, 490); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
+    panel:SetSize(430, 590); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
     panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98)
@@ -123,7 +132,7 @@ local function createPanel()
     text(panel, "Group Compass", 24, -20, "GameFontNormalLarge")
     button(panel, "X", 26, 390, -12, function() panel:Hide() end)
     compassTab = button(panel, "Compass", 110, 24, -53, function() selectPage("compass") end)
-    mapTab = button(panel, "Map markers", 110, 146, -53, function() selectPage("map") end)
+    mapTab = button(panel, "Markers", 110, 146, -53, function() selectPage("map") end)
     otherTab = button(panel, "Other addons", 120, 268, -53, function() selectPage("other") end)
     compassPage = CreateFrame("Frame", nil, panel); compassPage:SetAllPoints()
     mapPage = CreateFrame("Frame", nil, panel); mapPage:SetAllPoints()
@@ -137,23 +146,42 @@ local function createPanel()
     text(compassPage, "Show Elsewhere line (remote members and points)", 50, -377)
     toggle:SetScript("OnClick", function(self) settings.Set("showElsewhere", self:GetChecked() == true) end)
     controls.showElsewhere = function() toggle:SetChecked(settings.Get().showElsewhere) end
-    text(mapPage, "Member icons (waypoints use TomTom)", 24, -90)
-    dropdown("Icon", "icon", settings.Icons, -112)
-    slider("Minimap size", "minimapSize", -168, mapPage)
-    slider("World map size", "worldSize", -224, mapPage)
-    dropdown("Effect", "effect", settings.Effects, -280)
-    dropdown("Marker colors", "colorMode", settings.Colors, -336)
-    text(mapPage, "Preview", 302, -112, "GameFontNormal")
-    text(mapPage, "Minimap", 300, -172)
-    text(mapPage, "World map", 300, -272)
+    text(mapPage, "Party member markers", 24, -90, "GameFontNormal")
+    local partyToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
+    partyToggle:SetSize(24, 24); partyToggle:SetPoint("TOPLEFT", 22, -111)
+    text(mapPage, "Class icons above party/raid members", 50, -117)
+    partyToggle:SetScript("OnClick", function(self) settings.Set("showPartyClassIcons", self:GetChecked() == true) end)
+    partyToggle:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Party class icons")
+        GameTooltip:AddLine("Personal class icons for your group only. Requires visible friendly nameplates (Shift+V). Nameplate range and protected dungeon/raid plates limit visibility. Does not change shared raid marks or other addons.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    partyToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+    controls.showPartyClassIcons = function() partyToggle:SetChecked(settings.Get().showPartyClassIcons) end
+    text(mapPage, "Personal class icons; only your party/raid.", 50, -145)
+    local separator = mapPage:CreateTexture(nil, "ARTWORK")
+    separator:SetSize(382, 1); separator:SetPoint("TOPLEFT", 24, -170)
+    separator:SetColorTexture(0.35, 0.38, 0.32, 1)
+    text(mapPage, "Map markers — party/raid", 24, -188, "GameFontNormal")
+    dropdown("Icon", "icon", settings.Icons, -210)
+    slider("Minimap size", "minimapSize", -266, mapPage)
+    slider("World map size", "worldSize", -322, mapPage)
+    dropdown("Effect", "effect", settings.Effects, -378)
+    dropdown("Marker colors", "colorMode", settings.Colors, -434)
+    text(mapPage, "Preview", 302, -210, "GameFontNormal")
+    text(mapPage, "Minimap", 300, -270)
+    text(mapPage, "World map", 300, -370)
     miniPreview = CreateFrame("Frame", nil, mapPage)
-    miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -145)
+    miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -243)
     worldPreview = CreateFrame("Frame", nil, mapPage)
-    worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -242)
+    worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -340)
     addon.MarkerStyle.Decorate(miniPreview); addon.MarkerStyle.Decorate(worldPreview)
-    button(panel, "Waypoints & help", 130, 24, -402, function()
+    text(mapPage, "TomTom waypoints: Other addons > TomTom settings.", 24, -484)
+    button(panel, "Waypoints & help", 130, 24, -502, function()
         closeMenu(); panel:Hide(); addon.WaypointUI.Toggle()
     end)
+    button(panel, "Show minimap icon", 180, 206, -502, options.ShowMinimapIcon,
+        "Restore the cyan Group Compass icon at the lower-right of the minimap if it is hidden or covered. Only our icon is changed. Button collectors may apply their own hiding rules again later.")
     text(otherPage, "Settings and troubleshooting — hover for help", 24, -90)
     local otherMessage = text(otherPage, "Resume guide: /path > Guidance > RestedXP guide > Resume guide.\nThis bottom red button refreshes [RXP] after a reload.", 24, -280)
     otherMessage:SetWidth(380); otherMessage:SetHeight(92)
@@ -177,8 +205,8 @@ local function createPanel()
         "Open /tomtom. Waypoint Arrow > Enable floating waypoint arrow controls its arrow without deleting saved points.")
     button(otherPage, "Route report (diagnostics)", 230, 24, -234, function() openOther("report") end,
         "Open /path report for troubleshooting a missing or incorrect route. It shows the active target, planning and drawing details. It does not change the route or send a report automatically.")
-    button(panel, "Reset defaults", 130, 24, -445, function() closeMenu(); settings.Reset() end)
-    button(panel, "Done", 90, 316, -445, function() panel:Hide() end)
+    button(panel, "Reset defaults", 130, 24, -545, function() closeMenu(); settings.Reset() end)
+    button(panel, "Done", 90, 316, -545, function() panel:Hide() end)
     panel:SetScript("OnHide", closeMenu)
     panel:SetScript("OnShow", options.Refresh)
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassOptions"
@@ -190,6 +218,7 @@ function options.Toggle()
 end
 function options.Initialize()
     settings.OnChanged = function(key)
+        if (not key or key == "showPartyClassIcons") and addon.PartyMarkers then addon.PartyMarkers.Refresh() end
         if key == "buttonAngle" or key == "minimapPos" then updateBorderButton(iconLibrary ~= nil)
         else
             options.Refresh()
@@ -197,7 +226,7 @@ function options.Initialize()
             if not key or key == "compassWidth" or key == "compassHeight" or key == "textSize" or key == "showElsewhere" then
                 addon.Compass.RefreshAppearance()
             end
-            if not key or (key ~= "compassWidth" and key ~= "compassHeight" and key ~= "textSize" and key ~= "showElsewhere") then
+            if not key or (key ~= "compassWidth" and key ~= "compassHeight" and key ~= "textSize" and key ~= "showElsewhere" and key ~= "showPartyClassIcons") then
                 addon.Maps.Refresh()
             end
         end

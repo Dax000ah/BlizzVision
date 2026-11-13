@@ -15,6 +15,7 @@ local function choose(kind, id)
 end
 local function refresh()
     local sources, why = addon.Routing.Sources()
+    local unavailable = not sources and why or sources and sources.combat and "Change routes after combat ends." or nil
     status.explanation = nil
     status:SetText(addon.Routing.Detail())
     for _, row in ipairs(rows) do row:Hide() end
@@ -26,7 +27,6 @@ local function refresh()
     if page == "main" then
         heading:SetText("Golden path targets")
         help:SetText("Choose where to navigate. Hover over a button for help.")
-        local unavailable = not sources and why or sources.combat and "Change routes after combat ends." or nil
         add("RestedXP guide controls...", function() choose("restedxp") end,
             not sources and why or not sources.restedxp and "Enable Shortest Path to open its guide controls." or nil,
             "Opens Shortest Path's controls. Choose Guidance > RestedXP guide > Resume guide (the bottom red button). Keep Follow RestedXP guides enabled. This shortcut does not resume automatically; the stock addon has no public Resume action.")
@@ -34,9 +34,9 @@ local function refresh()
             add("Selected Blizzard quest", function() choose("quest") end, unavailable,
                 "Request a route to the quest selected in Blizzard's tracker. This is separate from your RestedXP guide step.")
         end
-        add("Party members  >", function() open("party") end, unavailable,
+        add("Party members  >", function() open("party") end, nil,
             "Choose a member to route to their location now. This is a snapshot; select them again after they move.")
-        add("TomTom waypoints  >", function() open("tomtom") end, unavailable,
+        add("TomTom waypoints  >", function() open("tomtom") end, nil,
             "Choose a saved TomTom point to request its golden route. No second map click is needed. This does not retarget TomTom's independent arrow.")
         if sources and sources.retry then
             add("Recalculate this route", function() choose("retry") end, unavailable,
@@ -56,7 +56,7 @@ local function refresh()
         for _, target in ipairs(targets) do
             local item = target
             add(item.name, function() choose(page == "party" and "party" or "tomtom", item.id) end,
-                page == "party" and item.reason or nil,
+                unavailable or item.reason,
                 page == "party" and "Route to this member's location now; select again after they move."
                     or "Request a route to this saved TomTom point; it remains saved if you stop routing.")
         end

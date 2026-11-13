@@ -87,5 +87,18 @@ assert(selected[#selected][1]=="quest")
 
 missing = true; menu.Toggle({}); click("RestedXP guide controls... *")
 assert(hasText("Update provider"))
+local selectedCount = #selected
+member.mapID, member.reason = 1438, nil
+click("Party members  >"); click("Friend *")
+assert(#selected == selectedCount and hasText("Update provider"), "show the roster even when routing is unavailable")
+points = {{id = 5, name = "Camp"}}
+click("<  Back to sources"); click("TomTom waypoints  >")
+assert(hover("Camp *") == "Update provider")
+click("Camp *"); assert(#selected == selectedCount and hasText("Update provider"))
+menu.Toggle({}); missing = false; sources.combat = true
+menu.Toggle({}); click("Party members  >"); click("Friend *")
+assert(#selected == selectedCount and hasText("Change routes after combat ends."))
+click("<  Back to sources"); click("TomTom waypoints  >"); click("Camp *")
+assert(#selected == selectedCount and hasText("Change routes after combat ends."))
 menu.Toggle({}); menu.Toggle({}); assert(#UISpecialFrames == 1)
 io.write("PASS: focused target menu, wrapped hover help, Resume handoff, conditional quest/owned actions, snapshots and failures\n")

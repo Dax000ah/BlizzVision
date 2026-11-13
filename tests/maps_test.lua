@@ -1,4 +1,5 @@
 local addon = {}
+addon.PartyMarkers = {Initialize=function() end}
 assert(loadfile("GroupCompass/Settings.lua"))("GroupCompass", addon)
 addon.Settings.Initialize()
 assert(loadfile("GroupCompass/MarkerStyle.lua"))("GroupCompass", addon)
