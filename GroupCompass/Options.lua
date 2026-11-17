@@ -157,7 +157,7 @@ end
 
 local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
-    panel:SetSize(430, 590); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
+    panel:SetSize(430, 616); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
     panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98)
@@ -186,39 +186,50 @@ local function createPanel()
     partyToggle:SetScript("OnClick", function(self) settings.Set("showPartyClassIcons", self:GetChecked() == true) end)
     partyToggle:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Party class icons")
-        GameTooltip:AddLine("Personal class icons for your group only. Requires visible friendly nameplates (Shift+V). Nameplate range and protected dungeon/raid plates limit visibility. Does not change shared raid marks or other addons.", 1, 1, 1, true)
+        GameTooltip:AddLine("Enable personal nameplate class icons. Party and raid icons require friendly nameplates (Shift+V). The option below can switch to enemy icons automatically in PvP.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     partyToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     controls.showPartyClassIcons = function() partyToggle:SetChecked(settings.Get().showPartyClassIcons) end
+    local autoPvPToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
+    autoPvPToggle:SetSize(24, 24); autoPvPToggle:SetPoint("TOPLEFT", 22, -137)
+    text(mapPage, "Auto-switch to enemy class icons in PvP", 50, -143)
+    autoPvPToggle:SetScript("OnClick", function(self) settings.Set("autoPvPClassIcons", self:GetChecked() == true) end)
+    autoPvPToggle:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Auto-switch class icons in PvP")
+        GameTooltip:AddLine("When class icons are enabled, automatically show larger red-outlined enemy icons in battlegrounds, arenas, and while PvP-flagged outdoors. Press V for enemy nameplates. Turn this option off to keep party icons in PvP.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    autoPvPToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+    controls.autoPvPClassIcons = function() autoPvPToggle:SetChecked(settings.Get().autoPvPClassIcons) end
     local targetToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
-    targetToggle:SetSize(24, 24); targetToggle:SetPoint("TOPLEFT", 22, -137)
-    text(mapPage, "Marker above targeted mob", 50, -143)
+    targetToggle:SetSize(24, 24); targetToggle:SetPoint("TOPLEFT", 22, -163)
+    text(mapPage, "Marker above targeted mob", 50, -169)
     targetToggle:SetScript("OnClick", function(self) settings.Set("showTargetMarker", self:GetChecked() == true) end)
     controls.showTargetMarker = function() targetToggle:SetChecked(settings.Get().showTargetMarker) end
-    button(mapPage, "Customize", 96, 306, -137, openTargetPopup)
+    button(mapPage, "Customize", 96, 306, -163, openTargetPopup)
     local separator = mapPage:CreateTexture(nil, "ARTWORK")
-    separator:SetSize(382, 1); separator:SetPoint("TOPLEFT", 24, -170)
+    separator:SetSize(382, 1); separator:SetPoint("TOPLEFT", 24, -196)
     separator:SetColorTexture(0.35, 0.38, 0.32, 1)
-    text(mapPage, "Map markers — party/raid", 24, -188, "GameFontNormal")
-    dropdown("Icon", "icon", settings.Icons, -210)
-    slider("Minimap size", "minimapSize", -266, mapPage)
-    slider("World map size", "worldSize", -322, mapPage)
-    dropdown("Effect", "effect", settings.Effects, -378)
-    dropdown("Marker colors", "colorMode", settings.Colors, -434)
-    text(mapPage, "Preview", 302, -210, "GameFontNormal")
-    text(mapPage, "Minimap", 300, -270)
-    text(mapPage, "World map", 300, -370)
+    text(mapPage, "Map markers — party/raid", 24, -214, "GameFontNormal")
+    dropdown("Icon", "icon", settings.Icons, -236)
+    slider("Minimap size", "minimapSize", -292, mapPage)
+    slider("World map size", "worldSize", -348, mapPage)
+    dropdown("Effect", "effect", settings.Effects, -404)
+    dropdown("Marker colors", "colorMode", settings.Colors, -460)
+    text(mapPage, "Preview", 302, -236, "GameFontNormal")
+    text(mapPage, "Minimap", 300, -296)
+    text(mapPage, "World map", 300, -396)
     miniPreview = CreateFrame("Frame", nil, mapPage)
-    miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -243)
+    miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -269)
     worldPreview = CreateFrame("Frame", nil, mapPage)
-    worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -340)
+    worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -366)
     addon.MarkerStyle.Decorate(miniPreview); addon.MarkerStyle.Decorate(worldPreview)
-    text(mapPage, "TomTom waypoints: Other addons > TomTom settings.", 24, -484)
-    button(panel, "Waypoints & help", 130, 24, -502, function()
+    text(mapPage, "TomTom waypoints: Other addons > TomTom settings.", 24, -510)
+    button(panel, "Waypoints & help", 130, 24, -528, function()
         closeMenu(); panel:Hide(); addon.WaypointUI.Toggle()
     end)
-    button(panel, "Show minimap icon", 180, 206, -502, options.ShowMinimapIcon,
+    button(panel, "Show minimap icon", 180, 206, -528, options.ShowMinimapIcon,
         "Restore the cyan Group Compass icon at the lower-right of the minimap if it is hidden or covered. Only our icon is changed. Button collectors may apply their own hiding rules again later.")
     text(otherPage, "Settings and troubleshooting — hover for help", 24, -90)
     local otherMessage = text(otherPage, "Resume guide: /path > Guidance > RestedXP guide > Resume guide.\nThis bottom red button refreshes [RXP] after a reload.", 24, -280)
@@ -243,8 +254,8 @@ local function createPanel()
         "Open /tomtom. Waypoint Arrow > Enable floating waypoint arrow controls its arrow without deleting saved points.")
     button(otherPage, "Route report (diagnostics)", 230, 24, -234, function() openOther("report") end,
         "Open /path report for troubleshooting a missing or incorrect route. It shows the active target, planning and drawing details. It does not change the route or send a report automatically.")
-    button(panel, "Reset defaults", 130, 24, -545, function() closeMenu(); settings.Reset() end)
-    button(panel, "Done", 90, 316, -545, function() panel:Hide() end)
+    button(panel, "Reset defaults", 130, 24, -571, function() closeMenu(); settings.Reset() end)
+    button(panel, "Done", 90, 316, -571, function() panel:Hide() end)
     panel:SetScript("OnHide", function()
         closeMenu()
         if targetPopup then targetPopup:Hide() end
@@ -261,7 +272,8 @@ function options.Initialize()
     settings.OnChanged = function(key)
         local targetChange = key == "showTargetMarker" or key == "targetSymbol"
             or key == "targetColor" or key == "targetSize"
-        if (not key or key == "showPartyClassIcons") and addon.PartyMarkers then addon.PartyMarkers.Refresh() end
+        local classIconsChange = key == "showPartyClassIcons" or key == "autoPvPClassIcons"
+        if (not key or classIconsChange) and addon.PartyMarkers then addon.PartyMarkers.Refresh() end
         if (not key or targetChange) and addon.PartyMarkers then addon.PartyMarkers.RefreshTarget() end
         if key == "buttonAngle" or key == "minimapPos" then updateBorderButton(iconLibrary ~= nil)
         else
@@ -271,7 +283,7 @@ function options.Initialize()
                 addon.Compass.RefreshAppearance()
             end
             if not key or (key ~= "compassWidth" and key ~= "compassHeight" and key ~= "textSize"
-                and key ~= "showElsewhere" and key ~= "showPartyClassIcons" and not targetChange) then
+                and key ~= "showElsewhere" and not classIconsChange and not targetChange) then
                 addon.Maps.Refresh()
             end
         end

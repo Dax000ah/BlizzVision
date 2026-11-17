@@ -4,9 +4,10 @@ addon.Settings.Initialize()
 addon.MarkerStyle={Path="test/"}
 addon.Tracking={Color=function()return {1,.5,.2}end}
 local units={party={player=true,party=true,class="WARRIOR"},friend={player=true,class="MAGE"},
-    enemy={player=true,class="MAGE"},pet={party=true,class="WARRIOR"},
+    enemy={player=true,class="MAGE",attackable=true},pet={party=true,class="WARRIOR",attackable=true},
     self={player=true,party=true,self=true,class="WARRIOR"},raid={player=true,raid=4,class="MAGE"}}
-UnitIsPlayer=function(u)return units[u] and units[u].player end
+local function isPlayer(u) return units[u] and units[u].player end
+UnitIsPlayer=isPlayer
 UnitIsUnit=function(u)return units[u] and units[u].self end
 UnitInParty=function(u)return units[u] and units[u].party end
 UnitInRaid=function(u)return units[u] and units[u].raid end
@@ -15,7 +16,8 @@ CLASS_ICON_TCOORDS={WARRIOR={0,.25,0,.25},MAGE={.25,.5,0,.25}}
 C_NamePlate={GetNamePlates=function()return plates end}
 local function region()
     local r={}
-    for _,k in ipairs({"SetSize","SetPoint","SetAllPoints","AddMaskTexture"})do r[k]=function()end end
+    for _,k in ipairs({"SetPoint","SetAllPoints","AddMaskTexture"})do r[k]=function()end end
+    function r:SetSize(w,h) self.width,self.height=w,h end
     function r:SetTexture(t)self.texture=t end
     function r:SetTexCoord(...)self.coords={...}end
     function r:SetVertexColor(...)self.color={...}end
@@ -26,7 +28,7 @@ CreateFrame=function(_,_,parent)
     frames[#frames+1]=f
     function f:Show()self.shown=true end
     function f:Hide()self.shown=false end
-    function f:SetSize()end
+    function f:SetSize(w,h) self.width,self.height=w,h end
     function f:SetPoint(...)self.point={...}end
     function f:ClearAllPoints()self.point=nil end
     function f:SetParent(value)self.parent=value end
@@ -107,3 +109,104 @@ event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
 addon.Settings.Reset(); event("PLAYER_TARGET_CHANGED"); assert(diamond.shown)
 selected=nil; event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
 print("PASS: personal mob marker follows the target and clears on plate loss, protected plates, friendly or player targets, and toggle off")
+
+UnitIsPlayer = isPlayer
+UnitCanAttack = function(source, unit)
+    assert(source == "player")
+    return units[unit] and units[unit].attackable
+end
+local insideInstance, instanceType, playerPvP = false, "none", false
+IsInInstance = function() return insideInstance, instanceType end
+UnitIsPVP = function(unit) assert(unit == "player"); return playerPvP end
+units.party.attackable, units.raid.attackable, units.self.attackable = true, true, true
+plates = {p}
+local enemyPlate = plate("enemy")
+plate("enemy", true)
+plate("friend")
+plate("pet")
+plate("self")
+plate("raid")
+event("PLAYER_ENTERING_WORLD")
+assert(marker.shown and marker.width == 26 and marker.icon.width == 22)
+local function onlyMarkerOn(expectedPlate)
+    local active
+    for _, frame in ipairs(frames) do
+        if frame.icon and frame.shown then
+            assert(not active and frame.parent == expectedPlate)
+            active = frame
+        end
+    end
+    assert(active)
+    return active
+end
+assert(addon.Settings.Get().autoPvPClassIcons, "automatic PvP inversion must default on")
+playerPvP = true
+event("PLAYER_FLAGS_CHANGED", "player")
+local enemyMarker = onlyMarkerOn(enemyPlate)
+local red = addon.Settings.Palette.red
+assert(enemyMarker.width == 32 and enemyMarker.icon.width == 28 and enemyMarker.icon.coords[1] == .25)
+assert(enemyMarker.icon.texture == marker.icon.texture and enemyMarker.border.texture == marker.border.texture)
+assert(enemyMarker.border.color[1] == red[1] and enemyMarker.border.color[2] == red[2] and enemyMarker.border.color[3] == red[3])
+assert(not marker.shown and not diamond.shown, "PvP icons must not shade party or require a selected target")
+
+playerPvP = secret
+event("PLAYER_FLAGS_CHANGED", "player")
+assert(marker.shown and not enemyMarker.shown, "unreadable PvP status must keep normal icons")
+playerPvP = false
+insideInstance, instanceType = true, "pvp"
+event("PLAYER_ENTERING_WORLD")
+assert(onlyMarkerOn(enemyPlate) == enemyMarker, "battlegrounds switch even without an outdoor flag")
+instanceType = "arena"
+event("PLAYER_ENTERING_WORLD")
+assert(onlyMarkerOn(enemyPlate) == enemyMarker)
+addon.Settings.Set("showPartyClassIcons", false)
+addon.PartyMarkers.Refresh()
+assert(not enemyMarker.shown and not marker.shown, "the existing class-icon toggle applies in PvP")
+addon.Settings.Set("showPartyClassIcons", true)
+addon.PartyMarkers.Refresh()
+assert(onlyMarkerOn(enemyPlate) == enemyMarker)
+
+event("NAME_PLATE_UNIT_REMOVED", "enemy")
+assert(not enemyMarker.shown)
+event("NAME_PLATE_UNIT_ADDED", "enemy")
+assert(onlyMarkerOn(enemyPlate) == enemyMarker, "reusing a plate must reuse the same class icon")
+assert(driver.events.PLAYER_FLAGS_CHANGED)
+for _, value in ipairs({false, secret, true}) do
+    units.enemy.attackable = value
+    event("PLAYER_FLAGS_CHANGED", "enemy")
+    assert(enemyMarker.shown == (value == true))
+end
+units.enemy.party = secret
+event("GROUP_ROSTER_UPDATE")
+assert(not enemyMarker.shown)
+units.enemy.party, units.enemy.class = false, secret
+event("UNIT_FACTION", "enemy")
+assert(not enemyMarker.shown)
+units.enemy.class = "MAGE"
+event("UNIT_FACTION", "enemy")
+assert(onlyMarkerOn(enemyPlate) == enemyMarker)
+enemyPlate.UnitFrame.unit = "friend"
+event("NAME_PLATE_UNIT_ADDED", "friend")
+assert(not enemyMarker.shown)
+enemyPlate.UnitFrame.unit = "party"
+event("NAME_PLATE_UNIT_ADDED", "party")
+assert(not enemyMarker.shown)
+addon.Settings.Set("autoPvPClassIcons", false)
+addon.PartyMarkers.Refresh()
+assert(enemyMarker.shown and marker.shown and enemyMarker.width == 26 and enemyMarker.icon.width == 22)
+assert(enemyMarker.border.color[2] == .5, "the reused badge must regain its group size and color")
+addon.Settings.Set("autoPvPClassIcons", true)
+enemyPlate.UnitFrame.unit = "enemy"
+addon.PartyMarkers.Refresh()
+assert(onlyMarkerOn(enemyPlate) == enemyMarker)
+playerPvP = true
+instanceType = "party"
+event("PLAYER_ENTERING_WORLD")
+assert(marker.shown and not enemyMarker.shown, "PvE instances keep party icons even while flagged")
+insideInstance, instanceType = false, "none"
+event("PLAYER_ENTERING_WORLD")
+assert(onlyMarkerOn(enemyPlate) == enemyMarker)
+playerPvP = false
+event("PLAYER_FLAGS_CHANGED", "player")
+assert(marker.shown and not enemyMarker.shown, "unflagging restores party icons automatically")
+print("PASS: automatic larger red PvP badges, entrance/exit, PvE, opt-out, secret data and plate reuse")

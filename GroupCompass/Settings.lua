@@ -22,7 +22,7 @@ settings.Palette = {gold = {1, 0.78, 0.25}, cyan = {0.25, 0.85, 1},
 local defaults = {icon = "person", minimapSize = 20, worldSize = 24,
     effect = "none", colorMode = "class", buttonAngle = 225, minimapPos = 225,
     compassWidth = 620, compassHeight = 46, textSize = 10, showElsewhere = true,
-    showPartyClassIcons = true, showTargetMarker = true,
+    showPartyClassIcons = true, autoPvPClassIcons = true, showTargetMarker = true,
     targetSymbol = "diamond", targetColor = "cyan", targetSize = 15}
 settings.Ranges = {minimapSize = {12, 40}, worldSize = {12, 40},
     compassWidth = {320, 1200}, compassHeight = {40, 160}, textSize = {8, 20}, targetSize = {10, 36}}

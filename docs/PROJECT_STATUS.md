@@ -1,5 +1,18 @@
 # Group Compass project checkpoints
 
+## November 16 — 0.11.18 automatic PvP class icons
+
+The class-icon setting now automatically switches to larger red-outlined enemy
+badges in battlegrounds, arenas, and while PvP-flagged outdoors. Party badges
+return when PvP ends. **Markers → Auto-switch to enemy class icons in PvP**
+defaults on. Turning it off keeps party badges in PvP. The existing class-icon
+setting turns all class badges on or off. This build removes the 0.11.17 manual
+mode and its saved option.
+
+All 20 Lua suites, 40 syntax checks, and ZIP verification passed. The 32
+Forever files match the 0.11.18 ZIP. In-game verification of automatic
+switching remains open.
+
 ## November 16 — 0.11.16 reload shortcut and waypoint example
 
 The minimap icon's right-click menu has a **Reload UI** button beside **Done**.

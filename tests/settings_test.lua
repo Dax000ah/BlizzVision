@@ -67,3 +67,13 @@ s.Set("showPartyClassIcons",false);s.Initialize();assert(s.Get().showPartyClassI
 s.Set("showPartyClassIcons","false");assert(s.Get().showPartyClassIcons==true)
 s.Set("showPartyClassIcons",false);s.Reset();assert(s.Get().showPartyClassIcons==true)
 print("PASS: party class icon default, saved false, invalid values and reset")
+
+assert(s.Get().autoPvPClassIcons==true)
+s.Set("showPartyClassIcons",false)
+s.Set("autoPvPClassIcons",false)
+s.Initialize()
+assert(not s.Get().autoPvPClassIcons and not s.Get().showPartyClassIcons)
+s.Set("autoPvPClassIcons","false");assert(s.Get().autoPvPClassIcons==true)
+s.Set("autoPvPClassIcons",false);s.Reset()
+assert(s.Get().autoPvPClassIcons==true and s.Get().showPartyClassIcons)
+print("PASS: PvP class icon preference defaults on, persists independently, validates and resets")

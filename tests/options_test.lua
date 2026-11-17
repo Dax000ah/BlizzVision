@@ -159,26 +159,41 @@ local partyRefreshes,targetRefreshes=0,0
 addon.PartyMarkers={Refresh=function()partyRefreshes=partyRefreshes+1 end,
     RefreshTarget=function()targetRefreshes=targetRefreshes+1 end}
 click("Markers")
-local partyToggle,targetToggle
+local markerToggles = {}
 for _,f in ipairs(frames) do
     if f.kind=="CheckButton" and f.parent==sliders[4].parent then
-        if not partyToggle then partyToggle=f else targetToggle=f end
+        markerToggles[#markerToggles + 1] = f
     end
 end
+local partyToggle, autoPvPToggle, targetToggle = unpack(markerToggles)
 assert(partyToggle and partyToggle.checked)
+assert(autoPvPToggle and autoPvPToggle.checked)
 assert(targetToggle and targetToggle.checked)
 assert(partyToggle.point[3] > sliders[4].point[3], "party toggle must precede map controls")
 local mapBefore=updates
 partyToggle:SetChecked(false);partyToggle.scripts.OnClick(partyToggle)
 assert(GroupCompassDB.showPartyClassIcons==false and partyRefreshes==1 and updates==mapBefore)
 partyToggle.scripts.OnEnter(partyToggle)
-assert(GameTooltip.title=="Party class icons" and GameTooltip.help:find("group only",1,true) and GameTooltip.wrap)
+assert(GameTooltip.title=="Party class icons" and GameTooltip.help:find("friendly nameplates",1,true) and GameTooltip.wrap)
 partyToggle.scripts.OnLeave(partyToggle)
 targetToggle:SetChecked(false);targetToggle.scripts.OnClick(targetToggle)
 assert(GroupCompassDB.showTargetMarker==false and targetRefreshes==1 and partyRefreshes==1 and updates==mapBefore)
 click("Reset defaults");assert(GroupCompassDB.showPartyClassIcons and partyToggle.checked and partyRefreshes==2)
 assert(GroupCompassDB.showTargetMarker and targetToggle.checked and targetRefreshes==2)
 print("PASS: party class icon checkbox defaults on, live refresh, reset and visibility help")
+
+autoPvPToggle:SetChecked(false);autoPvPToggle.scripts.OnClick(autoPvPToggle)
+assert(not GroupCompassDB.autoPvPClassIcons and GroupCompassDB.showPartyClassIcons)
+assert(partyToggle.checked and targetToggle.checked and updates==mapBefore+1)
+assert(partyRefreshes==3 and targetRefreshes==2)
+autoPvPToggle.scripts.OnEnter(autoPvPToggle)
+assert(GameTooltip.title=="Auto-switch class icons in PvP" and GameTooltip.help:find("red-outlined",1,true) and GameTooltip.wrap)
+autoPvPToggle.scripts.OnLeave(autoPvPToggle)
+addon.Settings.Initialize();addon.Options.Refresh()
+assert(not autoPvPToggle.checked and partyToggle.checked)
+click("Reset defaults")
+assert(GroupCompassDB.autoPvPClassIcons and autoPvPToggle.checked and partyRefreshes==4 and partyToggle.checked)
+print("PASS: automatic PvP icon option, saved opt-out, hover help and reset")
 
 local refreshesBefore, mapsBefore = targetRefreshes, updates
 local preview

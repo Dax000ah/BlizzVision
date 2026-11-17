@@ -72,7 +72,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.16 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.18 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
@@ -94,6 +94,18 @@ attackable mob you target. Press `V` to turn on enemy nameplates if needed.
 Under **Group Compass → Markers**, use **Marker above targeted mob** to toggle it
 or **Customize** to choose its symbol, color, and size. Changes apply immediately
 and are saved. The default is a 15 px cyan diamond.
+
+## PvP enemy class icons
+
+When nameplate class icons are enabled, Group Compass automatically switches
+from party icons to red-outlined enemy class icons in battlegrounds, arenas,
+and while you are PvP-flagged outdoors. Press **V** if enemy nameplates are
+hidden. Enemy badges are 32 px, compared with 26 px for party badges.
+
+To keep party icons during PvP, turn off **Auto-switch to enemy class icons
+in PvP** under **Group Compass → Markers**. The option defaults on and
+persists across reloads. Icons require visible nameplates and class data
+available to addons.
 
 ## Map and minimap markers
 

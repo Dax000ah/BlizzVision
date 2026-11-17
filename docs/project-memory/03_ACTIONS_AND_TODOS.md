@@ -1,5 +1,14 @@
 # Active Actions and TODOs — Group Compass
 
+## November 16 — Verify PvP enemy class icons in Forever
+
+Load 0.11.18 and press **V** to show enemy nameplates. With class icons enabled,
+check that entering a battleground or flagging for outdoor PvP automatically
+replaces party icons with larger red-outlined enemy badges. Leave PvP to check
+that party badges return. Disable **Auto-switch to enemy class icons in PvP**
+under **Markers** and repeat. Verify that party badges stay in both situations
+and the opt-out survives a reload.
+
 ## November 16 — Verify pasted TomTom waypoints in Forever
 
 With 0.11.15 loaded, open **Waypoints & help**. Add one cross-continent zone by

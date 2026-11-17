@@ -56,47 +56,72 @@ function addon.PartyMarkers.RefreshTarget()
     targetPlateUnit = unit
     targetMarker:Show()
 end
-local function grouped(unit)
+local function eligiblePlayer(unit, enemies)
     if not readable(unit) or type(unit) ~= "string" then return false end
     local player = UnitIsPlayer and UnitIsPlayer(unit)
     local self = UnitIsUnit and UnitIsUnit(unit, "player")
     if not readable(player) or not player or not readable(self) or self then return false end
     local party = UnitInParty and UnitInParty(unit)
     local raid = UnitInRaid and UnitInRaid(unit)
+    if enemies then
+        if not readable(party) or party or not readable(raid) or raid then return false end
+        local attackable = UnitCanAttack and UnitCanAttack("player", unit)
+        return readable(attackable) and attackable == true
+    end
     return (readable(party) and party) or (readable(raid) and raid)
 end
+
+local function classMarker(plate)
+    local marker = markers[plate]
+    if marker then return marker end
+    marker = CreateFrame("Frame", nil, plate)
+    marker:EnableMouse(false)
+    marker:SetPoint("BOTTOM", plate, "TOP", 0, 10)
+    marker.icon = marker:CreateTexture(nil, "ARTWORK")
+    marker.icon:SetPoint("CENTER")
+    marker.icon:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
+    local mask = marker:CreateMaskTexture()
+    mask:SetAllPoints(marker.icon)
+    mask:SetTexture("Interface\\Masks\\CircleMaskScalable")
+    marker.icon:AddMaskTexture(mask)
+    marker.border = marker:CreateTexture(nil, "OVERLAY")
+    marker.border:SetAllPoints()
+    marker.border:SetTexture(addon.MarkerStyle.Path .. "ring.tga")
+    markers[plate] = marker
+    return marker
+end
+
+local function inPvP()
+    if IsInInstance then
+        local inInstance, instanceType = IsInInstance()
+        if not readable(inInstance) or not readable(instanceType) then return false end
+        if inInstance then return instanceType == "pvp" or instanceType == "arena" end
+    end
+    local flagged = UnitIsPVP and UnitIsPVP("player")
+    return readable(flagged) and flagged == true
+end
+
 function addon.PartyMarkers.Refresh()
     for _, marker in pairs(markers) do marker:Hide() end
-    if not addon.Settings.Get().showPartyClassIcons or not C_NamePlate
+    local settings = addon.Settings.Get()
+    if not settings.showPartyClassIcons or not C_NamePlate
         or not C_NamePlate.GetNamePlates then return end
+    local enemies = settings.autoPvPClassIcons and inPvP()
+    local size = enemies and 32 or 26
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
         if allowed(plate) then
             local unit = plateUnit(plate)
-            if grouped(unit) then
+            if eligiblePlayer(unit, enemies) then
                 local _, class = UnitClass(unit)
                 local coords = readable(class) and type(class) == "string"
                     and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
                 if coords then
-                    local marker = markers[plate]
-                    if not marker then
-                        marker = CreateFrame("Frame", nil, plate)
-                        marker:SetSize(26, 26); marker:EnableMouse(false)
-                        marker:SetPoint("BOTTOM", plate, "TOP", 0, 10)
-                        marker.icon = marker:CreateTexture(nil, "ARTWORK")
-                        marker.icon:SetSize(22, 22); marker.icon:SetPoint("CENTER")
-                        marker.icon:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
-                        local mask = marker:CreateMaskTexture()
-                        mask:SetAllPoints(marker.icon)
-                        mask:SetTexture("Interface\\Masks\\CircleMaskScalable")
-                        marker.icon:AddMaskTexture(mask)
-                        marker.border = marker:CreateTexture(nil, "OVERLAY")
-                        marker.border:SetAllPoints()
-                        marker.border:SetTexture(addon.MarkerStyle.Path .. "ring.tga")
-                        markers[plate] = marker
-                    end
+                    local marker = classMarker(plate)
                     marker.unit = unit
+                    marker:SetSize(size, size)
+                    marker.icon:SetSize(size - 4, size - 4)
                     marker.icon:SetTexCoord(unpack(coords))
-                    local color = addon.Tracking.Color(1, unit)
+                    local color = enemies and addon.Settings.Palette.red or addon.Tracking.Color(1, unit)
                     marker.border:SetVertexColor(unpack(color))
                     marker:Show()
                 end
@@ -108,7 +133,8 @@ function addon.PartyMarkers.Initialize()
     if driver then return end
     driver = CreateFrame("Frame")
     for _, event in ipairs({"NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED",
-        "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_CONNECTION", "PLAYER_TARGET_CHANGED"}) do
+        "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_CONNECTION", "PLAYER_TARGET_CHANGED",
+        "PLAYER_FLAGS_CHANGED"}) do
         driver:RegisterEvent(event)
     end
     driver:SetScript("OnEvent", function(_, event, unit)
