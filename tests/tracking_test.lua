@@ -209,3 +209,46 @@ C_Map = nil; assert(addon.Tracking.RouteTargets()[1].reason)
 UnitGUID = function() return secret end
 assert(addon.Tracking.RouteTargets()[1].id == "party1")
 print("PASS: party route snapshot, stable GUID, unavailable/offline and secret-coordinate handling")
+
+reset()
+state.instance = true
+local mapCalls = 0
+local memberMap, memberPoint = 123, point(.25, .75)
+CreateVector2D = point
+C_Map = {
+    GetBestMapForUnit = function(unit) return unit == "player" and 123 or memberMap end,
+    GetPlayerMapPosition = function(_, unit)
+        assert(not state.offline[unit], "must not request an offline member's map position")
+        mapCalls = mapCalls + 1
+        return unit == "player" and point(.5, .5) or memberPoint
+    end,
+    GetWorldPosFromMapPos = function(id, position)
+        assert(id == 123)
+        local x, y = position:GetXY()
+        return 99, point(100 - 80 * y, 200 - 40 * x)
+    end,
+}
+assert(sample(1)[1].distance == 10 and mapCalls == 0, "native pair must take priority")
+state.positions.party1[1] = secret
+local located, _, _, _, diagnostic = addon.Tracking.Sample(true)
+assert(#located == 1 and located[1].north == -20 and located[1].west == 10 and mapCalls == 2)
+assert(diagnostic:find("map fallback 1 of 1 attempts", 1, true))
+UnitPosition = nil
+assert(sample(1)[1].north == -20, "fallback works without UnitPosition for either player")
+memberMap = 124
+located, _, _, _, diagnostic = addon.Tracking.Sample(true)
+assert(#located == 0 and diagnostic:find("member's map differs", 1, true))
+memberMap, memberPoint = 123, point(secret, .75)
+located, _, _, _, diagnostic = addon.Tracking.Sample(true)
+assert(#located == 0 and diagnostic:find("member map position unavailable", 1, true))
+memberPoint = point(.25, .75)
+C_Map.GetWorldPosFromMapPos = function() end
+located, _, _, _, diagnostic = addon.Tracking.Sample(true)
+assert(#located == 0 and diagnostic:find("player map projection unavailable", 1, true))
+mapCalls = 0
+GetPlayerFacing = function() return secret end
+sample(0); assert(mapCalls == 0)
+GetPlayerFacing = function() return 0 end
+state.offline.party1 = true
+sample(0); assert(mapCalls == 0)
+print("PASS: same-map party fallback, native priority, invalid data and status report")

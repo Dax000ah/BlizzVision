@@ -35,7 +35,7 @@ scripts = [line.strip() for line in lines if line.strip() and not line.startswit
 assert scripts == ["Compat.lua", "Settings.lua", "Direction.lua", "Projection.lua", "Layout.lua", "Tracking.lua", "Demo.lua", "TomTomBridge.lua", "Waypoints.lua", "Routing.lua", "Destinations.lua", "MarkerStyle.lua", "PartyMarkers.lua", "Maps.lua", "Maps.xml", "WaypointUI.lua", "RouteMenu.lua", "Options.lua", "Core.lua"], "Incorrect load order"
 assert "## OptionalDeps: ShortestPathForever, TomTom, Leatrix_Plus" in lines
 assert "## SavedVariables: GroupCompassDB" in lines
-assert "## SavedVariablesPerCharacter: GroupCompassWaypointsDB" in lines
+assert "## SavedVariablesPerCharacter: GroupCompassWaypointsDB, GroupCompassTrackingReport" in lines
 textures = {"person", "body", "face", "diamond", "pin", "shield", "star", "flag", "circle", "square", "ring", "glow"}
 assert {p.stem for p in (toc.parent / "Textures").glob("*.tga")} == textures
 for name in textures:

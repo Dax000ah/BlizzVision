@@ -1,9 +1,60 @@
 local _, addon = ...
 addon.PartyMarkers = {}
 local markers, driver = {}, nil
+local targetMarker, targetPlateUnit
 local function readable(value) return not (issecretvalue and issecretvalue(value)) end
 local function allowed(plate)
     return readable(plate) and plate and not (plate.IsForbidden and plate:IsForbidden())
+end
+local function plateUnit(plate)
+    -- Era uses UnitFrame; newer Blizzard nameplates expose GetUnit.
+    if plate.GetUnit then return plate:GetUnit() end
+    if allowed(plate.UnitFrame) then return plate.UnitFrame.unit end
+end
+
+function addon.PartyMarkers.DecorateTarget(marker)
+    marker.outline = marker:CreateTexture(nil, "ARTWORK")
+    marker.outline:SetAllPoints()
+    marker.outline:SetVertexColor(0.05, 0.1, 0.14)
+    marker.fill = marker:CreateTexture(nil, "OVERLAY")
+    marker.fill:SetPoint("CENTER")
+end
+
+function addon.PartyMarkers.ApplyTargetStyle(marker)
+    local db = addon.Settings.Get()
+    local size = db.targetSize
+    local texture = addon.MarkerStyle.Path .. db.targetSymbol .. ".tga"
+    marker:SetSize(size + 5, size + 5)
+    marker.outline:SetTexture(texture)
+    marker.fill:SetTexture(texture)
+    marker.fill:SetSize(size, size)
+    marker.fill:SetVertexColor(unpack(addon.Settings.Palette[db.targetColor]))
+end
+
+function addon.PartyMarkers.RefreshTarget()
+    if targetMarker then targetMarker:Hide() end
+    targetPlateUnit = nil
+    if not addon.Settings.Get().showTargetMarker or not C_NamePlate
+        or not C_NamePlate.GetNamePlateForUnit then return end
+    local attackable = UnitCanAttack("player", "target")
+    local isPlayer = UnitIsPlayer("target")
+    if not readable(attackable) or not attackable or not readable(isPlayer) or isPlayer then return end
+
+    local plate = C_NamePlate.GetNamePlateForUnit("target")
+    if not allowed(plate) then return end
+    local unit = plateUnit(plate)
+    if not readable(unit) or type(unit) ~= "string" then return end
+    if not targetMarker then
+        targetMarker = CreateFrame("Frame", nil, UIParent)
+        targetMarker:EnableMouse(false)
+        addon.PartyMarkers.DecorateTarget(targetMarker)
+    end
+    addon.PartyMarkers.ApplyTargetStyle(targetMarker)
+    targetMarker:SetParent(plate)
+    targetMarker:ClearAllPoints()
+    targetMarker:SetPoint("BOTTOM", plate, "TOP", 0, 12)
+    targetPlateUnit = unit
+    targetMarker:Show()
 end
 local function grouped(unit)
     if not readable(unit) or type(unit) ~= "string" then return false end
@@ -20,11 +71,7 @@ function addon.PartyMarkers.Refresh()
         or not C_NamePlate.GetNamePlates then return end
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
         if allowed(plate) then
-            -- Newer Blizzard base frames expose GetUnit; Era's original frame
-            -- stores the unit on its native UnitFrame. Neither is addon state.
-            local unit
-            if plate.GetUnit then unit = plate:GetUnit()
-            elseif allowed(plate.UnitFrame) then unit = plate.UnitFrame.unit end
+            local unit = plateUnit(plate)
             if grouped(unit) then
                 local _, class = UnitClass(unit)
                 local coords = readable(class) and type(class) == "string"
@@ -61,15 +108,28 @@ function addon.PartyMarkers.Initialize()
     if driver then return end
     driver = CreateFrame("Frame")
     for _, event in ipairs({"NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED",
-        "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_CONNECTION"}) do
+        "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_CONNECTION", "PLAYER_TARGET_CHANGED"}) do
         driver:RegisterEvent(event)
     end
     driver:SetScript("OnEvent", function(_, event, unit)
-        if event == "NAME_PLATE_UNIT_REMOVED" then
+        if event == "PLAYER_TARGET_CHANGED" then
+            addon.PartyMarkers.RefreshTarget()
+        elseif event == "NAME_PLATE_UNIT_REMOVED" then
+            if not readable(unit) then return end
+            if targetPlateUnit and unit == targetPlateUnit then
+                targetMarker:Hide()
+                targetPlateUnit = nil
+            end
             for _, marker in pairs(markers) do
                 if marker.unit == unit then marker:Hide() end
             end
-        else addon.PartyMarkers.Refresh() end
+        else
+            addon.PartyMarkers.Refresh()
+            if event == "NAME_PLATE_UNIT_ADDED" or event == "PLAYER_ENTERING_WORLD" or event == "UNIT_FACTION" then
+                addon.PartyMarkers.RefreshTarget()
+            end
+        end
     end)
     addon.PartyMarkers.Refresh()
+    addon.PartyMarkers.RefreshTarget()
 end

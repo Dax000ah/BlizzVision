@@ -310,11 +310,21 @@ SlashCmdList.GROUPCOMPASS = function(command)
         enabled = false
     elseif command == "status" then
         local version, build, _, interface = GetBuildInfo()
-        local members, message = addon.Tracking.Sample()
-        print(string.format("Group Compass %s: WoW %s build %s, interface %s; display %s; demo %s",
+        local members, message, _, _, diagnostic = addon.Tracking.Sample(true)
+        local versionLine = string.format("Group Compass %s: WoW %s build %s, interface %s; display %s; demo %s",
             addon.Compat.Version(), tostring(version), tostring(build), tostring(interface),
-            enabled and "on" or "off", demo and "on" or "off"))
-        print(string.format("Live tracking: %s; %d locatable members", message, #members))
+            enabled and "on" or "off", demo and "on" or "off")
+        local trackingLine = string.format("Live tracking: %s; %d locatable members", message, #members)
+        print(versionLine)
+        print(trackingLine)
+        if diagnostic then
+            local area = GetInstanceInfo and GetInstanceInfo()
+            if not (issecretvalue and issecretvalue(area)) and type(area) == "string" then
+                diagnostic = diagnostic .. " Area: " .. area .. "."
+            end
+            GroupCompassTrackingReport = versionLine .. "\n" .. trackingLine .. "\n" .. diagnostic
+            print(diagnostic)
+        end
         if addon.Destinations then print(addon.Destinations.Status() or "Destination tracking initializing.") end
     else
         print("Group Compass: /gcompass options | waypoints | waypoint here [name] | route ID | on | off | demo | status")

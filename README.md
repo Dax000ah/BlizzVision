@@ -72,18 +72,28 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.11 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.14 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
 4. Turn demo off and join a party outdoors to try live tracking.
 5. `/gcompass off` hides the display; `/gcompass on` shows it again.
    `/groupcompass` is an alternate command.
-6. `/gcompass status` prints the client build, interface number, display/demo state,
-   and live tracking availability. Include this output when reporting a problem.
+6. `/gcompass status` prints the client build, display state, and tracking results.
+   It shows how many members were located by `UnitPosition` or the map fallback
+   and the first reason a fallback failed. `/reload` or logging out writes the
+   latest report to the character's `SavedVariables/GroupCompass.lua` file.
 
 Running `demo` while hidden shows the display. Roster, zone, and combat events
 refresh markers immediately, alongside the regular 0.1-second updates.
+
+## Target marker
+
+Group Compass shows a personal marker above the visible enemy nameplate of the
+attackable mob you target. Press `V` to turn on enemy nameplates if needed.
+Under **Group Compass → Markers**, use **Marker above targeted mob** to toggle it
+or **Customize** to choose its symbol, color, and size. Changes apply immediately
+and are saved. The default is a 15 px cyan diamond.
 
 ## Map and minimap markers
 

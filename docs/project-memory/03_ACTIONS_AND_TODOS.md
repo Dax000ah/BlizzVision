@@ -1,5 +1,22 @@
 # Active Actions and TODOs — Group Compass
 
+## November 13 — Verify the mob target marker in Forever
+
+Restart Forever and turn on enemy nameplates with `V` if needed. Target an
+attackable mob, switch targets, and clear the target. In **Markers → Customize**,
+change the symbol, color, and size while a mob is selected. Confirm that the
+preview and nameplate marker match and that the settings survive `/reload`.
+Use **Marker above targeted mob** to check the toggle. Repeat in a dungeon to
+confirm nameplate access there.
+
+## November 13 — Verify the party map fallback in Forever dungeons
+
+Group Compass 0.11.12 uses map coordinates for party bearings when the primary
+position API has no usable pair and both players are on the same UI map. Restart
+Forever, enter a dungeon with a teammate on the same floor, then run
+`/gcompass status` and `/reload`. Read `GroupCompassTrackingReport` in that
+character's `SavedVariables/GroupCompass.lua` to see the source counts or failure.
+
 ## November 13 — Verify TomTom waypoint routes in 0.11.11
 
 The TomTom waypoint list opens independently of route availability. Offline

@@ -3,7 +3,7 @@ addon.Options = {}
 local options, settings = addon.Options, addon.Settings
 local panel, borderButton, openMenu, controls = nil, nil, nil, {}
 local previewMember = {slot = 1, color = {0.25, 0.78, 0.92}}
-local miniPreview, worldPreview
+local miniPreview, worldPreview, targetPopup, targetPreview
 local iconLibrary
 local compassPage, mapPage, otherPage, compassTab, mapTab, otherTab
 
@@ -28,18 +28,20 @@ end
 local function closeMenu()
     if openMenu then openMenu:Hide(); openMenu = nil end
 end
-local function dropdown(title, key, choices, y)
-    text(mapPage, title, 24, y)
+local function dropdown(title, key, choices, y, parent)
+    parent = parent or mapPage
+    text(parent, title, 24, y)
     local picker, menu
-    picker = button(mapPage, "", 230, 24, y - 20, function()
+    picker = button(parent, "", 230, 24, y - 20, function()
         local wasOpen = menu and openMenu == menu
         closeMenu()
         if wasOpen then return end
         if not menu then
-            menu = CreateFrame("Frame", nil, panel, "BackdropTemplate")
+            menu = CreateFrame("Frame", nil, parent, "BackdropTemplate")
             menu:SetFrameStrata("FULLSCREEN_DIALOG")
             menu:SetSize(230, #choices * 25 + 12)
-            if key == "icon" then menu:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", 0, -2)
+            menu:SetClampedToScreen(true)
+            if key == "icon" or key == "targetSymbol" then menu:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", 0, -2)
             else menu:SetPoint("BOTTOMLEFT", picker, "TOPLEFT", 0, 2) end
             menu:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
             menu:SetBackdropColor(0.07, 0.09, 0.08, 1)
@@ -87,6 +89,7 @@ local function slider(title, key, y, parent)
 end
 local function selectPage(page)
     closeMenu()
+    if targetPopup then targetPopup:Hide() end
     compassPage:SetShown(page == "compass"); mapPage:SetShown(page == "map"); otherPage:SetShown(page == "other")
     compassTab:SetEnabled(page ~= "compass"); mapTab:SetEnabled(page ~= "map"); otherTab:SetEnabled(page ~= "other")
     options.Refresh()
@@ -121,7 +124,37 @@ function options.Refresh()
         addon.MarkerStyle.Apply(miniPreview, previewMember, "minimap")
         addon.MarkerStyle.Apply(worldPreview, previewMember, "world")
     end
+    if targetPopup and targetPopup:IsShown() then addon.PartyMarkers.ApplyTargetStyle(targetPreview) end
 end
+
+local function openTargetPopup()
+    closeMenu()
+    if not targetPopup then
+        targetPopup = CreateFrame("Frame", nil, panel, "BackdropTemplate")
+        targetPopup:SetSize(354, 250)
+        targetPopup:SetPoint("CENTER")
+        targetPopup:SetFrameStrata("FULLSCREEN_DIALOG")
+        targetPopup:EnableMouse(true)
+        targetPopup:SetClampedToScreen(true)
+        targetPopup:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
+        targetPopup:SetBackdropColor(0.06, 0.08, 0.07, 1)
+        targetPopup:SetBackdropBorderColor(0.55, 0.5, 0.35, 1)
+        text(targetPopup, "Target marker", 24, -20, "GameFontNormalLarge")
+        dropdown("Symbol", "targetSymbol", settings.Icons, -50, targetPopup)
+        dropdown("Color", "targetColor", settings.TargetColors, -96, targetPopup)
+        slider("Size", "targetSize", -146, targetPopup)
+        text(targetPopup, "Preview", 276, -60)
+        targetPreview = CreateFrame("Frame", nil, targetPopup)
+        targetPreview:SetPoint("CENTER", targetPopup, "TOPLEFT", 300, -107)
+        addon.PartyMarkers.DecorateTarget(targetPreview)
+        button(targetPopup, "Close", 76, 254, -212, function() targetPopup:Hide() end)
+        targetPopup:SetScript("OnHide", closeMenu)
+    end
+    targetPopup:Show()
+    options.Refresh()
+end
+
 local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
     panel:SetSize(430, 590); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
@@ -146,7 +179,7 @@ local function createPanel()
     text(compassPage, "Show Elsewhere line (remote members and points)", 50, -377)
     toggle:SetScript("OnClick", function(self) settings.Set("showElsewhere", self:GetChecked() == true) end)
     controls.showElsewhere = function() toggle:SetChecked(settings.Get().showElsewhere) end
-    text(mapPage, "Party member markers", 24, -90, "GameFontNormal")
+    text(mapPage, "Nameplate markers", 24, -90, "GameFontNormal")
     local partyToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
     partyToggle:SetSize(24, 24); partyToggle:SetPoint("TOPLEFT", 22, -111)
     text(mapPage, "Class icons above party/raid members", 50, -117)
@@ -158,7 +191,12 @@ local function createPanel()
     end)
     partyToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     controls.showPartyClassIcons = function() partyToggle:SetChecked(settings.Get().showPartyClassIcons) end
-    text(mapPage, "Personal class icons; only your party/raid.", 50, -145)
+    local targetToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
+    targetToggle:SetSize(24, 24); targetToggle:SetPoint("TOPLEFT", 22, -137)
+    text(mapPage, "Marker above targeted mob", 50, -143)
+    targetToggle:SetScript("OnClick", function(self) settings.Set("showTargetMarker", self:GetChecked() == true) end)
+    controls.showTargetMarker = function() targetToggle:SetChecked(settings.Get().showTargetMarker) end
+    button(mapPage, "Customize", 96, 306, -137, openTargetPopup)
     local separator = mapPage:CreateTexture(nil, "ARTWORK")
     separator:SetSize(382, 1); separator:SetPoint("TOPLEFT", 24, -170)
     separator:SetColorTexture(0.35, 0.38, 0.32, 1)
@@ -207,7 +245,10 @@ local function createPanel()
         "Open /path report for troubleshooting a missing or incorrect route. It shows the active target, planning and drawing details. It does not change the route or send a report automatically.")
     button(panel, "Reset defaults", 130, 24, -545, function() closeMenu(); settings.Reset() end)
     button(panel, "Done", 90, 316, -545, function() panel:Hide() end)
-    panel:SetScript("OnHide", closeMenu)
+    panel:SetScript("OnHide", function()
+        closeMenu()
+        if targetPopup then targetPopup:Hide() end
+    end)
     panel:SetScript("OnShow", options.Refresh)
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassOptions"
     selectPage("compass")
@@ -218,7 +259,10 @@ function options.Toggle()
 end
 function options.Initialize()
     settings.OnChanged = function(key)
+        local targetChange = key == "showTargetMarker" or key == "targetSymbol"
+            or key == "targetColor" or key == "targetSize"
         if (not key or key == "showPartyClassIcons") and addon.PartyMarkers then addon.PartyMarkers.Refresh() end
+        if (not key or targetChange) and addon.PartyMarkers then addon.PartyMarkers.RefreshTarget() end
         if key == "buttonAngle" or key == "minimapPos" then updateBorderButton(iconLibrary ~= nil)
         else
             options.Refresh()
@@ -226,7 +270,8 @@ function options.Initialize()
             if not key or key == "compassWidth" or key == "compassHeight" or key == "textSize" or key == "showElsewhere" then
                 addon.Compass.RefreshAppearance()
             end
-            if not key or (key ~= "compassWidth" and key ~= "compassHeight" and key ~= "textSize" and key ~= "showElsewhere" and key ~= "showPartyClassIcons") then
+            if not key or (key ~= "compassWidth" and key ~= "compassHeight" and key ~= "textSize"
+                and key ~= "showElsewhere" and key ~= "showPartyClassIcons" and not targetChange) then
                 addon.Maps.Refresh()
             end
         end

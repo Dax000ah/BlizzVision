@@ -28,6 +28,8 @@ CreateFrame=function(_,_,parent)
     function f:Hide()self.shown=false end
     function f:SetSize()end
     function f:SetPoint(...)self.point={...}end
+    function f:ClearAllPoints()self.point=nil end
+    function f:SetParent(value)self.parent=value end
     function f:EnableMouse(v)assert(v==false)end
     function f:CreateTexture()return region()end
     function f:CreateMaskTexture()return region()end
@@ -73,3 +75,35 @@ plate("raid");event("GROUP_ROSTER_UPDATE");assert(#frames==3 and frames[3].shown
 plates={};event("PLAYER_ENTERING_WORLD");assert(not marker.shown and not frames[3].shown)
 C_NamePlate=nil;addon.PartyMarkers.Refresh()
 print("PASS: personal group-only class icons, initial plates, add/remove/recycle/roster, combat, raid, saved toggle, secrets and protected/unavailable plates")
+
+local first, second = plate("nameplate1"), plate("nameplate2")
+local selected, attackable, player = first, true, false
+C_NamePlate = {GetNamePlates=function()return plates end, GetNamePlateForUnit=function(unit)
+    assert(unit=="target"); return selected
+end}
+UnitCanAttack=function(source,target) assert(source=="player" and target=="target"); return attackable end
+UnitIsPlayer=function(unit) return unit=="target" and player end
+assert(driver.events.PLAYER_TARGET_CHANGED)
+event("PLAYER_TARGET_CHANGED")
+local diamond=frames[4]
+assert(diamond.shown and diamond.parent==first and diamond.point[2]==first)
+assert(diamond.fill.texture=="test/diamond.tga")
+addon.Settings.Set("targetSymbol", "shield")
+addon.Settings.Set("targetColor", "purple")
+addon.Settings.Set("targetSize", 90)
+addon.PartyMarkers.RefreshTarget()
+assert(diamond.fill.texture=="test/shield.tga" and diamond.fill.color[2]==addon.Settings.Palette.purple[2])
+assert(GroupCompassDB.targetSize==36 and diamond.shown)
+selected=second; event("PLAYER_TARGET_CHANGED")
+assert(#frames==4 and diamond.shown and diamond.parent==second)
+event("NAME_PLATE_UNIT_REMOVED","nameplate1"); assert(diamond.shown)
+event("NAME_PLATE_UNIT_REMOVED","nameplate2"); assert(not diamond.shown)
+event("NAME_PLATE_UNIT_ADDED","nameplate2"); assert(diamond.shown)
+attackable=false; event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
+attackable,player=true,true; event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
+player=false; selected=plate("nameplate3",true); event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
+selected=second; addon.Settings.Set("showTargetMarker",false); addon.Settings.Initialize()
+event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
+addon.Settings.Reset(); event("PLAYER_TARGET_CHANGED"); assert(diamond.shown)
+selected=nil; event("PLAYER_TARGET_CHANGED"); assert(not diamond.shown)
+print("PASS: personal mob marker follows the target and clears on plate loss, protected plates, friendly or player targets, and toggle off")

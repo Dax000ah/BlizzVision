@@ -74,9 +74,13 @@ GroupCompassMinimapButton.scripts.OnClick(GroupCompassMinimapButton, "RightButto
 assert(routesOpened == 1 and not GroupCompassOptions, "right click opens routing without opening options")
 GroupCompassMinimapButton.scripts.OnClick(GroupCompassMinimapButton)
 assert(GroupCompassOptions.shown and UISpecialFrames[1] == "GroupCompassOptions")
-local function click(label)
+local function click(label, container)
     for _, frame in ipairs(frames) do
-        if frame.text == label then frame.scripts.OnClick(frame); return frame end
+        if frame.text == label then
+            local parent = frame.parent
+            while container and parent and parent ~= container do parent = parent.parent end
+            if not container or parent == container then frame.scripts.OnClick(frame); return frame end
+        end
     end
     error("button not found: " .. label)
 end
@@ -151,12 +155,18 @@ assert(GroupCompassOptions.shown,"missing RXP settings handler must not throw or
 click("Compass");assert(sliders[1].parent.shown and not sliders[4].parent.shown)
 print("PASS: Other addons tab, native settings/report handoffs, help, missing addons, errors and tab reuse")
 
-local partyRefreshes=0
-addon.PartyMarkers={Refresh=function()partyRefreshes=partyRefreshes+1 end}
+local partyRefreshes,targetRefreshes=0,0
+addon.PartyMarkers={Refresh=function()partyRefreshes=partyRefreshes+1 end,
+    RefreshTarget=function()targetRefreshes=targetRefreshes+1 end}
 click("Markers")
-local partyToggle
-for _,f in ipairs(frames)do if f.kind=="CheckButton" and f.parent==sliders[4].parent then partyToggle=f end end
+local partyToggle,targetToggle
+for _,f in ipairs(frames) do
+    if f.kind=="CheckButton" and f.parent==sliders[4].parent then
+        if not partyToggle then partyToggle=f else targetToggle=f end
+    end
+end
 assert(partyToggle and partyToggle.checked)
+assert(targetToggle and targetToggle.checked)
 assert(partyToggle.point[3] > sliders[4].point[3], "party toggle must precede map controls")
 local mapBefore=updates
 partyToggle:SetChecked(false);partyToggle.scripts.OnClick(partyToggle)
@@ -164,8 +174,34 @@ assert(GroupCompassDB.showPartyClassIcons==false and partyRefreshes==1 and updat
 partyToggle.scripts.OnEnter(partyToggle)
 assert(GameTooltip.title=="Party class icons" and GameTooltip.help:find("group only",1,true) and GameTooltip.wrap)
 partyToggle.scripts.OnLeave(partyToggle)
+targetToggle:SetChecked(false);targetToggle.scripts.OnClick(targetToggle)
+assert(GroupCompassDB.showTargetMarker==false and targetRefreshes==1 and partyRefreshes==1 and updates==mapBefore)
 click("Reset defaults");assert(GroupCompassDB.showPartyClassIcons and partyToggle.checked and partyRefreshes==2)
+assert(GroupCompassDB.showTargetMarker and targetToggle.checked and targetRefreshes==2)
 print("PASS: party class icon checkbox defaults on, live refresh, reset and visibility help")
+
+local refreshesBefore, mapsBefore = targetRefreshes, updates
+local preview
+addon.PartyMarkers.DecorateTarget = function(frame) preview = frame end
+addon.PartyMarkers.ApplyTargetStyle = function(frame)
+    assert(frame == preview)
+    local db = addon.Settings.Get()
+    frame.symbol, frame.color, frame.size = db.targetSymbol, db.targetColor, db.targetSize
+end
+click("Customize")
+local popup = sliders[6].parent
+assert(popup.shown and preview.symbol=="diamond" and preview.color=="cyan" and preview.size==15)
+click("Diamond  v", popup); click("Shield", popup)
+click("Cyan  v", popup); click("Purple", popup)
+sliders[6]:SetValue(28)
+assert(preview.symbol=="shield" and preview.color=="purple" and preview.size==28)
+assert(targetRefreshes==refreshesBefore+3 and updates==mapsBefore)
+assert(GroupCompassDB.icon=="person" and GroupCompassDB.colorMode=="class")
+click("Close", popup); assert(not popup.shown)
+addon.Settings.Initialize(); click("Customize")
+assert(preview.symbol=="shield" and preview.color=="purple" and preview.size==28)
+click("Compass"); assert(not popup.shown)
+print("PASS: target customization popup, live preview, persistence and independent map styles")
 
 local width=GroupCompassDB.compassWidth
 GroupCompassMinimapButton:Hide();click("Show minimap icon")

@@ -2,10 +2,10 @@
 ## Title: Group Compass
 ## Notes: Experimental compass, world-map and minimap group locator for Classic Era/Hardcore and Forever.
 ## Author: Tony
-## Version: 0.11.11
+## Version: 0.11.14
 ## OptionalDeps: ShortestPathForever, TomTom, Leatrix_Plus
 ## SavedVariables: GroupCompassDB
-## SavedVariablesPerCharacter: GroupCompassWaypointsDB
+## SavedVariablesPerCharacter: GroupCompassWaypointsDB, GroupCompassTrackingReport
 
 Compat.lua
 Settings.lua

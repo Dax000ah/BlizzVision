@@ -36,20 +36,12 @@ local function cleanName(name, pointID)
     return name ~= "" and name or "Waypoint " .. pointID
 end
 local function notify(action) if waypoints.OnChanged then waypoints.OnChanged(action) end end
-local function worldPosition(mapID, x, y)
-    if not C_Map or not C_Map.GetWorldPosFromMapPos or not CreateVector2D then return end
-    local worldID, position = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))
-    if not number(worldID) or worldID < 0 or not readable(position) or not position then return end
-    -- Native C_Map vector axes match UnitPosition: north first, west second.
-    local north, west = position:GetXY()
-    if number(north) and number(west) then return north, west, worldID end
-end
 local function marker(point)
     return {unit = "waypoint:" .. point.id, kind = "waypoint", waypointId = point.id,
         slot = 40 + point.id, name = point.name, label = point.label, source = point.source,
         color = gold, icon = waypoints.Icon(point)}
 end
-waypoints.WorldPosition = worldPosition
+waypoints.WorldPosition = addon.Tracking.WorldPosition
 function waypoints.Icon(point) return point.icon or "tomtom" end
 function waypoints.UsesTomTom() return bridge and bridge.Provider() ~= nil end
 function waypoints.MapShortcut() return bridge.MapShortcut() end
@@ -143,7 +135,7 @@ function waypoints.Sample()
     end
     local locations = {}
     for _, point in ipairs(points) do
-        local north, west, worldID = worldPosition(point.mapID, point.x, point.y)
+        local north, west, worldID = waypoints.WorldPosition(point.mapID, point.x, point.y)
         if player and north and worldID == player.map then
             local entry = marker(point)
             entry.angle, entry.distance = addon.Direction.Calculate(player.x, player.y, north, west, player.facing)

@@ -1,5 +1,42 @@
 # Group Compass project checkpoints
 
+## November 13 — 0.11.14 target marker customization
+
+**Markers → Customize** opens a popup for the targeted mob marker with ten
+symbols, eight colors, and a size slider from 10 to 36 px. The preview and the
+live nameplate marker use the same style. Settings apply immediately and persist
+across reloads. Existing profiles default to the original 15 px cyan diamond.
+
+All 20 Lua suites passed, including live style application, preview, persistence,
+and size bounds. In-game appearance still needs verification in Forever.
+
+## November 13 — 0.11.13 personal mob target marker
+
+Group Compass draws a cyan diamond above the accessible enemy nameplate of the
+currently targeted attackable NPC. A saved toggle in Markers defaults on. The
+marker moves on target changes and clears when the nameplate goes away. It uses
+the client nameplate API and needs no position coordinates.
+
+Offline checks cover target switches, nameplate removal and return, protected
+plates, friendly and player targets, and toggle persistence. Live appearance in
+Forever, including with the player's nameplate addon active, needs verification.
+
+## November 13 — 0.11.12 party map position fallback
+
+Live party bearings try `UnitPosition` first. If either position is unavailable,
+Group Compass projects both positions from the same UI map through WoW's map API.
+A usable heading and matching projected world IDs are required. The map fallback
+uses party tokens. World map pins already query map positions directly.
+
+`/gcompass status` reports native and fallback counts, the first fallback failure,
+and the area when available. Each request replaces the character's saved report.
+WoW writes it to `SavedVariables/GroupCompass.lua` on reload or logout.
+
+Offline tests cover native priority, usable and unavailable dungeon samples,
+different floors, unreadable data, and report capture. Native dungeon verification
+is open. Restart Forever, join a teammate on the same dungeon floor, run
+`/gcompass status`, and `/reload` to save the report.
+
 ## November 13 — 0.11.11 restores access to the TomTom route menu
 
 The TomTom waypoint submenu had the same routing check as the party submenu.

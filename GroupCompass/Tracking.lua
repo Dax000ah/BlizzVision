@@ -47,11 +47,12 @@ local function roster()
     return members
 end
 
-local function position(unit)
+local function isConnected(unit)
     local connected = UnitIsConnected(unit)
-    if not readable(connected) or not connected then
-        return
-    end
+    return readable(connected) and connected
+end
+
+local function position(unit)
     if not UnitPosition then return end
     local x, y, z, map = UnitPosition(unit)
     if number(x) and number(y) and number(z) and number(map) then
@@ -85,6 +86,25 @@ local function continent(unit)
     return addon.Tracking.MapLocation(C_Map.GetBestMapForUnit(unit))
 end
 
+local function mapPosition(uiMapID, unit)
+    if not C_Map or not C_Map.GetPlayerMapPosition then return end
+    local point = C_Map.GetPlayerMapPosition(uiMapID, unit)
+    if not readable(point) or not point then return end
+    local x, y = point:GetXY()
+    if number(x) and number(y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+        return x, y
+    end
+end
+
+function addon.Tracking.WorldPosition(mapID, x, y)
+    if not C_Map or not C_Map.GetWorldPosFromMapPos or not CreateVector2D then return end
+    local worldID, point = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))
+    if not number(worldID) or worldID < 0 or not readable(point) or not point then return end
+    -- World coordinates use the same axes as UnitPosition: north, then west.
+    local north, west = point:GetXY()
+    if number(north) and number(west) then return north, west, worldID end
+end
+
 -- Map coordinates use UI-map IDs and normalized X/Y, never UnitPosition's map ID.
 -- This view can work even when facing or world coordinates are unavailable.
 function addon.Tracking.MapMembers(uiMapID)
@@ -93,15 +113,11 @@ function addon.Tracking.MapMembers(uiMapID)
     end
     local members = {}
     for _, member in ipairs(roster()) do
-        local connected = UnitIsConnected(member.unit)
-        if readable(connected) and connected then
-            local point = C_Map.GetPlayerMapPosition(uiMapID, member.unit)
-            if readable(point) and point then
-                local x, y = point:GetXY()
-                if number(x) and number(y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-                    member.x, member.y = x, y
-                    members[#members + 1] = member
-                end
+        if isConnected(member.unit) then
+            local x, y = mapPosition(uiMapID, member.unit)
+            if x then
+                member.x, member.y = x, y
+                members[#members + 1] = member
             end
         end
     end
@@ -119,20 +135,14 @@ end
 function addon.Tracking.RouteTargets()
     local targets = {}
     for _, member in ipairs(roster()) do
-        local connected = UnitIsConnected(member.unit)
         member.id = UnitGUID and UnitGUID(member.unit) or member.unit
         if not readable(member.id) then member.id = member.unit end
-        if readable(connected) and connected and C_Map and C_Map.GetBestMapForUnit
+        if isConnected(member.unit) and C_Map and C_Map.GetBestMapForUnit
             and C_Map.GetPlayerMapPosition then
             local map = C_Map.GetBestMapForUnit(member.unit)
             if number(map) and map > 0 then
-                local point = C_Map.GetPlayerMapPosition(map, member.unit)
-                if readable(point) and point then
-                    local x, y = point:GetXY()
-                    if number(x) and number(y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-                        member.mapID, member.x, member.y = map, x, y
-                    end
-                end
+                local x, y = mapPosition(map, member.unit)
+                if x then member.mapID, member.x, member.y = map, x, y end
             end
         end
         member.reason = not member.mapID and "Member location unavailable (offline, another area, or withheld by the client)." or nil
@@ -141,36 +151,86 @@ function addon.Tracking.RouteTargets()
     return targets
 end
 
-function addon.Tracking.PlayerState()
-    -- Combat/instances do not disable the addon. Use only coordinates the client
-    -- actually exposes; nil/secret/invalid values still clear affected markers.
+local function playerState(facing)
     if not UnitPosition or not GetPlayerFacing then
         return nil, "Position or facing API unavailable"
     end
-    local facing = addon.Tracking.Facing()
+    if not facing or not isConnected("player") then return nil, "Player position or facing unavailable" end
     local px, py, _, playerMap = position("player")
-    if not number(facing) or not px then
+    if not px then
         return nil, "Player position or facing unavailable"
     end
     return {x = px, y = py, map = playerMap, facing = facing}
 end
 
-function addon.Tracking.Sample()
-    local player, message = addon.Tracking.PlayerState()
+function addon.Tracking.PlayerState()
+    return playerState(addon.Tracking.Facing())
+end
+
+local function mapPlayer()
+    if IsInRaid() or not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetPlayerMapPosition then
+        return nil, "party map API unavailable"
+    end
+    if not isConnected("player") then return nil, "player connection unavailable" end
+    local mapID = C_Map.GetBestMapForUnit("player")
+    if not number(mapID) or mapID <= 0 then return nil, "player map unavailable" end
+    local x, y = mapPosition(mapID, "player")
+    if not x then return nil, "player map position unavailable" end
+    local north, west, worldID = addon.Tracking.WorldPosition(mapID, x, y)
+    if not north then return nil, "player map projection unavailable" end
+    return {x = north, y = west, map = worldID, uiMap = mapID}
+end
+
+local function mapMember(player, unit)
+    local mapID = C_Map.GetBestMapForUnit(unit)
+    if not number(mapID) or mapID ~= player.uiMap then return nil, nil, "member's map differs or is unavailable" end
+    local x, y = mapPosition(mapID, unit)
+    if not x then return nil, nil, "member map position unavailable" end
+    local north, west, worldID = addon.Tracking.WorldPosition(mapID, x, y)
+    if not north or worldID ~= player.map then return nil, nil, "member map projection unavailable" end
+    return north, west
+end
+
+function addon.Tracking.Sample(report)
+    local facing = addon.Tracking.Facing()
+    local player, message = playerState(facing)
     local members, unavailable, remote = {}, 0, {}
+    local mapOrigin, mapChecked, mapReason, firstFailure
+    local nativeCount, fallbackCount, attempts = 0, 0, 0
     local playerContinent, continentChecked
     for _, member in ipairs(roster()) do
-        local x, y, _, map = position(member.unit)
+        local connected = isConnected(member.unit)
+        local x, y, _, map
+        if connected then x, y, _, map = position(member.unit) end
+        local origin, north, west
         if player and x and map == player.map then
-            local angle, distance = addon.Direction.Calculate(player.x, player.y, x, y, player.facing)
+            origin, north, west = player, x, y
+            nativeCount = nativeCount + 1
+        elseif facing and connected and (not player or not x) then
+            attempts = attempts + 1
+            -- Project both positions on the same UI map to avoid mixing coordinate sources.
+            if not mapChecked then
+                mapOrigin, mapReason = mapPlayer()
+                mapChecked = true
+            end
+            local reason = mapReason
+            if mapOrigin then north, west, reason = mapMember(mapOrigin, member.unit) end
+            if north then
+                origin = mapOrigin
+                fallbackCount = fallbackCount + 1
+            else
+                firstFailure = firstFailure or reason
+            end
+        end
+        if origin then
+            local angle, distance = addon.Direction.Calculate(origin.x, origin.y, north, west, facing)
             member.angle, member.distance = angle, distance
-            member.north, member.west = x - player.x, y - player.y
-            member.facing = player.facing
+            member.north, member.west = north - origin.x, west - origin.y
+            member.facing = facing
             members[#members + 1] = member
         else
-            local connected = UnitIsConnected(member.unit)
             local remoteLabel
-            if readable(connected) and connected then
+            if connected then
                 if not continentChecked then
                     playerContinent = continent("player")
                     continentChecked = true
@@ -186,7 +246,7 @@ function addon.Tracking.Sample()
             else unavailable = unavailable + 1 end
         end
     end
-    local status = not player and message or #members == 0 and "No locatable group members" or "Character facing - center is ahead"
+    local status = not player and #members == 0 and message or #members == 0 and "No locatable group members" or "Character facing - center is ahead"
     local localStatus = status .. (unavailable > 0 and " (" .. unavailable .. " unavailable)" or "")
     if #remote > 0 then
         status = (player and #members == 0 and "" or status .. "; ") .. table.concat(remote, "; ")
@@ -194,5 +254,13 @@ function addon.Tracking.Sample()
     if unavailable > 0 then
         status = status .. " (" .. unavailable .. " unavailable)"
     end
-    return members, status, remote, localStatus
+    local diagnostic
+    if report then
+        diagnostic = string.format("Position sources: UnitPosition %d; map fallback %d of %d attempts.", nativeCount, fallbackCount, attempts)
+        if fallbackCount > 0 then diagnostic = diagnostic .. " Map fallback used where UnitPosition was unavailable." end
+        if firstFailure then diagnostic = diagnostic .. " Map fallback failed: " .. firstFailure .. "." end
+        if mapOrigin then diagnostic = diagnostic .. " UI map " .. mapOrigin.uiMap .. "." end
+        if not facing then diagnostic = diagnostic .. " Player facing unavailable." end
+    end
+    return members, status, remote, localStatus, diagnostic
 end
