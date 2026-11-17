@@ -72,7 +72,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.15 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.16 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
@@ -97,8 +97,9 @@ and are saved. The default is a 15 px cyan diamond.
 
 ## Map and minimap markers
 
-Right-click the cyan minimap button for **Golden path targets**; left-click opens
-options. Select a TomTom waypoint or member to request a route through the
+Right-click the cyan minimap button to open **Golden path targets**, with
+**Reload UI** beside **Done**. Left-click to open options. Select a TomTom
+waypoint or member to request a route through the
 public API of Shortest Path Forever (version 1 or 2). Both lists open when
 routing is unavailable. Hover over a marked row to see why a route is unavailable.
 Members are current-location snapshots: reselect after they move. Retry resubmits
@@ -326,9 +327,10 @@ Restart WoW fully for the new manifest, SavedVariables and artwork before testin
 
 ### Paste a waypoint
 
-In **Waypoints & help**, use the new field below **Save my location**. Paste one
-line and click **Add Waypoint** or press **Enter**. Press **Escape** in the field
-to discard the draft and keep the window open.
+In **Waypoints & help**, the format and an example are shown above the field
+below **Save my location**. Paste one line and click **Add Waypoint** or press
+**Enter**. Press **Escape** in the field to discard the draft and keep the window
+open.
 
 ```text
 The Barrens 46.3 73.9 Burned Tower

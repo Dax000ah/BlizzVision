@@ -128,11 +128,14 @@ waypointInput:SetText("12 34 By Enter"); waypointInput.scripts.OnEnterPressed()
 assert(#points==3 and points[3].name=="By Enter")
 waypointInput:SetText("invalid input"); waypointInput:SetFocus(); click("Add Waypoint")
 assert(#points==3 and waypointInput:GetText()=="invalid input" and waypointInput.focus)
-local invalidMessage
+local invalidMessage, format, example
 for _,region in ipairs(regions) do
     if region.text and region.text:find("Enter [zone] X Y",1,true) then invalidMessage = true end
+    if region.text == "Paste a waypoint  [zone] X Y [description]" then format = true end
+    if region.text == "Example: Westfall 37.4 50.7 Burned-Out Remains" then example = true end
 end
 assert(invalidMessage, "invalid input must have inline feedback")
+assert(format and example, "format and example stay visible alongside feedback")
 waypointInput.scripts.OnEscapePressed()
 assert(GroupCompassWaypointWindow.shown and waypointInput:GetText()=="" and not waypointInput.focus)
 tomtomAvailable=false; addon.WaypointUI.Refresh()

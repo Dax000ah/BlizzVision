@@ -1,5 +1,14 @@
 # Group Compass project checkpoints
 
+## November 16 — 0.11.16 reload shortcut and waypoint example
+
+The minimap icon's right-click menu has a **Reload UI** button beside **Done**.
+It calls WoW's built-in reload from the main menu and both submenus. The
+**Waypoints & help** window keeps the paste format and example visible above the
+field and shows results and errors below it. All 20 Lua suites, 40 syntax checks,
+and ZIP validation passed. The Forever install matches the ZIP. Native click
+and layout verification are pending.
+
 ## November 16 — 0.11.15 pasted TomTom waypoints
 
 **Waypoints & help** accepts a pasted zone, X, Y, and optional description.

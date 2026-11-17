@@ -29,6 +29,8 @@ GameTooltip = {
 print = function(text) printed[#printed + 1] = text end
 local sources = {restedxp = true, quest = false, questReason = "Native API absent", owned = true, retry = true}
 local selected, fail, missing = {}, false, false
+local reloads = 0
+ReloadUI = function() reloads = reloads + 1 end
 local detail = "Finding the fastest route..."
 addon.Routing = {Sources = function() return not missing and sources or nil, "Update provider" end,
     Detail = function() return detail end,
@@ -95,6 +97,8 @@ points = {{id = 5, name = "Camp"}}
 click("<  Back to sources"); click("TomTom waypoints  >")
 assert(hover("Camp *") == "Update provider")
 click("Camp *"); assert(#selected == selectedCount and hasText("Update provider"))
+click("Reload UI")
+assert(reloads == 1 and #selected == selectedCount, "reload stays available without the route provider")
 menu.Toggle({}); missing = false; sources.combat = true
 menu.Toggle({}); click("Party members  >"); click("Friend *")
 assert(#selected == selectedCount and hasText("Change routes after combat ends."))
