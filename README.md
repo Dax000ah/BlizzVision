@@ -72,7 +72,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.14 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.15 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
@@ -309,9 +309,9 @@ This version adds Settings.lua, MarkerStyle.lua, Options.lua and twelve original
 now includes settings_test.lua, style_test.lua and options_test.lua (12 suites).
 Restart WoW fully for the new manifest, SavedVariables and artwork before testing.
 
-## Waypoints: use TomTom (0.9.0)
+## TomTom waypoints
 
-1. **Fully restart WoW** after installing 0.9.0; enable both TomTom and Group Compass.
+1. **Fully restart WoW** after installing. Enable both TomTom and Group Compass.
 2. Click our cyan minimap button > **Waypoints & help**. Creation instructions and
    TomTom's configured map shortcut are shown there.
 3. Press **M**, open a zone and **Alt + right-click** a spot (TomTom's default;
@@ -323,6 +323,25 @@ Restart WoW fully for the new manifest, SavedVariables and artwork before testin
    of ten icon textures. Save/Enter commits; Cancel/X/Escape discards edits.
 6. **TomTom settings** opens its native options for map/minimap theme and size.
    Our main appearance settings continue to affect group-member markers.
+
+### Paste a waypoint
+
+In **Waypoints & help**, use the new field below **Save my location**. Paste one
+line and click **Add Waypoint** or press **Enter**. Press **Escape** in the field
+to discard the draft and keep the window open.
+
+```text
+The Barrens 46.3 73.9 Burned Tower
+Westfall 37.4 50.7 Burned-Out Remains
+46.3 73.9 Burned Tower
+```
+
+The `/tway` prefix and the description are optional. Coordinates are percentages
+from 0 to 100. Omit the zone to use your current map. For a named map, Group
+Compass looks up the zone in WoW's map data. If the name is ambiguous, give the
+full zone name, qualify it as `Zone:Parent`, or enter `#mapID` if you know the ID.
+TomTom saves the waypoint between sessions. Use **Navigate** beside it when you
+want Shortest Path to calculate a route.
 
 Our Edit window fills a gap in TomTom's installed context menu: it has no rename
 or individual-icon picker. TomTom's API supports titles, per-map textures and

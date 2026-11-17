@@ -4,7 +4,7 @@ local ui, panel, nameBox, rows, content, countText = addon.WaypointUI, nil, nil,
 local routeText, stopButton
 local editor, editName, editTitle, editLocation, editStatus, editingID, selectedIcon
 local iconButtons = {}
-local currentIconButton, sourceText, helpText, saveLocationButton
+local currentIconButton, sourceText, helpText, saveLocationButton, addWaypointButton
 local function label(parent, value, x, y, template)
     local text = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
     text:SetPoint("TOPLEFT", x, y); text:SetText(value); return text
@@ -22,6 +22,7 @@ function ui.Refresh()
     helpText:SetText("1. Open the map (M); " .. addon.Waypoints.MapShortcut() .. " a spot.\n2. The point appears below and on our top bar automatically.\n3. Click Edit below to change its name or icon.")
     sourceText:SetText(addon.Waypoints.Status())
     saveLocationButton:SetEnabled(tomtom)
+    addWaypointButton:SetEnabled(tomtom)
     routeText:SetText(addon.Routing.Status())
     stopButton:SetEnabled(addon.Routing.CanStop())
     content:SetHeight(math.max(1, #points * 30))
@@ -136,7 +137,7 @@ function ui.Toggle()
     addon.Routing.Refresh()
     if panel then panel:SetShown(not panel:IsShown()); return end
     panel = CreateFrame("Frame", "GroupCompassWaypointWindow", UIParent, "BackdropTemplate")
-    panel:SetSize(450, 620); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
+    panel:SetSize(450, 700); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
     panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98); panel:SetBackdropBorderColor(0.55, 0.5, 0.35, 1)
@@ -163,22 +164,43 @@ function ui.Toggle()
     end
     nameBox:SetScript("OnEnterPressed", addHere)
     saveLocationButton = button(panel, "Save my location", 140, 286, -225, addHere)
-    sourceText = label(panel, "", 24, -257); sourceText:SetWidth(402); sourceText:SetHeight(30)
+    label(panel, "Paste a waypoint (zone optional)", 24, -257)
+    local waypointBox = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+    waypointBox:SetSize(270, 24); waypointBox:SetPoint("TOPLEFT", 30, -277)
+    waypointBox:SetAutoFocus(false)
+    local example = "Example: Westfall 37.4 50.7 Burned-Out Remains"
+    local waypointStatus = label(panel, example, 24, -308)
+    waypointStatus:SetWidth(402); waypointStatus:SetHeight(30)
+    local function clearWaypointInput()
+        waypointBox:SetText(""); waypointBox:ClearFocus()
+    end
+    local function addWaypoint()
+        local point, message = addon.Waypoints.AddFromText(waypointBox:GetText())
+        waypointStatus:SetText(message)
+        if point then clearWaypointInput() end
+    end
+    waypointBox:SetScript("OnEnterPressed", addWaypoint)
+    waypointBox:SetScript("OnEscapePressed", function()
+        clearWaypointInput(); waypointStatus:SetText(example)
+    end)
+    addWaypointButton = button(panel, "Add Waypoint", 108, 318, -277, addWaypoint)
+    sourceText = label(panel, "", 24, -342); sourceText:SetWidth(402); sourceText:SetHeight(30)
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 24, -296); scroll:SetPoint("BOTTOMRIGHT", -42, 120)
+    scroll:SetPoint("TOPLEFT", 24, -376); scroll:SetPoint("BOTTOMRIGHT", -42, 120)
     content = CreateFrame("Frame", nil, scroll); content:SetSize(378, 1); scroll:SetScrollChild(content)
-    countText = label(panel, "", 24, -515); countText:SetWidth(266); countText:SetWordWrap(false)
-    stopButton = button(panel, "Stop route", 125, 300, -509, function()
+    countText = label(panel, "", 24, -595); countText:SetWidth(266); countText:SetWordWrap(false)
+    stopButton = button(panel, "Stop route", 125, 300, -589, function()
         local _, message = addon.Routing.Stop(); print("Group Compass: " .. message)
     end)
-    routeText = label(panel, "", 24, -542); routeText:SetWidth(402); routeText:SetHeight(28)
-    button(panel, "Route settings", 145, 24, -585, function()
+    routeText = label(panel, "", 24, -622); routeText:SetWidth(402); routeText:SetHeight(28)
+    button(panel, "Route settings", 145, 24, -665, function()
         local opened, message = addon.Routing.OpenSettings()
         if opened then panel:Hide() elseif message then print("Group Compass: " .. message) end
     end)
-    button(panel, "Done", 90, 336, -585, function() panel:Hide() end)
+    button(panel, "Done", 90, 336, -665, function() panel:Hide() end)
     panel:SetScript("OnShow", ui.Refresh)
     panel:SetScript("OnHide", function()
+        waypointBox:ClearFocus()
         for _, row in ipairs(rows) do row.confirmReplace = false; row.navigate:SetText("Navigate") end
     end)
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassWaypointWindow"

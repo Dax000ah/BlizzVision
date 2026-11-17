@@ -116,6 +116,83 @@ function waypoints.AddHere(name)
     local x, y = position:GetXY()
     return waypoints.Add(mapID, x, y, name)
 end
+
+local function zoneKey(name) return (name:lower():gsub("%s+", "")) end
+local function resolveZone(zone)
+    local mapTypes = Enum and Enum.UIMapType
+    if not C_Map or not C_Map.GetMapInfo then return nil, "WoW's map lookup is unavailable." end
+    local mapID = tonumber(zone:match("^#(%d+)$"))
+    if mapID then
+        if id(mapID) and C_Map.GetMapInfo(mapID) then return mapID end
+        return nil, "Unknown map " .. zone .. "."
+    end
+    if not C_Map.GetMapChildrenInfo or not mapTypes then return nil, "WoW's zone lookup is unavailable." end
+    -- Search across continents even when the player is elsewhere or no player map is available.
+    local maps = C_Map.GetMapChildrenInfo(946, nil, true) -- Cosmic map
+    if not maps or #maps == 0 then maps = C_Map.GetMapChildrenInfo(947, nil, true) end -- Azeroth
+    if not maps or #maps == 0 then return nil, "WoW's zone list is unavailable." end
+
+    local exact, partial, key = {}, {}, zoneKey(zone)
+    local qualifiedName, parentKey = key:match("^(.-):(.+)$")
+    for _, info in ipairs(maps) do
+        if id(info.mapID) and type(info.name) == "string"
+            and (info.mapType == mapTypes.Zone or info.mapType == mapTypes.Continent or info.mapType == mapTypes.Micro) then
+            local name = zoneKey(info.name)
+            if name == key then
+                exact[info.mapID] = true
+            elseif name:find(key, 1, true) then
+                partial[info.mapID] = true
+            elseif name == qualifiedName and info.parentMapID then
+                local parent = C_Map.GetMapInfo(info.parentMapID)
+                if parent and type(parent.name) == "string" and zoneKey(parent.name) == parentKey then
+                    exact[info.mapID] = true
+                end
+            end
+        end
+    end
+    local matches = next(exact) and exact or partial
+    mapID = next(matches)
+    local label = "'" .. zone:gsub("|", "") .. "'"
+    if not mapID then return nil, "Unknown zone " .. label .. ". Check its name on the world map." end
+    if next(matches, mapID) then return nil, "Ambiguous zone " .. label .. ". Use the full name or #mapID." end
+    return mapID
+end
+
+local function decimal(token) return token and tonumber((token:gsub(",", "."))) end
+function waypoints.AddFromText(line)
+    if not waypoints.UsesTomTom() then return nil, waypoints.Status() end
+    local usage = "Enter [zone] X Y [description], e.g. Westfall 37.4 50.7 Burned-Out Remains."
+    if not readable(line) or type(line) ~= "string" or line:find("[\r\n]") then return nil, usage end
+    local command, args = line:match("^%s*(/%S+)%s*(.*)$")
+    if command then
+        command = command:lower()
+        if command ~= "/tway" and command ~= "/way" and command ~= "/tomtomway" then return nil, usage end
+        line = args
+    end
+    -- Like /tway, the first numeric token ends the optional zone name.
+    for start, token, following in line:gmatch("()(%S+)()") do
+        local x = decimal((token:gsub("[,.]$", "")))
+        if x then
+            local yToken, name = line:sub(following):match("^%s+(%S+)%s*(.*)$")
+            local y = decimal(yToken)
+            if not y then return nil, usage end
+            x, y = x / 100, y / 100
+            if not coordinate(x) or not coordinate(y) then return nil, "Use map coordinates from 0 to 100." end
+            local zone = line:sub(1, start - 1):match("^%s*(.-)%s*$")
+            local mapID, reason
+            if zone ~= "" then
+                mapID, reason = resolveZone(zone)
+            else
+                mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+                reason = "Player map unavailable. Enter a zone name."
+            end
+            if not id(mapID) then return nil, reason end
+            return waypoints.Add(mapID, x, y, name ~= "" and name or "TomTom waypoint")
+        end
+    end
+    return nil, usage
+end
+
 function waypoints.Remove(pointID)
     local item = waypoints.Find(pointID)
     if item and item.source == "tomtom" then

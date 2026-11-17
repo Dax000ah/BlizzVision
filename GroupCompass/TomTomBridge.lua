@@ -105,6 +105,12 @@ function bridge.Add(mapID, x, y, name, icon)
     if not valid(uid) then return nil, err or "TomTom did not create the waypoint." end
     local exists, validationError = call(api, "IsValidWaypoint", uid)
     if not exists then return nil, validationError or "TomTom did not retain the waypoint." end
+    if type(api.UIDIsSaved) == "function" then
+        local saved, saveError = call(api, "UIDIsSaved", uid)
+        if not saved then
+            return nil, saveError or "This waypoint already exists for this session. Save it in TomTom or use a different name."
+        end
+    end
     return point(uid)
 end
 function bridge.Remove(item)

@@ -1,3 +1,26 @@
+# Pasted TomTom waypoints 0.11.15 — native Forever verification
+
+1. Install 0.11.15 and fully restart Forever with Group Compass and TomTom enabled.
+   Open **Waypoints & help** from the cyan minimap icon.
+2. Paste `The Barrens 46.3 73.9 Burned Tower` and click **Add Waypoint**. Paste
+   `Westfall 37.4 50.7 Burned-Out Remains` and press **Enter**. Confirm both
+   names and coordinates appear in the list and on the corresponding TomTom maps.
+3. Add a coordinate-only point in your current zone, away from your current
+   position. Face it and verify its compass marker and TomTom map pins appear
+   immediately. Confirm the active route and TomTom arrow stay as they were.
+4. Submit an unknown zone, an ambiguous abbreviation, and an out-of-range
+   coordinate. Confirm the message stays beside the field and no waypoint is
+   added. Press **Escape** in the field to clear the draft while the window stays
+   open. Use **Save my location** separately to verify its existing behavior.
+5. Run `/reload` and verify the pasted points reappear in the list and on their
+   maps. Use **Navigate** on a nearby point to verify the separate route action.
+   With TomTom disabled, verify the window explains how to enable it.
+
+Offline coverage uses `python scripts/run_tests.py` and
+`python scripts/check_tomtom_offline.py TOMTOM_DIRECTORY`. The second check runs
+TomTom's installed add and reload routines against an in-memory saved profile.
+WoW map data, UI frames, and SavedVariables writes still need the native test.
+
 # Current target: unmodified Forever — November3
 
 See [FOREVER_LAUNCH_CHECKLIST.md](FOREVER_LAUNCH_CHECKLIST.md) for the current

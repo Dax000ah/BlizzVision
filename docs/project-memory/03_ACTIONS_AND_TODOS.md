@@ -1,5 +1,13 @@
 # Active Actions and TODOs — Group Compass
 
+## November 16 — Verify pasted TomTom waypoints in Forever
+
+With 0.11.15 loaded, open **Waypoints & help**. Add one cross-continent zone by
+name and one point using current-zone coordinates. Confirm both reappear after
+`/reload`. Check that Escape leaves the window open and an ambiguous name adds
+no point. Confirm **Save my location** and **Navigate** still work from the same
+window. See [Testing](../TESTING.md) for the full native check.
+
 ## November 13 — Verify the mob target marker in Forever
 
 Restart Forever and turn on enemy nameplates with `V` if needed. Target an

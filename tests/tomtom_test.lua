@@ -154,6 +154,24 @@ entries,unavailable=w.Sample(); for _,entry in ipairs(entries) do assert(entry.n
 local loaded={Settings=addon.Settings,Tracking=addon.Tracking,Direction=addon.Direction,TomTomBridge=addon.TomTomBridge}
 assert(loadfile("GroupCompass/Waypoints.lua"))("GroupCompass",loaded)
 loaded.Waypoints.Initialize(); assert(#loaded.Waypoints.List()==#w.List())
+C_Map.GetBestMapForUnit=function(unit) assert(unit=="player"); return 10 end
+api.profile.persistence.savewaypoints=false
+local activeBeforePaste=api.active
+local pasted=assert(w.AddFromText("63 71 Pasted waypoint"))
+assert(api:UIDIsSaved(pasted.uid) and pasted.uid.persistent and api.active==activeBeforePaste)
+local temp=api:AddWaypoint(10,.65,.72,{title="Temporary duplicate",persistent=false,crazy=false,silent=true})
+local duplicate, why=w.AddFromText("65 72 Temporary duplicate")
+assert(not duplicate and why:find("already exists for this session",1,true) and api:IsValidWaypoint(temp))
+if TOMTOM_SOURCE_PATH then
+    api:ReloadWaypoints()
+    loaded.Waypoints.Initialize()
+    local restored
+    for _,item in ipairs(loaded.Waypoints.List()) do
+        if item.name=="Pasted waypoint" then restored=item end
+        assert(item.name~="Temporary duplicate")
+    end
+    assert(restored and restored.uid~=pasted.uid and restored.mapID==10 and restored.x==.63 and restored.y==.71)
+end
 TomTom=nil
 assert(#w.List()==0 and #GroupCompassWaypointsDB.points==1 and not w.Add(10,.2,.3,"No provider"), "missing provider preserves legacy records without a duplicate store")
 io.write(TOMTOM_SOURCE_PATH and "PASS: actual installed TomTom registry/API composition (UI pins doubled)\n" or "PASS: TomTom bridge migration, shared CRUD/icons, persistence, failures, ownership, map isolation and nearest-20 cap\n")

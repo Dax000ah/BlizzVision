@@ -1,5 +1,24 @@
 # Group Compass project checkpoints
 
+## November 16 — 0.11.15 pasted TomTom waypoints
+
+**Waypoints & help** accepts a pasted zone, X, Y, and optional description.
+**Add Waypoint** and Enter submit through the existing TomTom bridge. Escape
+discards the draft and leaves the window open. WoW's map data supplies named
+zones. Unknown and ambiguous names leave the list intact and show an inline
+message. Coordinates alone use the player's current map.
+
+The same TomTom add flow refreshes the list and compass immediately and keeps
+navigation a separate action. The bridge asks TomTom to save new points even
+when its default is off. If TomTom returns an existing session-only duplicate,
+Group Compass explains how to save the existing point in TomTom.
+
+The prerequisite checkpoint `0a8e988` preserved the 0.11.12–0.11.14 changes.
+All 20 Lua suites, 40 Lua syntax checks, and the install ZIP check passed.
+The installed TomTom 4.4.1 registry restored a pasted point from its in-memory
+saved profile. The native WoW test remains open.
+See [Testing](TESTING.md#pasted-tomtom-waypoints-01115--native-forever-verification).
+
 ## November 13 — 0.11.14 target marker customization
 
 **Markers → Customize** opens a popup for the targeted mob marker with ten

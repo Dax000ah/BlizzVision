@@ -74,7 +74,64 @@ end
 conversionMissing=true
 assert(select(3,w.Sample())[1]:find("Stormwind",1,true),"remote notice must not require facing or projection when continents are known")
 conversionMissing=false
+Enum = {UIMapType = {Continent=2, Zone=3, Dungeon=4, Micro=5}}
+C_Map.GetMapChildrenInfo = function(root, mapType, descendants)
+    assert(root==946 and mapType==nil and descendants)
+    return {
+        {mapID=1413, name="The Barrens", mapType=3, parentMapID=100},
+        {mapID=1436, name="Westfall", mapType=3, parentMapID=200},
+        {mapID=1500, name="Westfall Coast", mapType=3, parentMapID=200},
+        {mapID=1501, name="Twin Hills", mapType=3, parentMapID=100},
+        {mapID=1502, name="Twin Hills", mapType=3, parentMapID=200},
+        {mapID=1502, name="Twin Hills", mapType=3, parentMapID=200},
+        {mapID=1503, name="Westfall", mapType=4},
+    }
+end
+local addCount = #changed
+local pasted = assert(w.AddFromText("  The Barrens 46.3 73.9 Burned Tower  "))
+assert(pasted.mapID==1413 and pasted.x==46.3/100 and pasted.y==73.9/100 and pasted.name=="Burned Tower")
+assert(#changed==addCount+1 and changed[#changed]=="add" and w.Find(pasted.id))
+pasted = assert(w.AddFromText("/tway westfall 37.4, 50.7 Burned-Out Remains"))
+assert(pasted.mapID==1436 and pasted.x==.374 and pasted.y==50.7/100 and pasted.name=="Burned-Out Remains")
+assert(w.AddFromText("Barrens 46,3 73,9 Decimal commas").mapID==1413)
+assert(w.AddFromText("Twin Hills:Eastern Kingdoms 12 34 Qualified").mapID==1502)
+assert(w.AddFromText("#10 12 34 Map ID").mapID==10)
+pasted = assert(w.AddFromText("0 100"))
+assert(pasted.mapID==10 and pasted.x==0 and pasted.y==1 and pasted.name=="TomTom waypoint")
+pasted = assert(w.AddFromText("46.3 73.9 Burned Tower"))
+assert(pasted.mapID==10 and pasted.name=="Burned Tower")
+local function invalid(line, expected)
+    local previous = #points
+    local point, message = w.AddFromText(line)
+    assert(not point and message:find(expected,1,true) and #points==previous, message)
+end
+invalid("Made-Up Zone 37.4 50.7 Never add here", "Unknown zone")
+invalid("Twin Hills 37.4 50.7", "Ambiguous zone")
+invalid("West 37.4 50.7", "Ambiguous zone")
+invalid("#99999 37.4 50.7", "Unknown map")
+invalid("Westfall 0 100.1", "0 to 100")
+invalid("-0.1 28", "0 to 100")
+invalid("100.1 50", "0 to 100")
+invalid("Westfall 12 nope", "Enter [zone] X Y")
+invalid("12", "Enter [zone] X Y")
+invalid("12 34 First\n56 78 Second", "Enter [zone] X Y")
+invalid("", "Enter [zone] X Y")
+invalid(secret, "Enter [zone] X Y")
+invalid("/way reset all", "Enter [zone] X Y")
+C_Map.GetBestMapForUnit = function() return secret end
+invalid("12 34", "Player map unavailable")
+assert(w.AddFromText("Westfall 12 34").mapID==1436, "explicit map must not depend on player location")
+local zoneTree = C_Map.GetMapChildrenInfo
+C_Map.GetMapChildrenInfo = nil
+invalid("Westfall 12 34", "zone lookup is unavailable")
+C_Map.GetMapChildrenInfo = function(root, ...)
+    if root==947 then return zoneTree(946, ...) end
+    return {}
+end
+assert(w.AddFromText("Westfall 12 34").mapID==1436, "Azeroth fallback when Cosmic children are empty")
 available=false; assert(#w.List()==0 and not w.Add(10,.2,.3,"Missing"))
+invalid("Westfall 12 34", "Enable TomTom")
 assert(GroupCompassWaypointsDB.future=="keep" and GroupCompassWaypointsDB.nextID==77)
 assert(not w.MapMembers and not w.HookMap, "obsolete independent waypoint map implementation removed")
 io.write("PASS: TomTom waypoint facade, names/UTF-8, directions, commands, missing/secret data, external additions and retained legacy records\n")
+io.write("PASS: pasted TomTom coordinates, explicit/current maps, ambiguity, bounds, missing APIs and provider\n")

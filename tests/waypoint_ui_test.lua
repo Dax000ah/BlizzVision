@@ -1,5 +1,5 @@
 local addon, points, frames = {}, {}, {}
-local opened, settingsOpened = 0, 0
+local opened, settingsOpened, tomtomAvailable = 0, 0, true
 local routeSettingsOpened = 0
 local regions = {}
 local attempts, force, stops = 0, nil, 0
@@ -23,7 +23,7 @@ C_Map = {
     GetWorldPosFromMapPos = function() return 1,CreateVector2D(600,1700) end,
     GetMapInfo = function() return {name="Test zone"} end,
 }
-addon.TomTomBridge={Provider=function() return addon.TomTomBridge end,
+addon.TomTomBridge={Provider=function() return tomtomAvailable and addon.TomTomBridge or nil end,
     MapShortcut=function() return "Alt + right-click" end,
     List=function() return points end,
     Add=function(map,x,y,name,icon)
@@ -75,8 +75,12 @@ local function click(title)
     for _,frame in ipairs(frames) do if frame.kind == "Button" and frame.text == title then frame.scripts.OnClick(); return end end
     error("missing button: " .. title)
 end
-local input
-for _,frame in ipairs(frames) do if frame.kind == "EditBox" then input = frame end end
+local input, waypointInput
+for _,frame in ipairs(frames) do
+    if frame.kind == "EditBox" then
+        if not input then input = frame else waypointInput = frame end
+    end
+end
 input:SetText("Camp"); click("Save my location")
 assert(#points == 1 and points[1].name == "Camp" and input:GetText() == "")
 click("Navigate"); assert(attempts==1 and not force)
@@ -113,6 +117,29 @@ assert(points[1].name=="By Enter" and points[1].icon=="flag" and not editor.show
 click("Edit"); click("Remove"); assert(#points==0 and not editor.shown, "deletion must close the stale editor")
 local allocations=#frames; addon.WaypointUI.Edit(1); assert(#frames==allocations and not editor.shown)
 input:SetText("Inn"); input.scripts.OnEnterPressed(); assert(points[1].name == "Inn")
+waypointInput:SetText("55.5 66.6 Pasted camp"); waypointInput:SetFocus(); click("Add Waypoint")
+assert(#points==2 and points[2].name=="Pasted camp" and not waypointInput.focus and waypointInput:GetText()=="")
+local listUpdated
+for _,region in ipairs(regions) do
+    if region.text and region.text:find("Pasted camp  (55.5, 66.6)",1,true) then listUpdated = true end
+end
+assert(listUpdated and #addon.Waypoints.Sample()==2 and attempts==2, "creation refreshes the list and markers without starting a route")
+waypointInput:SetText("12 34 By Enter"); waypointInput.scripts.OnEnterPressed()
+assert(#points==3 and points[3].name=="By Enter")
+waypointInput:SetText("invalid input"); waypointInput:SetFocus(); click("Add Waypoint")
+assert(#points==3 and waypointInput:GetText()=="invalid input" and waypointInput.focus)
+local invalidMessage
+for _,region in ipairs(regions) do
+    if region.text and region.text:find("Enter [zone] X Y",1,true) then invalidMessage = true end
+end
+assert(invalidMessage, "invalid input must have inline feedback")
+waypointInput.scripts.OnEscapePressed()
+assert(GroupCompassWaypointWindow.shown and waypointInput:GetText()=="" and not waypointInput.focus)
+tomtomAvailable=false; addon.WaypointUI.Refresh()
+for _,frame in ipairs(frames) do
+    if frame.text=="Add Waypoint" then assert(not frame.enabled) end
+end
+tomtomAvailable=true; addon.WaypointUI.Refresh()
 input.scripts.OnEscapePressed(input); assert(not GroupCompassWaypointWindow.shown)
 addon.WaypointUI.Toggle(); click("Open world map")
 assert(not GroupCompassWaypointWindow.shown and opened == 1 )
