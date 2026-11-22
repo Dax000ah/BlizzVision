@@ -6,6 +6,8 @@ local compassUpdates = 0
 addon.Compass = {RefreshAppearance=function() compassUpdates=compassUpdates+1 end}
 local waypointsOpened = 0
 local routesOpened = 0
+local threatOpened = 0
+addon.ThreatAwareness = {OpenOptions = function() threatOpened = threatOpened + 1 end}
 addon.RouteMenu = {Toggle = function(anchor) assert(anchor == GroupCompassMinimapButton); routesOpened = routesOpened + 1 end}
 addon.WaypointUI = {Toggle = function() waypointsOpened = waypointsOpened + 1 end}
 local opened,openError={}
@@ -187,7 +189,7 @@ assert(not GroupCompassDB.autoPvPClassIcons and GroupCompassDB.showPartyClassIco
 assert(partyToggle.checked and targetToggle.checked and updates==mapBefore+1)
 assert(partyRefreshes==3 and targetRefreshes==2)
 autoPvPToggle.scripts.OnEnter(autoPvPToggle)
-assert(GameTooltip.title=="Auto-switch class icons in PvP" and GameTooltip.help:find("red-outlined",1,true) and GameTooltip.wrap)
+assert(GameTooltip.title=="Auto-switch class icons in PvP" and GameTooltip.help:find("yellow-outlined",1,true) and GameTooltip.wrap)
 autoPvPToggle.scripts.OnLeave(autoPvPToggle)
 addon.Settings.Initialize();addon.Options.Refresh()
 assert(not autoPvPToggle.checked and partyToggle.checked)
@@ -224,3 +226,19 @@ assert(GroupCompassMinimapButton.shown and GroupCompassDB.minimapPos==315 and Gr
 assert(GroupCompassDB.compassWidth==width)
 addon.Settings.Initialize();assert(GroupCompassDB.minimapPos==315)
 print("PASS: visible recovery control restores standalone launcher and saves its position")
+
+click("Compass")
+local threatButton = click("Threat awareness...")
+assert(threatOpened == 1 and not GroupCompassOptions.shown)
+assert(threatButton.parent == GroupCompassOptions and threatButton.point[3] == -563,
+    "the module entry must be common to every page, not under Other addons")
+assert(GroupCompassOptions.height == 650)
+threatButton.scripts.OnEnter(threatButton)
+assert(GameTooltip.help:find("disable the entire experiment", 1, true) and GameTooltip.wrap)
+addon.Options.Open(); assert(GroupCompassOptions.shown)
+addon.Options.Open(); assert(GroupCompassOptions.shown, "Back opens rather than toggles the main window")
+click("Markers"); click("Threat awareness...")
+assert(threatOpened == 2 and not GroupCompassOptions.shown)
+addon.Options.Open(); click("Other addons"); click("Threat awareness...")
+assert(threatOpened == 3 and not GroupCompassOptions.shown)
+print("PASS: shared threat settings handoff from every page, disable help, and idempotent return")

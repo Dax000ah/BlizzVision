@@ -28,6 +28,9 @@ CreateFrame=function(_,_,parent)
     frames[#frames+1]=f
     function f:Show()self.shown=true end
     function f:Hide()self.shown=false end
+    function f:IsShown()return self.shown end
+    function f:IsVisible()return self.shown and self.visible~=false end
+    function f:GetEffectiveAlpha()return self.alpha or 1 end
     function f:SetSize(w,h) self.width,self.height=w,h end
     function f:SetPoint(...)self.point={...}end
     function f:ClearAllPoints()self.point=nil end
@@ -143,10 +146,10 @@ assert(addon.Settings.Get().autoPvPClassIcons, "automatic PvP inversion must def
 playerPvP = true
 event("PLAYER_FLAGS_CHANGED", "player")
 local enemyMarker = onlyMarkerOn(enemyPlate)
-local red = addon.Settings.Palette.red
+local yellow = addon.Settings.Palette.gold
 assert(enemyMarker.width == 32 and enemyMarker.icon.width == 28 and enemyMarker.icon.coords[1] == .25)
 assert(enemyMarker.icon.texture == marker.icon.texture and enemyMarker.border.texture == marker.border.texture)
-assert(enemyMarker.border.color[1] == red[1] and enemyMarker.border.color[2] == red[2] and enemyMarker.border.color[3] == red[3])
+assert(enemyMarker.border.color[1] == yellow[1] and enemyMarker.border.color[2] == yellow[2] and enemyMarker.border.color[3] == yellow[3])
 assert(not marker.shown and not diamond.shown, "PvP icons must not shade party or require a selected target")
 
 playerPvP = secret
@@ -209,4 +212,106 @@ assert(onlyMarkerOn(enemyPlate) == enemyMarker)
 playerPvP = false
 event("PLAYER_FLAGS_CHANGED", "player")
 assert(marker.shown and not enemyMarker.shown, "unflagging restores party icons automatically")
-print("PASS: automatic larger red PvP badges, entrance/exit, PvE, opt-out, secret data and plate reuse")
+print("PASS: automatic larger yellow PvP badges, entrance/exit, PvE, opt-out, secret data and plate reuse")
+
+-- Status uses the same filters and rendering path, with no raw secret values.
+plates = {enemyPlate}
+insideInstance, instanceType = true, "pvp"
+GetCVar = function(key) assert(key == "nameplateShowEnemies"); return "1" end
+local function reported(fragment)
+    local report = addon.PartyMarkers.Report()
+    assert(report:find(fragment, 1, true), report)
+    return report
+end
+local report = reported("enemy (instance pvp)")
+assert(report:find("plates 1; drawn 1; shown 1; visible 1; transparent 0", 1, true))
+assert(report:find("enemy nameplates on", 1, true) and report:find("skipped: none", 1, true))
+enemyMarker.visible = false
+reported("drawn 1; shown 1; visible 0")
+enemyMarker.visible, enemyMarker.alpha = true, 0
+reported("transparent 1")
+enemyMarker.alpha = 1
+addon.Settings.Set("showPartyClassIcons", false)
+reported("off (not sampled)")
+assert(not enemyMarker.shown)
+addon.Settings.Set("showPartyClassIcons", true)
+addon.Settings.Set("autoPvPClassIcons", false)
+reported("party (automatic PvP off)")
+reported("not grouped 1")
+addon.Settings.Set("autoPvPClassIcons", true)
+units.enemy.raid = secret; reported("raid check restricted 1")
+units.enemy.raid, units.enemy.party = nil, secret; reported("party check restricted 1")
+units.enemy.party = false
+local selfCheck = UnitIsUnit
+UnitIsUnit = function() return secret end; reported("identity check restricted 1")
+UnitIsUnit = selfCheck
+units.enemy.class = secret; reported("class restricted 1")
+units.enemy.class = nil; reported("class unavailable 1")
+units.enemy.class = "MAGE"
+local coords = CLASS_ICON_TCOORDS
+CLASS_ICON_TCOORDS = nil; reported("texture coordinates missing 1")
+CLASS_ICON_TCOORDS = {}; reported("class texture unavailable 1")
+CLASS_ICON_TCOORDS = coords
+local getPlates = C_NamePlate.GetNamePlates
+C_NamePlate.GetNamePlates = function() error("nameplate probe failed") end
+reported("failed during nameplates:")
+C_NamePlate.GetNamePlates = function() error(secret) end
+reported("restricted/non-text error")
+C_NamePlate.GetNamePlates = getPlates
+GetCVar = function() return secret end; reported("enemy nameplates unknown")
+C_NamePlate = nil; reported("nameplate API unavailable")
+print("PASS: class-icon diagnostic reports mode, live visibility, exact skip reasons, missing textures/APIs and restricted/error data")
+
+-- Blizzard iterates this collection with pairs; it is not guaranteed dense.
+plates = {plate("party"), plate("raid"), plate("party"), [8] = enemyPlate}
+C_NamePlate = {GetNamePlates = function() return plates end}
+local sparseReport = reported("plates 4; drawn 1")
+assert(sparseReport:find("group member 3", 1, true) and enemyMarker.shown)
+plates = {enemy = enemyPlate, teammate = p}
+reported("plates 2; drawn 1")
+assert(enemyMarker.shown)
+print("PASS: sparse and keyed native nameplate collections do not skip enemy class icons")
+
+-- The native display APIs can carry secret class data without Lua indexing it.
+plates = {enemyPlate}
+units.enemy.class = secret
+local secretAtlas = {}
+local atlasCalls, formatCalls = 0, 0
+GetClassAtlas = function(class)
+    assert(class == secret, "pass the original opaque value to Blizzard's helper")
+    formatCalls = formatCalls + 1
+    return secretAtlas
+end
+function enemyMarker.icon:SetAtlas(atlas, useSize, filter, reset)
+    assert(atlas == secretAtlas and useSize == false and filter == nil and reset == true)
+    atlasCalls = atlasCalls + 1
+    self.atlas = atlas
+end
+reported("plates 1; drawn 1")
+assert(enemyMarker.shown and atlasCalls == 1 and formatCalls == 1,
+    "restricted enemy classes must use the native display path")
+reported("native class icons 1")
+assert(enemyMarker.width == 32 and enemyMarker.border.color[2] == yellow[2])
+
+GetClassAtlas = function() error(secret) end
+reported("native class display failed 1")
+assert(not enemyMarker.shown, "failed native display must hide a reused icon")
+GetClassAtlas = function() return secretAtlas end
+enemyMarker.icon.SetAtlas = nil
+reported("native class display failed 1")
+assert(not enemyMarker.shown)
+GetClassAtlas = nil
+reported("class restricted 1")
+
+units.enemy.class = "WARRIOR"
+reported("drawn 1")
+assert(enemyMarker.icon.texture == "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
+    and enemyMarker.icon.coords[1] == 0, "public classes restore sprite texture and crop after native atlas use")
+units.enemy.class = secret
+enemyPlate.UnitFrame.unit = "pet"
+GetClassAtlas = function() error("NPC must never reach class rendering") end
+reported("not player 1")
+assert(not enemyMarker.shown)
+enemyPlate.UnitFrame.unit = "enemy"
+units.enemy.class, GetClassAtlas = "MAGE", nil
+print("PASS: restricted enemy class display via native atlas, opaque handoff, missing/failing APIs, reuse and NPC exclusion")

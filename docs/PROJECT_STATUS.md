@@ -1,5 +1,488 @@
 # Group Compass project checkpoints
 
+## November 19 — 0.11.29 doubles close-icon flash speed
+
+Tony requests faster flashing. The pulse period is now0.4s, with0.2s bright/dim
+phases instead of0.4s phases. Existing poll, size, secret-target masks, opacity,
+range bounds, glow and saved flash preference are unchanged. Adjusted the timed
+regression; it failed on the previous implementation at0.2s before the change.
+
+Changed: ThreatAwareness.lua (one timing expression), GroupCompass.toc,
+tests/threat_awareness_test.lua, tests/classic_test.lua, README, testing/module
+notes, status and memory start/actions. Earlier outstanding work preserved;
+no commit, push, new dependency/handler/runtime file or provider change.
+Final checks: python scripts/run_tests.py PASS (21 Lua 5.1 suites plus no-module
+startup); Lua 5.1 loadfile compilation PASS (42 files); python scripts/build_zip.py
+PASS (structure, ZIP/source integrity); git diff --check PASS. Reviewed the runtime
+delta against0.11.28: one timing expression plus version metadata. No obsolete or
+duplicate code introduced. Verified all prior installed bytes before replacing
+only ThreatAwareness.lua and TOC; all33 Forever GC files now match0.11.29 source/
+archive. No other addon, backup or SavedVariables writes. Native timing remains
+a manual check after /reload; no live rendering claim.
+
+## November 19 — 0.11.28 larger red badges and close-range flash
+
+Tony requests slightly larger red icons and flashing in range. Chosen behavior:
+red badge38px (normal32), image34px (normal28); flash only when a readable whole
+distance bracket is within Red within, default15 yd. Unknown/far/crossing ranges
+stay steady. Red within is an estimated close-distance band, not enemy spell
+range. The class image/ring alternate 1/.35 alpha every0.4s, leaving the halo
+steady. New default-on flashInRange checkbox lives in Threat awareness; glow
+and flash are independent. Legacy flash/danger fields remain retired.
+
+Forever's size/scale/animation setters reject secret inputs. A fixed-size module
+layer therefore displays the larger class icon, using native alpha masks from
+the same targeting boolean as the red color. No secret inspection or secret
+layout arguments. Sprite texture/crop or opaque class atlas is copied through
+native setters. Existing polling supplies a public phase; no new timer, event
+handler, animation group, runtime file or dependency. The optional module still
+owns all new regions and state. Teardown restores base icon/border alpha and
+hides the larger layer, including module OFF and plate reuse.
+
+Regression first failed on the old renderer's absent enlargement. Tests now
+cover dimensions, flash phases/bounds/unknowns, yellow-size restoration, native
+alpha and atlas handoff, frame reuse, glow independence, module/plate cleanup,
+visible checkbox and saved false. Tests use native API/frame doubles; actual
+secret display, timing and popup layout still require Forever verification.
+
+Changed this follow-up: ThreatAwareness.lua, GroupCompass.toc,
+tests/threat_awareness_test.lua, tests/classic_test.lua, README, docs/TESTING.md,
+docs/THREAT_AWARENESS.md, status and memory start/actions. Earlier outstanding
+work is preserved. No commit, push, third-party edits or Drive mirror write.
+Final validation: python scripts/run_tests.py PASS (21 Lua 5.1 suites and
+no-module startup replay); Lua 5.1 loadfile compilation PASS (42 source/test
+files); python scripts/build_zip.py PASS (structure, archive integrity and source
+bytes); git diff --check PASS. Reviewed this module's delta against the 0.11.27
+archive, including cleanup and secret-data paths; no obsolete alternate handler
+or runtime file introduced. Reverified the previous installed 0.11.27 before
+replacing only ThreatAwareness.lua and TOC. All 33 Forever GC files match the
+0.11.28 archive/source. No other addon, SavedVariables or backup writes. Reload
+and perform the native check above; actual appearance/timing remain open.
+
+## November 19 — report schema 3 loaded; tentative positive targeting feedback
+
+Latest capture now has schema 3, seen/processed/effects/nativeTargeting 0, an
+empty skipped table, errors 0, restricted 830 cumulative, and latest issue target
+of unit restricted. This confirms the new module/report format loaded, but no
+nameplates were available to the scanner at the capture instant. It does not
+verify either a successful native targeting-color call or a failed one.
+
+During inspection Tony says "I THINK IT IS WORKIGN". Treat this as tentative
+positive visual feedback, not confirmation of both directions of the transition.
+Leave runtime unchanged. Remaining simple check: enemy selects player -> red,
+switches away -> yellow. Glow remains steady. Do not request another diagnostic
+capture unless the problem persists or returns. No new source/install/settings
+changes or runtime tests; status/actions notes and git diff --check only. No
+commit, push or Drive mirror write.
+
+## November 19 — second threat capture still uses report schema 2
+
+Tony's next saved capture has processed plates 6, effects 5, ranges 6 (item
+probes), publicly targeting player 0, unknown target 1, errors 0, restricted
+4436 cumulative, latest issue target of unit restricted. This establishes that
+the older module processed units and drew effects at capture, unlike the earlier
+zero-active snapshot. It does not prove visible glow color or targeting state.
+
+The saved report still says version 2 and lacks seen/skipped/native-target fields.
+The installed 0.11.27 module produces schema 3. Reverified all 33 Forever files
+against the 0.11.27 archive: identical. This is an older-format capture, not live
+acceptance of the native targeting-color change. A likely ordering is report
+before the reload that loaded the new source; the exact session order is unknown.
+Requested a fresh /gcthreat status after the completed reload, check Threat scan
+appears, then reload to save. No new source/install/settings change or runtime
+tests in this turn; documentation diff check only. No commit/push/Drive write.
+
+## November 19 — 0.11.27 native display of restricted targeting
+
+Read the requested account GroupCompassThreatDB.report after Tony said saved:
+
+```text
+enabled true; plates 0; effects 0; ranges 0; targeting 0; targetingUnknown 0
+errors 0; restricted 9365; lastIssue "target of unit: restricted data"
+```
+
+Restrictions are cumulative; zero active plates/effects describe the capture
+instant, not the whole session. This establishes that the targeting check returns
+restricted values during the session. It cannot prove all those results were
+target checks or explain the zero-active snapshot. The old generic query guard
+discarded the secret boolean, so it could never choose red on those results.
+
+Version 0.11.27 forwards that value only to Blizzard's secret-capable native
+color/alpha selectors, then into texture setters and the existing temporary tint.
+No comparison, identity lookup, extraction, secret serialization or provider
+change is involved. Failed calls do not forward their error as a boolean; missing
+native helpers and other unavailable results remain yellow. Public targeting
+keeps its existing YOU/red behavior. Native-only targeting says Target shown by
+icon; the report does not claim a public targeting fact. Glow OFF retains the
+target border; module OFF clears all tint and polling. No flash was added.
+
+Report v3 adds seen/processed/skipped counts, restriction presence and native
+target-icon counts. Eligibility/forbidden guards are unchanged. This diagnoses
+future zero-active captures without guessing. The regression failed before the
+change and passes with opaque values/native doubles, covering RGB/alpha handoff,
+no secrets in saved report, base-refresh preservation, missing/failing APIs,
+secret-error rejection, glow OFF, module OFF and eligibility skip reasons.
+
+Changed this follow-up: ThreatAwareness.lua, GroupCompass.toc,
+tests/threat_awareness_test.lua, tests/classic_test.lua, README, docs/TESTING.md,
+docs/THREAT_AWARENESS.md, this status and memory start/actions. Earlier outstanding
+work is preserved. Native red transitions remain open; no commit/push, external
+addon changes, SavedVariables edits or Drive mirror write.
+
+Final verification: python scripts/run_tests.py PASS (21 Lua 5.1 suites and
+no-module startup replay); Lua 5.1 loadfile compilation PASS (42 source/test
+files); python scripts/build_zip.py PASS (structure, ZIP integrity and exact
+source bytes); git diff --check PASS. Reviewed the source delta against the
+0.11.26 archive, including the untracked experimental module. No new runtime
+files, handlers, polling loop, saved setting or dependency. Installed only the
+changed ThreatAwareness.lua and TOC after verifying the previous 0.11.26 bytes;
+all 33 Forever GC files match 0.11.27. No backups or other addon writes. The
+compass position/facing warning is separate and is not changed by this fix.
+Reload and test native enemy target transitions; live red/glow remains open.
+
+## November 19 — red targeting glow still unconfirmed
+
+After confirming base icons, Tony reports no red effect and asks about glow and
+flash. Account GroupCompassThreatDB has enabled/glow/distances/pvpBar/aggro ON,
+thresholds 15/30, but no saved module report. Current implementation uses a steady
+yellow halo and a stronger red border/halo only when readable UnitIsUnit on the
+nameplate target confirms player targeting. Unknown target data stays yellow.
+There is no flashing animation in the current build; the earlier distance pulse
+was removed in 0.11.24. Do not claim red/target availability from icon success.
+
+Requested /gcthreat status while enemy-player icons are visible, then /reload to
+save the module report. Its target-unknown/effect/restriction counts distinguish
+blocked targeting from missing effects. Focused threat_awareness_test.lua passes
+under Lua 5.1, including target colors, unknown data and steady halo behavior;
+native glow/red behavior remains open. Status/actions notes only; no runtime,
+provider, settings, install, commit or push change.
+
+## November 19 — Tony confirms 0.11.26 enemy class icons work
+
+After installation and the requested retest, Tony reports: "ok it's working now".
+Record native confirmation of the previously missing enemy class icons in
+Forever. The pre-fix Warsong Gulch capture established class restricted on four
+eligible plates; the display-only native class-atlas change is now confirmed
+visually by Tony. No new post-fix diagnostic capture was inspected in this turn.
+
+This closes the missing-player-icon check; earlier requests below are historical.
+Do not generalize the confirmation to glow/target transitions, distance accuracy,
+every class, plate reuse, party restoration, or all instances. Those remaining
+checks stay active. Updated README, testing/module notes and memory start/actions;
+no runtime/install/settings changes, commit, push or Drive write. Documentation
+only: git diff --check passed; no runtime tests rerun after this confirmation.
+
+## November 19 — 0.11.26 display restricted enemy classes natively
+
+Read Tony's fresh saved hunter capture, WoW 1.60.1 build 70959, Warsong Gulch:
+
+```text
+Class icons: enemy (instance pvp); enabled on; auto PvP on; enemy nameplates on.
+Icon scan: plates 4; drawn 0; shown 0; visible 0; transparent 0; texture coords available; skipped: class restricted 4.
+```
+
+This confirms that the complete scan reaches eligible enemy player plates but
+their UnitClass token is secret. The previous public-only sprite-table lookup
+deliberately skipped those classes. Version 0.11.26 adds an enemy-only display
+path using Blizzard's [GetClassAtlas helper](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_SharedXML/SharedConstants.lua)
+and [native SetAtlas secret-capable argument](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleTextureBaseAPIDocumentation.lua).
+The helper formats the opaque string for display; no identity lookup, comparison,
+cache, extraction, GUID workaround or provider change is used. Existing public
+sprite icons, party behavior and all eligibility/forbidden guards are preserved.
+Returning a reused marker to public class data restores its original texture/crop.
+Native display failures hide the marker and are counted; status now also counts
+native class icons, without reporting their values. Threat halo/tint reuse is
+unchanged. Actual secret formatting/rendering still requires a live BG test.
+
+The regression failed against the old renderer (class restricted, zero drawn),
+then passed after the change, using opaque helper/texture doubles. It covers
+successful handoff, helper failure, missing texture method/helper, sprite reuse,
+and NPC exclusion. This is offline verification, not native acceptance.
+
+Changed this follow-up: PartyMarkers.lua, GroupCompass.toc, party_markers_test.lua,
+classic_test.lua, README, testing/module notes, status and memory start/actions.
+Earlier work remains preserved. No commit, push or Drive mirror write.
+
+Verification: python scripts/run_tests.py PASS (21 Lua 5.1 suites and no-module
+startup replay); Lua 5.1 loadfile compilation PASS (40 flat source/test files);
+python scripts/build_zip.py PASS (structure, archive integrity and source bytes);
+git diff --check PASS. Reviewed the affected renderer and final diff: no new
+runtime files, state or dependency, and no obsolete alternate renderer introduced.
+Installed only the two changed GC runtime files into Forever after verifying
+all previous installed bytes against 0.11.25. All 33 installed files now match
+the 0.11.26 archive/source. No other addon or SavedVariables file was written.
+Reload and perform the BG test in the active actions; native acceptance is open.
+
+## November 19 — totem-only icons reported; fresh player capture needed
+
+Tony confirms seeing icons above totems but not enemy players. Read-only checks
+found BetterBlizzPlates v2.2.5b with its saved totemIndicator ON, test mode OFF,
+and classIndicator OFF. Totem icons may therefore belong to BBP; visual ownership
+has not been established. GC class badges require UnitIsPlayer and do not draw
+class badges for NPCs. Its separate targeted-mob symbol can mark an attackable
+non-player target, including a totem. Do not infer that GC class filtering works
+in the native BG from the totem observation.
+
+All 33 installed Forever GC files still match source 0.11.25. The latest hunter
+saved tracking report still identifies 0.11.24 and the previously recorded three
+group plates/zero icons. The newer saved-file timestamp does not make that stored
+capture a new diagnostic. Request /reload, then /gcompass status with a nearby
+enemy player's overhead health bar visible; paste the output or reload again to
+save it. Native resolution remains open. No runtime/provider/settings changes.
+
+Re-ran python scripts/run_tests.py: all 21 Lua 5.1 suites and the no-module startup
+replay PASS. This verifies offline behavior only. Existing outstanding work is
+preserved; this follow-up changes status/actions notes only. No commit, push or
+Drive mirror write.
+
+## November 18 — 0.11.25 full nameplate collection scan
+
+Found the live 0.11.24 capture in Visionless-Beastmaster's per-character saved
+file and its automatic backup. Both contain the same Arathi Basin report on
+WoW 1.60.1 build 70959. They are copies of the latest capture, not a full history
+of both matches. The decisive lines are preserved here:
+
+```text
+Class icons: enemy (instance pvp); enabled on; auto PvP on; enemy nameplates on.
+Icon scan: plates 3; drawn 0; shown 0; visible 0; transparent 0; texture coords available; skipped: group member 3.
+```
+
+The capture confirms mode/settings and class textures were available, while the
+old scan visited three group members and drew no icons. It does not contain the
+raw collection keys, or prove that an enemy frame was available at that instant.
+It separately reports player facing unavailable and 14 unavailable members;
+that limits compass bearings and is not changed by this patch.
+
+Inspection found both PartyMarkers and ThreatAwareness use ipairs on the native
+nameplate table. That assumes a dense array and silently stops at its first gap.
+Blizzard's [Forever nameplate driver](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_NamePlates/Blizzard_NamePlates.lua)
+uses pairs for this collection. New regression fixtures put three group entries
+before a hole, then an enemy later. Both old scans failed. A keyed collection
+also failed. Switching those two scans to pairs passes both fixtures, preserving
+all eligibility, secret/forbidden guards and color/cleanup behavior. No provider
+or third-party changes, no forbidden-frame bypass and no new dependency.
+
+This fixes a reproduced scanning defect and is a plausible explanation for the
+live capture. Native causality and visible BG icons remain unconfirmed until the
+next test. Reload 0.11.25 and check a nearby enemy in a BG. If still absent,
+capture `/gcompass status` again so the complete scan can be assessed.
+
+Changed this follow-up: PartyMarkers.lua, ThreatAwareness.lua, GroupCompass.toc,
+tests/party_markers_test.lua, tests/threat_awareness_test.lua, tests/classic_test.lua,
+README.md, docs/TESTING.md, docs/THREAT_AWARENESS.md, this status file, and project-
+memory start/actions files. Earlier outstanding work is preserved. No commit,
+push or Drive mirror write.
+
+Both new regressions were run against the old code and failed before the fix.
+Afterwards `python scripts/run_tests.py` passes all 21 suites plus the no-module
+startup replay. Lua 5.1 loadfile compilation passes for 42 source/test files.
+`python scripts/build_zip.py` passes structure, ZIP integrity and source-byte
+checks, and `git diff --check` passes. All 33 installed Forever GC files match
+0.11.25 after the previous install was verified against the 0.11.24 archive.
+No other addon or SavedVariables files were written. Native retest remains open.
+
+## November 17 — 0.11.24 yellow/red enemy icon and separate PvP distance bar
+
+Tony authorizes the requested appearance now and will capture diagnostics in a
+later BG. Base enemy class badges now have a yellow border. The optional module
+adds a small steady yellow halo and a stronger red halo/border only on confirmed
+targeting. Unknown target data remains yellow and says Target unknown. A removable
+enemy tint survives normal class-marker refresh and clears on module off, plate
+reuse, group mode and missing markers. Party class colors remain authoritative.
+
+A separate thin PvP distance bar uses red within 15 yd, yellow up to 30 yd, green
+beyond 30 yd, and gray unknown. Brackets crossing a boundary stay yellow. Red within
+and Yellow up to sliders enforce 5–45 yd limits and red below yellow. Independent
+bar/text/glow toggles remain in the linked Threat awareness window. NPC aggro
+logic and above-name positioning are unchanged. The old distance-triggered pulse,
+animation and single slider were removed. Existing danger distance migrates to
+the yellow threshold, and obsolete danger/flash fields are retired. No new files
+or required dependencies. No third-party addon or saved waypoint changes.
+
+Changed in this follow-up are PartyMarkers.lua, ThreatAwareness.lua, Options.lua,
+GroupCompass.toc, tests/threat_awareness_test.lua, tests/party_markers_test.lua,
+tests/options_test.lua, tests/classic_test.lua, README.md, docs/THREAT_AWARENESS.md,
+docs/TESTING.md, this status file, and project-memory start/actions files. Existing
+outstanding work is preserved. No new commit, push or Drive mirror write.
+
+The missing BG class-icon issue remains unresolved. Eligibility and data-access
+guards are unchanged. This style update does not establish that the base icons
+or targeting data work in Tony's BG. Capture Class icons and Icon scan from
+`/gcompass status` next battle, plus `/gcthreat status` for the new bar/halo.
+Native appearance, target transitions, range bands, popup layout and persistence
+remain open.
+
+Passed `python scripts/run_tests.py` (21 suites and the no-module startup replay),
+Lua 5.1 compilation of all 42 source/test files, `python scripts/check_structure.py`,
+`python scripts/build_zip.py` (integrity and source match), and `git diff --check`.
+Regression coverage includes independent icon/bar colors, threshold boundaries
+and crossings, unknown data, no pulse animation, steady halo reuse, tint retention
+across base refreshes, party plate reuse, off-state cleanup, slider bounds/order,
+legacy migration, and in-memory saved reload. All 33 installed Forever GC files
+match 0.11.24, after validating the prior 0.11.23 install. No other addon or
+SavedVariables file was written by installation. `/reload` loads the update.
+
+## November 17 — 0.11.23 class-icon diagnostic capture
+
+Tony confirms V shows enemy health bars in the BG but GC icons remain absent.
+This establishes the need to inspect our marker path, without assuming why it
+fails. `/gcompass status` now refreshes that same path and prints Class icons and
+Icon scan lines with mode/context, settings, live enemy-nameplate CVar, detected
+plates, drawn/shown/visible/transparent counts, texture table availability and
+specific rejection reasons. Restricted data is labeled without printing secret
+values. Refresh errors identify their stage. The existing per-character
+GroupCompassTrackingReport saves the fresh capture after reload/logout. No new
+saved variable, handler, runtime file, dependency or third-party change.
+
+This is diagnostic instrumentation, not a confirmed fix. No enemy eligibility
+or visual styling rule was relaxed. Capture both lines with nearby enemy bars
+visible, and note whether running status alone makes icons appear. If copying
+chat is inconvenient, reload after capturing and notify us to read the saved
+report. The native missing-icon issue stays open until the capture identifies
+its cause and a fix passes native verification. No commit or push.
+
+Changed in this follow-up are PartyMarkers.lua, Core.lua, GroupCompass.toc,
+tests/party_markers_test.lua, tests/core_test.lua, tests/classic_test.lua,
+README.md, docs/THREAT_AWARENESS.md, docs/TESTING.md, this status file, and
+project-memory start/actions files. All prior work is preserved.
+
+All 21 Lua suites (including report skip/error/visibility cases and Core saved
+capture), the no-module startup replay, 42 Lua syntax checks, structure and
+ZIP/source validation, and git diff --check passed. All 33 installed Forever
+GC files match the 0.11.23 archive after verifying the prior 0.11.22 install.
+Native capture and a confirmed missing-icon fix remain pending.
+
+## November 17 — missing class icons in battleground, live visibility unresolved
+
+Tony reports no enemy class icons in a battleground and clarifies that only
+names are visible, without overhead health bars. Read-only saved-file checks
+show GC showPartyClassIcons and autoPvPClassIcons true, with the experiment
+enabled. BBP Simple mode has Enemy true in both PvP and PvE saved sets. These
+are saved settings, not proof of current live nameplate visibility. No new
+Lua error or live nameplate report was supplied.
+
+Requested the default V toggle test while facing a nearby enemy to distinguish
+missing live enemy nameplates from a GC class-icon failure. If health bars
+appear without GC icons, investigate the basic marker mode, eligibility and
+class-data results separately from optional targeting glow. Do not attribute
+this to restricted targeting data without evidence. No runtime/install or
+third-party changes during diagnosis. No tests rerun because source is unchanged.
+The issue remains open pending that live result. No new commit or push.
+
+## November 17 — 0.11.22 NPC aggro display above the plate
+
+Tony requests the NPC display above the plate because cast bars occupy the area
+below. The aggro bar is now three UI pixels above the visible name region, with
+the text grouped two pixels above the thin bar. Without an accessible visible
+name, the display reserves 18 pixels above the health bar for name/level. The
+outer plate remains the last fallback. NPC cast-bar appearance no longer moves
+the display. Player range labels retain their below-plate/cast-bar layout so
+overhead class icons remain clear. The obsolete below-NPC/cast repositioning is
+removed. Existing settings and other addon frames are untouched.
+
+Changed in this follow-up are ThreatAwareness.lua, GroupCompass.toc,
+tests/threat_awareness_test.lua, tests/classic_test.lua, README.md,
+docs/THREAT_AWARENESS.md, docs/TESTING.md, this status file, and the project-memory
+start/actions files. Prior work is preserved. Native placement/name/level and
+casting checks are open. No new commit, push, or Drive mirror write.
+
+Passed `python scripts/run_tests.py` (21 suites and no-module startup replay),
+Lua 5.1 loadfile compilation of 42 source/test files, `python scripts/build_zip.py`
+(structure, ZIP integrity and source match), and `git diff --check`. All 33
+installed Forever GC files match 0.11.22 after verifying the prior 0.11.21 install.
+Reload to verify name/level clearance, a selected NPC's target marker, casting,
+and unchanged player badges. Visual placement still requires native confirmation.
+
+## November 17 — 0.11.21 compact aggro bar spacing
+
+Tony's Dire Condor screenshot shows a live NPC distance bracket and aggro
+estimate, confirming one native NPC rendering case after enabling nameplates.
+The excessive vertical gap came from anchoring to the padded outer nameplate.
+ThreatAwareness now anchors three UI pixels below the health bar, or below a
+visible cast bar while casting. The text begins two pixels below the thin bar.
+Missing/forbidden/secret health bars fall back to the outer plate. Health-bar
+replacement and cast visibility changes re-anchor the existing view.
+
+Changed in this follow-up are ThreatAwareness.lua, GroupCompass.toc,
+tests/threat_awareness_test.lua, tests/classic_test.lua, README.md,
+docs/THREAT_AWARENESS.md, docs/TESTING.md, this status file, and the project-memory
+start/actions files. Earlier outstanding work is preserved. No other addon or
+saved setting is modified. Tests cover tight spacing, original health-bar
+preservation, replacement/fallback, and avoiding visible cast bars. Native
+spacing/casting checks remain open. No new commit or push.
+
+Verification passed with `python scripts/run_tests.py` (21 suites and the
+no-module startup replay), Lua 5.1 loadfile compilation of 42 source/test files,
+`python scripts/build_zip.py` (including structure and ZIP/source validation),
+and `git diff --check`. All 33 installed Forever GC files match the 0.11.21 ZIP.
+The prior 0.11.20 install matched its archive before replacement. Use `/reload`
+to load the changed Lua, then check the compact gap and a casting creature.
+
+## November 17 — missing outdoor aggro display, nameplates prerequisite
+
+Tony reports no aggro estimate or overhead plate on a wild beast. Screenshot
+shows the red world name without a plate health bar. Read-only saved-file checks
+show GC's experiment, aggro and distances enabled. BetterBlizzPlates has Simple
+toggle mode, CVar forcing enabled, and Enemy false in its PvE set. Installed BBP
+source resolves outdoor World to PvE in Simple mode. The character's saved
+nameplate range is 41 yd. These findings explain a missing plate, subject to
+confirmation of current live settings and range. A missing plate prevents GC
+from attaching its display. No live module diagnostic was saved yet.
+
+Manual next step is `/bbp` → CVar Control → PvE dropdown → Enemy on, then check a
+nearby hostile's overhead health bar. If GC's text/bar is still absent, capture
+`/gcthreat status` before changing targets. No runtime, install, other-addon or
+SavedVariables writes. Updated the module troubleshooting guide and active
+actions only. No code tests rerun because source was unchanged. Native result
+remains open, with no new commit or push.
+
+## November 17 — 0.11.20 linked threat settings
+
+The cyan minimap icon's left-click settings now has a common **Threat awareness...**
+button on every page. It replaces the buried Other addons entry. The module's
+window has **Back to Group Compass**, using Options.Open instead of toggling the
+main window closed. Minimap hover help mentions the experiment. With the module
+absent, the main window retains its previous size and footer layout.
+
+Tests cover entry from each tab, common-footer ownership, idempotent main-window
+opening, and the Back action closing the module window. All 21 Lua suites pass,
+including the existing no-module startup replay. All 42 Lua syntax checks,
+structure validation, ZIP integrity/source checks, and git diff --check pass.
+All 33 installed Forever GroupCompass files match the 0.11.20 archive. The old
+installation matched 0.11.19 before replacement. Native visual and click checks
+remain open. No other addon was changed. AggroRange/AggroWarning can be disabled
+for comparison, but the experiment lacks their warning sounds, calibration and
+NPC-specific overrides. Keep the old addon installed until native acceptance.
+Implementation remains uncommitted and unpushed. See the module guide for the
+complete changed-file list and manual steps.
+
+## November 17 — 0.11.19 removable threat-awareness experiment
+
+Checkpoint `904d057` saved all legitimate 0.11.18 work after diff review,
+credential scan, 20 regression suites, and structure validation. No push.
+
+The experiment is isolated in ThreatAwareness.lua, with a separate
+GroupCompassThreatDB and optional settings-window handoff. It owns its displays,
+polling, events and animation cleanup. `/gcthreat off` disables everything it
+adds, persists across reload and leaves the main addon operational. No third-party
+addon changes or required dependencies. Range uses public LibRangeCheck when
+available, with a guarded native item-probe fallback.
+
+Idle hostile NPC plates show estimated aggro clearance. Hostile units show range
+brackets and `YOU` for confirmed targeting. Existing PvP class badges gain a glow
+and an optional pulse inside a configurable distance threshold. This is not an
+enemy ability-range or private-focus detector. Unknown/restricted inputs remain
+unknown. See [settings, limits and removal](THREAT_AWARENESS.md).
+
+All 21 Lua suites, the startup replay without the module, 42 Lua 5.1 syntax
+checks, structure validation, and ZIP integrity/source comparison pass. Forever's
+33 GroupCompass files match the 0.11.19 archive. The old installed files were
+verified against the checkpoint archive before replacement. No other addon or
+SavedVariables files were changed. Fully restart Forever to load the new module.
+Native
+Forever range accuracy, nameplate layout, PvP targeting availability, and saved
+disk persistence remain open. New feature changes are not committed or pushed.
+
 ## November 16 — 0.11.18 automatic PvP class icons
 
 The class-icon setting now automatically switches to larger red-outlined enemy

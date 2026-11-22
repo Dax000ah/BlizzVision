@@ -18,4 +18,9 @@ for test in sorted((root / "tests").glob("*_test.lua")):
     runtime = LuaRuntime()
     assert runtime.eval("_VERSION") == "Lua 5.1"
     runtime.execute(test.read_text(encoding="utf-8"))
+    if test.name == "classic_test.lua":
+        print("Replaying startup with ThreatAwareness removed from load order", flush=True)
+        runtime = LuaRuntime()
+        runtime.globals().GROUPCOMPASS_TEST_WITHOUT_THREAT = True
+        runtime.execute(test.read_text(encoding="utf-8"))
 print("PASS: all Lua 5.1 regression suites")

@@ -157,7 +157,7 @@ end
 
 local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
-    panel:SetSize(430, 616); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
+    panel:SetSize(430, addon.ThreatAwareness and 650 or 616); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
     panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98)
@@ -197,7 +197,7 @@ local function createPanel()
     autoPvPToggle:SetScript("OnClick", function(self) settings.Set("autoPvPClassIcons", self:GetChecked() == true) end)
     autoPvPToggle:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Auto-switch class icons in PvP")
-        GameTooltip:AddLine("When class icons are enabled, automatically show larger red-outlined enemy icons in battlegrounds, arenas, and while PvP-flagged outdoors. Press V for enemy nameplates. Turn this option off to keep party icons in PvP.", 1, 1, 1, true)
+        GameTooltip:AddLine("When class icons are enabled, automatically show larger yellow-outlined enemy icons in battlegrounds, arenas, and while PvP-flagged outdoors. Threat awareness adds a yellow glow and switches to red when targeting you is confirmed. Press V for enemy nameplates. Turn this option off to keep party icons in PvP.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     autoPvPToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
@@ -254,8 +254,14 @@ local function createPanel()
         "Open /tomtom. Waypoint Arrow > Enable floating waypoint arrow controls its arrow without deleting saved points.")
     button(otherPage, "Route report (diagnostics)", 230, 24, -234, function() openOther("report") end,
         "Open /path report for troubleshooting a missing or incorrect route. It shows the active target, planning and drawing details. It does not change the route or send a report automatically.")
-    button(panel, "Reset defaults", 130, 24, -571, function() closeMenu(); settings.Reset() end)
-    button(panel, "Done", 90, 316, -571, function() panel:Hide() end)
+    if addon.ThreatAwareness then
+        button(panel, "Threat awareness...", 230, 24, -563, function()
+            panel:Hide(); addon.ThreatAwareness.OpenOptions()
+        end, "Optional nameplate distance and aggro estimates, plus effects on enemy class icons. Open this window to disable the entire experiment.")
+    end
+    local footerY = addon.ThreatAwareness and -605 or -571
+    button(panel, "Reset defaults", 130, 24, footerY, function() closeMenu(); settings.Reset() end)
+    button(panel, "Done", 90, 316, footerY, function() panel:Hide() end)
     panel:SetScript("OnHide", function()
         closeMenu()
         if targetPopup then targetPopup:Hide() end
@@ -264,9 +270,12 @@ local function createPanel()
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassOptions"
     selectPage("compass")
 end
+function options.Open()
+    if not panel then createPanel() end
+    panel:Show()
+end
 function options.Toggle()
-    if not panel then createPanel(); options.Refresh(); return end
-    panel:SetShown(not panel:IsShown())
+    if panel and panel:IsShown() then panel:Hide() else options.Open() end
 end
 function options.Initialize()
     settings.OnChanged = function(key)
@@ -297,7 +306,7 @@ function options.Initialize()
     end
     local function tooltip(tip)
         tip:SetText("Group Compass")
-        tip:AddLine("Left-click: Open options for the compass, map markers and other addon settings.", 1, 1, 1, true)
+        tip:AddLine("Left-click: Open options for the compass, map markers and Threat awareness (aggro, distance and PvP effects).", 1, 1, 1, true)
         tip:AddLine("Right-click: Open navigation choices for RestedXP guide controls, party members and TomTom waypoints.", 1, 1, 1, true)
         tip:AddLine("Left-drag: Move this icon around the minimap.", 0.8, 0.8, 0.8, true)
     end

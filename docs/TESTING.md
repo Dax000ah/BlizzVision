@@ -1,3 +1,115 @@
+# Class-icon failure capture 0.11.23 — native Forever verification
+
+## Red-icon size and flash — 0.11.29
+
+Reload 0.11.29. Check yellow/normal, red/larger at far range, then red/larger and
+flashing inside Red within (default 15 yd). The class image/ring pulse between
+full and 35% opacity every 0.2s; the halo stays steady. Unknown or a bracket
+crossing the threshold must stay steady. A yellow enemy nearby must stay normal
+and steady. Change Red within and confirm the new boundary.
+
+GC icon > Threat awareness > Flash red icons at close range OFF keeps enlargement
+without flash. Glow OFF removes only the halo. Reload to check the flash opt-out
+persists. Switch targets, reuse/remove plates, leave PvP and disable the module;
+ordinary class badges must regain full alpha with no enlarged copy left behind.
+Native secret class/target rendering, popup spacing and visible timing need live
+verification. Offline tests use opaque native doubles and the existing poll.
+
+## Restricted target colors — 0.11.27
+
+Reload and confirm version 0.11.27, then test a nearby enemy player selecting
+you and someone else. The icon/glow should alternate red/stronger and yellow/soft
+without flashing. Restricted targeting uses native colors and says **Target shown
+by icon**; Lua does not learn which state is shown. Missing/failed native APIs
+stay yellow and say **Target unknown**. Verify glow OFF still leaves the targeting
+border, and experiment OFF removes its tint. Check plate reuse and party colors.
+
+If it fails, run `/gcthreat status`, then `/reload`. Report version 3 adds seen,
+processed, skip reasons, restricted targets and native target icons. Positive
+native counts mean the display path was called, not that Lua knows who targeted
+you. No active processed plates at capture cannot verify an actual target change.
+Offline regression uses opaque values and native API doubles; actual native
+secret colors, alpha and visible transitions require this live test.
+
+**November 19 result:** Tony confirms enemy class icons work after 0.11.26.
+The missing-icon case is closed by user visual confirmation, without a fresh
+post-fix report. The capture instructions below are retained for regressions.
+Glow/target changes, distance accuracy, plate reuse and party restoration still
+need independent checks. Historical pre-fix uncertainty below is superseded for
+the specific missing-player-icon symptom only.
+
+November 19: the 0.11.25 Warsong Gulch capture reports four plates, zero drawn,
+and `class restricted 4`. Version 0.11.26 adds a display-only native class-atlas
+path for restricted enemy class strings. After reload, check real enemy badges
+and capture status again. Expect positive drawn/visible/native class icons
+counts when restricted class data is present. Check yellow/red halo transitions,
+plate removal/reuse, and ordinary party icons after leaving PvP. A native API
+failure must report `native class display failed`, never retain a stale icon.
+The exact live rendering and secret-string formatting cannot be proved offline.
+
+The November 18 0.11.25 build fixes the reproduced dense-array assumption in
+both native nameplate scans. Its fixture with three teammates, a gap, and a
+later enemy failed before the fix and passes after it. A keyed fixture also
+passes. The actual saved report did not retain collection keys, so native BG
+retest is still required and the original cause is not conclusively proven.
+
+1. `/reload` after installation. In the BG, face a nearby enemy with an overhead
+   health bar visible and run `/gcompass status`.
+2. Copy the **Class icons** and **Icon scan** lines, including their full skip
+   reasons. Note whether the command itself makes the icons appear, since it
+   runs the normal refresh path before reporting.
+3. If copying is inconvenient, `/reload` once after the command to save
+   GroupCompassTrackingReport in that character's SavedVariables/GroupCompass.lua.
+   Notify us when saved. No report is uploaded automatically.
+
+Offline coverage checks mode and opt-out, each rejection reason, restricted
+data, missing class textures, hidden/transparent markers, refresh errors, live
+CVar handling and fresh capture persistence through Core. Actual BG input and
+rendering remain native checks. No missing-icon fix is established yet.
+
+# Threat awareness 0.11.24 — native Forever verification
+
+1. Fully restart Forever after installation so the new TOC file and saved variable
+   load. Confirm `/gcompass status` reports 0.11.26. Left-click the cyan minimap
+   icon and choose **Threat awareness...** from the common footer. Verify the
+   button is available on Compass, Markers and Other addons. Use **Back to Group
+   Compass** to return and repeat. Press **V** for enemy plates.
+2. Open `/gcthreat`. Near an idle hostile NPC, check the distance bracket and thin
+   bar above its plate. Move closer and farther without intentionally pulling
+   a dangerous mob. Check unknown-level, neutral, stealth, and in-combat cases.
+   These are estimates, not guarantees of safety.
+   Confirm the NPC aggro bar sits just above the creature's name/health bar, with
+   its text grouped above it. Check that NPC casting does not move the group or
+   overlap it. Select the NPC and check the personal target marker for overlap.
+   Confirm player distances still clear player cast bars below and
+   do not cover the existing class icons above players.
+3. In a controlled PvP test, have an enemy select and clear you as their target.
+   The default class-icon border and soft halo should be yellow. If the client
+   exposes targeting, `YOU` and a stronger red border/halo should follow target
+   changes. Unknown targeting must stay yellow and say Target unknown.
+   Independently check the distance bar: red within 15 yd, yellow up to 30 yd,
+   green beyond 30 yd, gray unknown. A bracket crossing a boundary stays yellow.
+   A yellow icon/red bar and red icon/green bar must both be possible. No pulse.
+4. Toggle the PvP bar, distance text and glow separately, then adjust Red within
+   and Yellow up to. Check bounds/order and reload persistence. Old single danger
+   distance migrates to yellow, with obsolete pulse options removed. Disable main class
+   icons, opt out of automatic PvP inversion, and leave PvP. Confirm no extra
+   badge remains and ordinary party badges still work. Check a dungeon separately.
+5. Run `/gcthreat status` while visible, then `/reload` to save the capture. Inspect
+   `GroupCompassThreatDB.report` in account SavedVariables for range engine,
+   known/unknown target counts, and restrictions/errors. Do not paste entire
+   SavedVariables files containing unrelated personal data.
+6. Run `/gcthreat off`. Confirm all extra bars, text, glow and target tints clear,
+   leaving the ordinary yellow enemy border,
+   and normal Group Compass still works. Reload and confirm it stays off. Use
+   `/gcthreat on` to resume. Compare normal party, waypoint and route behavior.
+
+Offline checks use `python scripts/run_tests.py` (21 suites plus a startup replay
+without the experiment), `python scripts/check_structure.py`, Lua 5.1 compilation,
+and `python scripts/build_zip.py`. Frames, live units, range and target APIs,
+PvP restrictions, and SavedVariables disk writes require the native test.
+See [module isolation and limits](THREAT_AWARENESS.md).
+
 # Pasted TomTom waypoints 0.11.15 — native Forever verification
 
 1. Install 0.11.15 and fully restart Forever with Group Compass and TomTom enabled.

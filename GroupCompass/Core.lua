@@ -317,14 +317,21 @@ SlashCmdList.GROUPCOMPASS = function(command)
         local trackingLine = string.format("Live tracking: %s; %d locatable members", message, #members)
         print(versionLine)
         print(trackingLine)
+        local report = {versionLine, trackingLine}
         if diagnostic then
             local area = GetInstanceInfo and GetInstanceInfo()
             if not (issecretvalue and issecretvalue(area)) and type(area) == "string" then
                 diagnostic = diagnostic .. " Area: " .. area .. "."
             end
-            GroupCompassTrackingReport = versionLine .. "\n" .. trackingLine .. "\n" .. diagnostic
+            report[#report + 1] = diagnostic
             print(diagnostic)
         end
+        if addon.PartyMarkers and addon.PartyMarkers.Report then
+            local icons = addon.PartyMarkers.Report()
+            report[#report + 1] = icons
+            print(icons)
+        end
+        GroupCompassTrackingReport = table.concat(report, "\n")
         if addon.Destinations then print(addon.Destinations.Status() or "Destination tracking initializing.") end
     else
         print("Group Compass: /gcompass options | waypoints | waypoint here [name] | route ID | on | off | demo | status")

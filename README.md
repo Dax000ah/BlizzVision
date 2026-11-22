@@ -1,5 +1,58 @@
 # Group Compass for WoW Classic Era/Hardcore and Forever
 
+**0.11.29 faster flash:** close red icons now switch bright/dim every 0.2s,
+twice the previous speed (one cycle every 0.4s). Targeting, size, distance limits,
+glow and the saved flash toggle are unchanged. Reload to load the update.
+
+**0.11.28 red-icon size and flash:** targeting-you icons grow from 32 to 38 UI
+pixels. They flash gently when the known distance bracket is entirely inside
+**Red within** (15 yd by default). Distant/unknown ranges stay steady; yellow
+icons keep their normal size. GC icon > **Threat awareness...** has a default-on
+**Flash red icons at close range** toggle. Glow remains independent. Reload and
+test the new appearance in Forever; distance is not enemy spell-range knowledge.
+
+**0.11.27 targeting color:** the saved threat capture reports restricted target
+data. Enemy icons can now forward that opaque result to WoW's native color APIs
+for yellow/red tint and glow intensity. No target identity is read or saved.
+Missing/failed APIs stay yellow. The report adds seen/skipped plates and native
+target-icon counts. Reload and verify an enemy selecting/clearing you in a BG;
+native targeting colors remain unconfirmed. The glow stays steady, without flash.
+
+**0.11.26 restricted PvP class icons:** the Warsong Gulch capture found four
+enemy plates rejected because their class data was secret. Enemy badges now
+pass that value through Blizzard's class-atlas helper directly to the native
+texture renderer. No class identity is extracted or stored. `/gcompass status`
+counts **native class icons**. Party icons and threat behavior are unchanged.
+
+**Native result, November 19:** Tony confirms the enemy class icons now work
+after 0.11.26. Glow/target transitions and distance accuracy remain separate checks.
+
+**0.11.25 nameplate scanning:** icon and threat scans now visit every entry in
+WoW's nameplate collection, including entries after a gap. Regression tests
+reproduce the old missing-enemy behavior. The BG case still needs a live retest.
+
+**0.11.24 PvP appearance:** yellow enemy class-icon border and soft halo, red
+on confirmed targeting. A separate green/yellow/red distance bar has saved
+**Red within** and **Yellow up to** sliders under **Threat awareness...**.
+Defaults are 15/30 yd, with gray for unknown range. The old distance pulse is
+replaced by this bar. Targeting/glow and distance verification remain open.
+
+**0.11.23 class-icon diagnostics:** `/gcompass status` now prints **Class icons**
+and **Icon scan** lines showing the mode, live enemy-nameplate CVar, drawn/visible
+counts, missing textures, and skip reasons for troubleshooting.
+
+**0.11.22 aggro display above NPCs:** the bar and text sit above the creature's
+name and health bar, leaving cast bars below. Player class icons keep their place.
+
+**0.11.20 linked threat settings:** left-click the cyan GC minimap icon, then
+**Threat awareness...**, visible at the bottom of every settings page. Use
+**Back to Group Compass** to return. `/gcthreat` opens the same window.
+
+**Optional threat experiment:** adds enemy distance brackets,
+estimated NPC aggro clearance, and effects on existing PvP class icons.
+Disable everything immediately with `/gcthreat off`. See [limits, testing and
+clean removal](docs/THREAT_AWARENESS.md). Native Forever verification is pending.
+
 **0.11.7 options:** cyan icon > Markers; party class icons are the first setting,
 separated from map appearance controls by a divider. Use /reload after updating.
 
@@ -72,7 +125,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.18 loaded` in chat.
+   Group Compass in AddOns. You should see `Group Compass 0.11.29 loaded` in chat.
 3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/gcompass demo reset` places new samples.
@@ -98,9 +151,11 @@ and are saved. The default is a 15 px cyan diamond.
 ## PvP enemy class icons
 
 When nameplate class icons are enabled, Group Compass automatically switches
-from party icons to red-outlined enemy class icons in battlegrounds, arenas,
+from party icons to yellow-outlined enemy class icons in battlegrounds, arenas,
 and while you are PvP-flagged outdoors. Press **V** if enemy nameplates are
 hidden. Enemy badges are 32 px, compared with 26 px for party badges.
+The optional threat module adds the halo and changes the border/halo to red
+when targeting you is confirmed. Unknown targeting stays yellow and is labeled.
 
 To keep party icons during PvP, turn off **Auto-switch to enemy class icons
 in PvP** under **Group Compass → Markers**. The option defaults on and

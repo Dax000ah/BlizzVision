@@ -1,5 +1,77 @@
 # Active Actions and TODOs — Group Compass
 
+## November 19 — verify 0.11.29 red enlargement and faster flash
+
+After reload check red icons are ~20% larger, flash only at known distance fully
+inside Red within (default15 yd), and stay steady otherwise. Yellow nearby icons
+must remain normal/steady. Verify secret class/target native rendering, target
+changes, plate reuse/removal, party restoration and experiment OFF. Flash red
+icons at close range OFF preserves size and survives reload; Glow OFF leaves
+size/flash intact. Version0.11.29 switches bright/dim every0.2s, twice the old
+speed. Check the visible timing and taller popup. No enemy spell-range claim.
+Earlier red/yellow transition acceptance is still tentative; verify it here.
+
+## November 19 — verify 0.11.27 native targeting color
+
+Latest capture now uses schema 3: seen/processed/nativeTargeting/effects 0, no
+skips, errors 0, restricted 830 cumulative. It confirms the new format loaded,
+but cannot verify targeting color without plates at capture. Tony then says
+"I THINK IT IS WORKIGN". Leave runtime unchanged and treat visual success as
+tentative until red when selecting player and yellow after switching away are
+confirmed. Do not ask for another capture unless the issue persists/returns.
+
+Threat report is saved: errors 0, restricted 9365 cumulative, latest target of
+unit restricted, zero processed plates/effects at capture. Do not repeat the old
+capture request. The new native-only color/alpha path retains the opaque target
+result for display, never as a readable target fact. Reload 0.11.27, face an enemy
+selecting/clearing you, and verify red/yellow icon/glow transitions. No flash.
+Check glow OFF (border remains), experiment OFF (tint clears), reused plates and
+party restoration. If it fails, capture /gcthreat status and reload. New seen,
+skipped and native-target counts identify the next failing stage. Native result
+is still open; no broad BG acceptance or target-identity availability claim.
+
+## November 19 — remaining checks after enemy icons confirmed
+
+Tony confirms "ok it's working now" after 0.11.26; the missing enemy class-icon
+case is closed. The pre-fix captures, totem-only observation and fixes remain in
+PROJECT_STATUS.md. Do not request another capture merely to establish visibility.
+No fresh post-fix report was read. Verify glow/target transitions, distance bands,
+plate reuse and party restoration separately when convenient. Other native
+limitations remain; user confirmation does not establish every instance/class.
+
+## November 17 — verify yellow/red icon and separate PvP distance bands
+
+Reload 0.11.24. GC icon → Threat awareness... configures bar/text/glow and Red
+within / Yellow up to sliders, defaulting to 15/30 yd. Check yellow enemy halo,
+red only on confirmed targeting, gray unknown range, and explicit unknown target.
+Icon targeting color and bar distance color must vary independently. No pulse.
+Check disable/reenable, party colors, plate reuse, threshold bounds and reload.
+Base icon visibility is confirmed in 0.11.26. Capture `/gcthreat status` if the
+bar/halo does not behave correctly. No broader targeting/range acceptance yet.
+
+## November 17 — verify NPC aggro display above the nameplate
+
+Tony's Dire Condor screenshot confirms NPC range and aggro text now renders.
+The previous missing-nameplate case is no longer blocking that example.
+Reload 0.11.22 and confirm the aggro bar sits three UI pixels above the visible
+creature name, with its text grouped above it. Verify name/level clearance and
+that casting leaves the display stationary. Check player class icons and range
+labels separately for preserved positions. Native placement verification is open.
+
+## November 17 — Verify or disable the removable threat experiment
+
+Restart Forever with 0.11.20. Left-click the cyan GC icon → Threat awareness...
+in the common footer, then Back to Group Compass to test the return link.
+The entry must appear on all three tabs. `/gcthreat` remains available.
+Check NPC clearance, enemy distance and available PvP targeting effects using
+the steps in [Testing](../TESTING.md). Run `/gcthreat status`, then `/reload` to
+save a diagnostic capture. Target-of-nameplate data may be restricted in PvP.
+The danger distance is an estimate threshold, never proof of enemy spell range.
+Use `/gcthreat off` to stop all experimental updates and displays immediately.
+Normal class icons, routes and waypoints must continue to work. Native checks
+are open. The prerequisite checkpoint is 904d057. Feature changes remain local
+and uncommitted. Do not push without a new explicit request.
+
 ## November 16 — Verify PvP enemy class icons in Forever
 
 Load 0.11.18 and press **V** to show enemy nameplates. With class icons enabled,

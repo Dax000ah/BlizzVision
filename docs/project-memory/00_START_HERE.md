@@ -1,5 +1,116 @@
 # Group Compass — Project Memory
 
+## November 19 — 0.11.29 faster close flash
+
+Tony requests a faster flash. Bright/dim phases are now0.2s each (0.4s cycle),
+twice the previous speed. Only the timing changes; native target masks, size,
+range guards, glow and saved toggle remain intact. Read status/actions for final
+checks/install. Native timing still needs a visual check; no commit or push.
+
+## November 19 — 0.11.28 larger red icon and close flash
+
+Tony requests a slightly larger red icon and flashing in range. Red badges use
+a fixed 38px layer (normal32), selected with native alpha for secret targeting.
+Only red icons visibly flash inside the existing Red within threshold (default
+15 yd), using known whole brackets; unknown/crossing/far stays steady. Flash
+toggle defaults ON in Threat awareness, persists independently of glow, and
+module OFF restores full-alpha base icons. No new timer/handler/native layout
+bypass. Read status/actions for checks/install; native appearance remains open.
+No commit, push, provider edits or Drive mirror write.
+
+## November 19 — 0.11.27 native targeting tint
+
+Threat report saved: zero errors, restricted 9365 cumulative, last issue target
+of unit restricted; zero processed plates/effects at capture. The sampler now
+forwards secret targeting only to native color/alpha selection, never reading or
+saving it. Unknown/error/missing native API stays yellow. Report v3 adds seen,
+skip reasons, restricted-target and native-target-icon counts. Glow remains steady.
+Native red transitions still need verification; base class icons are confirmed.
+Read current status/actions for checks/install. Earlier work preserved; no commit,
+push, third-party patch or Drive mirror write.
+
+## November 19 — native enemy icons confirmed working
+
+Tony reports "ok it's working now" after 0.11.26. Close the missing enemy-player
+class-icon check. Earlier capture/retest requests below are historical. No fresh
+post-fix report was read; this is Tony's visual confirmation. Glow/target changes,
+distance accuracy, reuse and party restoration remain separate native checks.
+Documentation only in this turn; no runtime edits, install, commit, push or Drive
+write. Read current status/actions for the remaining scope.
+
+## November 19 — 0.11.26 native display for secret enemy classes
+
+Fresh saved Warsong Gulch status is 0.11.25: four plates, zero drawn, all four
+skipped as class restricted. This establishes the current class-lookup blocker.
+Enemy badges now use Blizzard GetClassAtlas directly into native SetAtlas for
+secret class strings, without inspecting/caching the identity. Public sprites,
+party rules, restrictions and optional threat effects are preserved. Missing or
+failing native display stays hidden and is diagnosed. Read current status/actions
+for checks and native retest. No commit, push or Drive write.
+
+## November 18 — 0.11.25 full native nameplate scan
+
+Found matching latest/backup Arathi Basin status: enemy mode, options/CVar on,
+textures available, three group plates visited, zero drawn. Both scanners used
+ipairs and stopped at holes. Reproduced the pattern with three teammates then
+a gap and enemy; both failed before the two pairs fixes and now pass, including
+keyed collections. The live report omitted keys, so this is a candidate cause
+requiring native retest, not a confirmed BG resolution. Guards/styles unchanged.
+Read current status/actions for evidence and checks. No commit, push or Drive write.
+
+## November 17 — 0.11.24 requested PvP appearance
+
+Tony requested implementation now and diagnostics next BG. Icons are yellow
+with a soft halo, red only on confirmed targeting. Distance uses a separate
+green/yellow/red bar with saved Red within / Yellow up to sliders (15/30 yd
+defaults, ordered 5–45 limits). Unknown range gray; unknown target labeled.
+The distance pulse is removed and old danger migrates to yellow. NPC estimates
+are unchanged. Missing BG icons remain open; no claim of a native fix. Use the
+existing diagnostics next battle. No new commit, push or Drive mirror write.
+
+## November 17 — 0.11.23 diagnose absent BG icons
+
+V restores enemy health bars but GC icons are still missing. The diagnostic
+build adds Class icons / Icon scan to `/gcompass status`, using the real marker
+filters and saving the result in existing GroupCompassTrackingReport. Request
+one nearby-enemy capture. This build is instrumentation, not a confirmed fix.
+No eligibility rules relaxed, provider changes, new commit, push or Drive write.
+
+## November 17 — 0.11.22 NPC aggro display moved above
+
+The current preference is NPC aggro bar/text above the name and health bar to
+keep clear of cast bars below. It no longer moves when NPC casting starts or
+stops. Player range labels and overhead class badges keep their previous layout.
+Reload and check name/level clearance and casting. Native placement open.
+Read latest status/actions. No new commit, push or Drive mirror write.
+
+## November 17 — 0.11.21 compact aggro spacing
+
+Tony's screenshot confirms an NPC range and aggro estimate renders in Forever.
+The large gap is fixed by anchoring beneath the actual health bar instead of
+its padded outer frame, with clearance for visible cast bars. Verify the new
+spacing and a casting NPC after reload. PvP availability remains unverified.
+Read current status and active actions. No new commit, push or Drive mirror write.
+
+## November 17 — 0.11.20 direct GC threat-settings link
+
+Left-click the cyan icon → Threat awareness... (common footer on all tabs).
+Back to Group Compass returns from the module window. The old Other addons
+entry was moved, not duplicated. Keep the other aggro addon installed until
+native testing passes, optionally disable it for comparison. No third-party
+addon changes, no additional commit or push, and no Drive mirror write.
+
+## November 17 — Removable threat-awareness experiment
+
+Read the current [status](../PROJECT_STATUS.md), [active tests](03_ACTIONS_AND_TODOS.md),
+and [module guide](../THREAT_AWARENESS.md) first. Checkpoint 904d057 preserved the
+previous automatic PvP badge work. Version 0.11.19 isolates threat/range displays
+in one optional file and a separate DB. `/gcthreat off` stops all its events,
+updates and visuals. Source removal leaves main Group Compass functional.
+No provider patch or new required addon dependency. Enemy abilities/private
+focus remain unknown. Native Forever acceptance is open. Feature work is not
+committed or pushed. Local notes have not been mirrored to Drive.
+
 ## November 4 — 0.11.9 explicit minimap-icon recovery
 
 Tony confirms /gcompass options opens but the minimap button is still unseen.

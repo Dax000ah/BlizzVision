@@ -118,6 +118,13 @@ command("status")
 assert(messages[#messages - 2]:find("16001") and messages[#messages - 2]:find("demo on"))
 assert(messages[#messages - 1]:find("Live tracking:") and messages[#messages - 1]:find(message))
 assert(messages[#messages]=="Destination status")
+addon.PartyMarkers.Report = function() return "Class icons: enemy\nIcon scan: diagnostic sample" end
+GroupCompassTrackingReport = "stale earlier capture"
+command("status")
+assert(GroupCompassTrackingReport:find("Class icons: enemy\nIcon scan: diagnostic sample", 1, true))
+assert(not GroupCompassTrackingReport:find("stale earlier capture", 1, true))
+assert(messages[#messages] == "Destination status" and messages[#messages - 1]:find("Class icons:", 1, true))
+addon.PartyMarkers.Report = nil
 command("demo"); assert(visible() == 0)
 command("demo reset"); assert(frame.shown and visible() == 3 and not mapsEnabled)
 command("demo"); assert(visible() == 0)

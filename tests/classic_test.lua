@@ -28,6 +28,7 @@ CreateFrame = function()
         local text = region(); texts[#texts + 1] = text; return text
     end
     frame.RegisterEvent = function(self, event) self.events[event] = true end
+    frame.UnregisterAllEvents = function(self) self.events = {} end
     frame.SetScript = function(self, event, fn) self.scripts[event] = fn end
     frame.SetShown = function(self, value) self.shown = value end
     frame.EnableMouse = function() end; frame.SetMouseClickEnabled = function() end
@@ -49,18 +50,24 @@ GetPlayerFacing = function() return 0 end
 print = function(value) messages[#messages + 1] = value end
 GameTooltip = {IsOwned = function() return false end}
 for line in toc:gmatch("[^\r\n]+") do
-    if line:match("%.lua$") then assert(loadfile("GroupCompass/" .. line))("GroupCompass", addon) end
+    if line:match("%.lua$") and not (GROUPCOMPASS_TEST_WITHOUT_THREAT and line == "ThreatAwareness.lua") then
+        assert(loadfile("GroupCompass/" .. line))("GroupCompass", addon)
+    end
 end
+assert((addon.ThreatAwareness == nil) == (GROUPCOMPASS_TEST_WITHOUT_THREAT == true))
 assert(SlashCmdList.GROUPCOMPASS, "slash handler missing after all TOC Lua files loaded")
 local core = frames[#frames]
 core.scripts.OnEvent(core, "ADDON_LOADED", "SomeOtherAddon")
 assert(#messages == 0, "must not announce other addons")
-core.scripts.OnEvent(core, "ADDON_LOADED", "GroupCompass")
-assert(messages[1]:find("0.11.18 loaded", 1, true))
+for _, listener in ipairs(frames) do
+    if listener.events.ADDON_LOADED then listener.scripts.OnEvent(listener, "ADDON_LOADED", "GroupCompass") end
+end
+assert(messages[1]:find("0.11.29 loaded", 1, true))
 SlashCmdList.GROUPCOMPASS("demo")
 assert(texts[1].text:find("DEMO") and texts[2].shown and texts[4].shown and texts[6].shown)
 SlashCmdList.GROUPCOMPASS("status")
-assert(messages[#messages - 3]:find("11509") and messages[#messages - 3]:find("70003"))
+assert(GroupCompassTrackingReport:find("11509", 1, true) and GroupCompassTrackingReport:find("70003", 1, true))
+assert(GroupCompassTrackingReport:find("Class icons:", 1, true))
 assert(GroupCompassTrackingReport:find("Position sources: UnitPosition 0", 1, true))
 SlashCmdList.GROUPCOMPASS("demo")
 assert(texts[1].text:find("No locatable"))
