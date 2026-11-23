@@ -1,5 +1,15 @@
 # Group Compass — Project Memory
 
+## November23 — GitHub repository is now Dax000ah/BlizzVision
+
+Verified in-place rename and same repository ID; local origin now
+https://github.com/Dax000ah/BlizzVision.git . Local checkout and addon install
+paths remain unchanged. Outstanding work checkpoint53b8fa6 is local only;
+no code push.22 suites and optional-module startups pass. Hunter's Companion
+1.9.9 source comparison is recorded in EFFICIENCY_ALERTS.md: partial aspect/
+Cheetah-combat overlap, their pet/ammo tools, our broader cross-class/navigation
+scope. No comparative live reliability claim. See latest PROJECT_STATUS.md.
+
 ## November 23 — hunter Cheetah warning requested as TODO only
 
 Active TODO now records a Hunter+Cheetah+confirmed-threat red screen warning:

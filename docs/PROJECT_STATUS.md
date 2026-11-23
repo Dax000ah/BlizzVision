@@ -1,5 +1,30 @@
 # Group Compass project checkpoints
 
+## November23 — repository renamed; Hunter's Companion reviewed
+
+GitHub repository renamed in place from Dax000ah/wow_addons to
+https://github.com/Dax000ah/BlizzVision . Verified the repository ID is unchanged,
+default branch remains main, new URL works and local origin now uses the new
+clone URL. Local checkout/install paths remain unchanged. Remote main remains
+2336a76; no source push was requested/performed. Prior legitimate outstanding
+work was reviewed/scanned and saved locally as53b8fa6 before renaming. All22
+Lua suites plus two optional-module startup replays and diff whitespace pass.
+No runtime/provider/SavedVariables change in this comparison/rename task.
+
+Reviewed Hunter's Companion1.9.9 actual six-file ZIP in memory; not installed or
+executed. Aspect display overlaps; its HUD colors Cheetah red during player
+combat. It also covers pet health/focus/happiness/Growl/stance, ammunition and
+pet food, which BlizzVision does not. Our scope adds cross-class upkeep/racials,
+weapon enhancements, XP/rest/camp, compass/routes and nameplate threat markers.
+Our specific Cheetah sound/screen warning remains TODO. No live quality/performance
+comparison or copied upstream source. Recommendation: keep the broader module,
+use their hunter-specific pet tools rather than duplicate them. Source/version,
+observations and limits recorded in EFFICIENCY_ALERTS.md. Documentation updates
+this task: that guide, this status and project-memory/00_START_HERE.md. Initial
+checkpoint includes earlier33 source/test/doc files; final receipt adds these
+status/memory notes only. GitHub rename uses existing Git credential through
+in-memory API auth; no token output or file storage. Drive mirror not updated.
+
 ## November 23 — recorded hunter Cheetah alert TODO
 
 Documentation-only request: Hunter + confirmed active Cheetah + confirmed aggro
