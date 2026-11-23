@@ -1,4 +1,25 @@
-# Optional threat-awareness experiment — 0.11.29
+# Optional threat-awareness experiment — 0.12.0
+
+## Planned hunter-only Cheetah warning — November 23
+
+TODO, not implemented: red **Stun Risk Toggle out of Cheetah** screen warning and
+configurable standard WoW sound after confirmed aggro, gated by Hunter class
+and confirmed active Aspect of the Cheetah. Include world/PvP/dungeon/boss tests,
+editable text, size/position, sound selection/preview/mute, enable/disable and
+anti-spam controls. Clear when the aspect/threat ends; never alert on other
+classes/aspects or unknown data. This reminds the player to switch aspects;
+it does not automatically cast. Full acceptance details are in the top hunter
+Cheetah item of project-memory/03_ACTIONS_AND_TODOS.md.
+
+## Shared settings page — November 22
+
+Left-click the cyan icon > **Threat awareness** in the persistent left list, or
+use `/gcthreat`. This is now a peer page in the shared Group Compass window;
+no separate popup or Back button. Existing module preferences, diagnostics,
+enable/disable and native displays are preserved. The file remains optional;
+removing it removes just this page and experiment. New alarm/attacker-strip/
+per-band appearance requests and feasibility limits are recorded in
+[UI_REDESIGN.md](UI_REDESIGN.md); they are not implemented in this UI phase.
 
 ## Red-icon size and close-range flashing
 
@@ -62,10 +83,9 @@ case is confirmed working after 0.11.26; sparse-table handling is verified offli
 The November 17 prerequisite checkpoint is `904d057`. It preserves all earlier
 automatic PvP icon work before this experiment. No push was requested.
 
-In 0.11.20, left-click the cyan GC minimap icon and choose **Threat awareness...**
-at the bottom of the settings window. The button appears on every settings tab.
-**Back to Group Compass** returns from the experiment to the same GC settings
-window. `/gcthreat` opens the experiment directly. The experiment defaults on, with independent
+In 0.12.0, left-click the cyan GC minimap icon and choose **Threat awareness**
+in the persistent left-side category list. `/gcthreat` selects this same page.
+The 0.11.20 separate-window/Back arrangement is superseded. The experiment defaults on, with independent
 checkboxes for its displays. **Enable experiment** turns the whole module off.
 `/gcthreat off` does the same immediately. `/gcthreat on` turns it back on.
 The main Group Compass **Reset defaults** does not re-enable this separate module.

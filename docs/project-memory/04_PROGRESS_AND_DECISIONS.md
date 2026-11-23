@@ -1,5 +1,38 @@
 # Progress, Verification and Decisions — Group Compass
 
+## November 23 — BlizzVision branding
+
+Tony chose BlizzVision as the broader visibility-toolkit name. Implemented
+in-place display surfaces, primary /blizzvision alias and branded ZIP filename,
+with all legacy identifiers/commands/data intact.22 suites, optional-module
+startups,45 compile checks, installed shared launcher-library composition and
+ZIP/structure checks pass. Installed all35 matching Forever files; see status.
+Source edits stay in Documents Git checkout. Earlier uncommitted
+UI/Efficiency work preserved. No commit, push or Drive write.
+
+## November 23 — Efficiency Alerts implementation
+
+After Tony's pause and revised requirements, he confirmed native paladin-bar
+reference and buffs/upkeep only. Researched Blizzard templates and official
+camp/racial/Legacy sources; implemented removable model+UI with independent
+cooldown/buff state, group toggles and size/move controls.22 Lua5.1 suites plus
+Threat/Efficiency removal startup replays and45 compile checks pass. Native
+art/secure execution/catalog/timer/layout acceptance remains open; see newest
+PROJECT_STATUS.md and EFFICIENCY_ALERTS.md. Earlier work preserved; no commit,
+push, provider/SavedVariables or Drive mirror edits.
+
+## November 22 — shared settings navigation milestone
+
+Checkpoint2336a76 committed/pushed all existing legitimate work before UI edits.
+Chose labeled left categories after inspecting actual Forever SettingsPanel and
+navigation usability research. Implemented 0.12.0 shared shell, inline target
+marker controls, flat destination rows and moved map/TomTom links. All21 suites
+plus no-module startup, 42 Lua compilation checks and ZIP/source/whitespace gates
+pass. Verified old install before updating five files; all33 Forever GC files
+match release. New UI work remains local/uncommitted. Native UI/provider/reload
+acceptance is open. Future alarm/list/per-band requests documented separately;
+no provider or saved-data edits. Read current status and UI_REDESIGN.md for detail.
+
 ## November 4 — 0.11.9 explicit minimap-icon recovery
 
 Tony confirms /gcompass options opens but the minimap button is still unseen.

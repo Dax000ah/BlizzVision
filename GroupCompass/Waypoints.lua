@@ -253,22 +253,22 @@ function waypoints.Command(command)
     action = action:lower()
     if action == "" or action == "list" then
         local points = waypoints.List()
-        print("Group Compass: " .. #points .. " waypoints. " .. waypoints.Status())
+        print("BlizzVision: " .. #points .. " waypoints. " .. waypoints.Status())
         for _, point in ipairs(points) do
             print(string.format("%s (ID %d) - map %d, %.1f %.1f", point.label or "[W" .. point.id .. "] " .. point.name, point.id, point.mapID, point.x * 100, point.y * 100))
         end
         return
     elseif action == "remove" then
         local removed, err = waypoints.Remove(tonumber(rest))
-        print("Group Compass: " .. (removed and "waypoint removed." or err or "waypoint not found."))
+        print("BlizzVision: " .. (removed and "waypoint removed." or err or "waypoint not found."))
         return
     elseif action == "here" then
-        local _, message = waypoints.AddHere(rest); print("Group Compass: " .. message); return
+        local _, message = waypoints.AddHere(rest); print("BlizzVision: " .. message); return
     end
     local x, y, name = command:match("^(%S+)%s+(%S+)%s*(.-)$")
     x, y = tonumber(x), tonumber(y)
     if x and y and C_Map and C_Map.GetBestMapForUnit then
         local _, message = waypoints.Add(C_Map.GetBestMapForUnit("player"), x / 100, y / 100, name)
-        print("Group Compass: " .. message)
-    else print("Group Compass: /gcompass waypoint here [name] | X Y [name] | list | remove ID") end
+        print("BlizzVision: " .. message)
+    else print("BlizzVision: /blizzvision waypoint here [name] | X Y [name] | list | remove ID") end
 end

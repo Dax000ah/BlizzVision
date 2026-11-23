@@ -1,4 +1,46 @@
-# Group Compass for WoW Classic Era/Hardcore and Forever
+# BlizzVision for WoW Classic Era/Hardcore and Forever
+
+**0.13.1 — renamed to BlizzVision:** a visibility toolkit for hard-to-see game
+information: compass/navigation, markers, threat awareness and Efficiency Alerts.
+Open **`/blizzvision`** or left-click the cyan minimap icon. AddOns, the options
+heading, launcher label/tooltips and messages now use the new name.
+
+Existing `/gcompass`, `/groupcompass`, `/gcthreat` and `/gcefficiency` commands,
+saved preferences, waypoints, minimap placement and route integration are retained.
+The installed folder/TOC and SavedVariables keep the internal **GroupCompass**
+identity for compatibility. Install only the packaged **GroupCompass** folder;
+BlizzVision is its displayed name. Do not install a second copy under another
+folder. The release archive is **BlizzVision-0.13.1.zip**.
+
+**0.13.0 Efficiency Alerts:** a new default-on upkeep bar, configured from
+**cyan GC icon > Efficiency Alerts** or `/gcefficiency`. Uses the native small
+paladin-style button art in Forever, secure self-cast clicks, checked active
+icons, dim unusable icons and native cooldown swipes. Green **B** timers show
+buff time independently; **CD** marks cooldowns. Stack counts remain visible.
+
+Groups: racial abilities, learned class buffs/upkeep, temporary weapon
+enhancements, XP/rest and camp benefits. Each group can be disabled separately.
+Change **Icon size** and **Bar width**; use **Move bar / finish moving**, drag the
+bar title, then click again to lock. Right-click its title to return to settings.
+Layout changes wait until combat ends. No automatic spell casting or replacement
+of the native StanceBar/Edit Mode layout. Preferences and position persist.
+
+Research/catalog, limits and native checks: [Efficiency Alerts](docs/EFFICIENCY_ALERTS.md).
+Some XP/camp names are English-only; restricted, unresolved combined Camping or
+unverified food-XP data shows **?**, not a false missing reminder. Native appearance,
+clicks and catalog coverage still require in-game acceptance. `/gcefficiency status`
+saves a small diagnostic on reload/logout. No new required addon dependency.
+
+**0.12.0 shared settings:** left-click the cyan icon or `/blizzvision options`.
+Use the persistent left-side pages: **Compass**, **Markers**, **Waypoints & help**,
+**Threat awareness**, **Other addons**. Targeted-mob symbol/color/size controls
+are inline on Markers. Waypoints and threat settings now stay in this window;
+`/gcthreat` selects its page. Right-click the icon to see members and TomTom
+points directly under headings, with no category drilldown. Long lists scroll.
+Open world map, TomTom settings and other provider links live in Other addons.
+[Design, research and requested threat additions](docs/UI_REDESIGN.md).
+Existing threat behavior is preserved; alarms, an attacker strip and per-distance
+appearance controls are documented next-phase work, not part of this release.
 
 **0.11.29 faster flash:** close red icons now switch bright/dim every 0.2s,
 twice the previous speed (one cycle every 0.4s). Targeting, size, distance limits,
@@ -21,7 +63,7 @@ native targeting colors remain unconfirmed. The glow stays steady, without flash
 **0.11.26 restricted PvP class icons:** the Warsong Gulch capture found four
 enemy plates rejected because their class data was secret. Enemy badges now
 pass that value through Blizzard's class-atlas helper directly to the native
-texture renderer. No class identity is extracted or stored. `/gcompass status`
+texture renderer. No class identity is extracted or stored. `/blizzvision status`
 counts **native class icons**. Party icons and threat behavior are unchanged.
 
 **Native result, November 19:** Tony confirms the enemy class icons now work
@@ -37,7 +79,7 @@ on confirmed targeting. A separate green/yellow/red distance bar has saved
 Defaults are 15/30 yd, with gray for unknown range. The old distance pulse is
 replaced by this bar. Targeting/glow and distance verification remain open.
 
-**0.11.23 class-icon diagnostics:** `/gcompass status` now prints **Class icons**
+**0.11.23 class-icon diagnostics:** `/blizzvision status` now prints **Class icons**
 and **Icon scan** lines showing the mode, live enemy-nameplate CVar, drawn/visible
 counts, missing textures, and skip reasons for troubleshooting.
 
@@ -45,8 +87,9 @@ counts, missing textures, and skip reasons for troubleshooting.
 name and health bar, leaving cast bars below. Player class icons keep their place.
 
 **0.11.20 linked threat settings:** left-click the cyan GC minimap icon, then
-**Threat awareness...**, visible at the bottom of every settings page. Use
-**Back to Group Compass** to return. `/gcthreat` opens the same window.
+**Threat awareness** in the left-side page list. All categories remain visible;
+`/gcthreat` selects this page in the same window. The older separate popup and
+Back button were replaced in 0.12.0.
 
 **Optional threat experiment:** adds enemy distance brackets,
 estimated NPC aggro clearance, and effects on existing PvP class icons.
@@ -103,7 +146,7 @@ distance in yards. Members behind you are omitted; turning around reveals them.
 
 N, E, S and W slide across the same angular scale as you turn your character.
 They remain visible while solo, in their own row within the compact strip.
-Open /gcompass options > Compass for saved width, height and text-size sliders.
+Open /blizzvision options > Compass for saved width, height and text-size sliders.
 Defaults remain 620 by 46 with size 10 text. Width is 320–1200 UI pixels, height
 40–160 and text 8–20. The height minimum rises with text size so rows fit.
 
@@ -125,14 +168,14 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   Group Compass in AddOns. You should see `Group Compass 0.11.29 loaded` in chat.
-3. Use `/gcompass demo` to toggle simulated members, even while solo. They stay
+   BlizzVision in AddOns. You should see `BlizzVision 0.13.1 loaded` in chat.
+3. Use `/blizzvision demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
-   walking changes the distances. `/gcompass demo reset` places new samples.
+   walking changes the distances. `/blizzvision demo reset` places new samples.
 4. Turn demo off and join a party outdoors to try live tracking.
-5. `/gcompass off` hides the display; `/gcompass on` shows it again.
+5. `/blizzvision off` hides the display; `/blizzvision on` shows it again.
    `/groupcompass` is an alternate command.
-6. `/gcompass status` prints the client build, display state, and tracking results.
+6. `/blizzvision status` prints the client build, display state, and tracking results.
    It shows how many members were located by `UnitPosition` or the map fallback
    and the first reason a fallback failed. `/reload` or logging out writes the
    latest report to the character's `SavedVariables/GroupCompass.lua` file.
@@ -142,15 +185,15 @@ refresh markers immediately, alongside the regular 0.1-second updates.
 
 ## Target marker
 
-Group Compass shows a personal marker above the visible enemy nameplate of the
+BlizzVision shows a personal marker above the visible enemy nameplate of the
 attackable mob you target. Press `V` to turn on enemy nameplates if needed.
-Under **Group Compass → Markers**, use **Marker above targeted mob** to toggle it
-or **Customize** to choose its symbol, color, and size. Changes apply immediately
+Under **BlizzVision → Markers**, use **Marker above targeted mob** to toggle it
+and the inline **Symbol**, **Color**, and **Size** controls below it. Changes apply immediately
 and are saved. The default is a 15 px cyan diamond.
 
 ## PvP enemy class icons
 
-When nameplate class icons are enabled, Group Compass automatically switches
+When nameplate class icons are enabled, BlizzVision automatically switches
 from party icons to yellow-outlined enemy class icons in battlegrounds, arenas,
 and while you are PvP-flagged outdoors. Press **V** if enemy nameplates are
 hidden. Enemy badges are 32 px, compared with 26 px for party badges.
@@ -158,7 +201,7 @@ The optional threat module adds the halo and changes the border/halo to red
 when targeting you is confirmed. Unknown targeting stays yellow and is labeled.
 
 To keep party icons during PvP, turn off **Auto-switch to enemy class icons
-in PvP** under **Group Compass → Markers**. The option defaults on and
+in PvP** under **BlizzVision → Markers**. The option defaults on and
 persists across reloads. Icons require visible nameplates and class data
 available to addons.
 
@@ -167,13 +210,14 @@ available to addons.
 Right-click the cyan minimap button to open **Golden path targets**, with
 **Reload UI** beside **Done**. Left-click to open options. Select a TomTom
 waypoint or member to request a route through the
-public API of Shortest Path Forever (version 1 or 2). Both lists open when
+public API of Shortest Path Forever (version 1 or 2). Members and saved points
+are visible directly beneath headings; long lists scroll. Both remain listed when
 routing is unavailable. Hover over a marked row to see why a route is unavailable.
 Members are current-location snapshots: reselect after they move. Retry resubmits
 our current target; Stop cancels only our route. For other journeys use Shortest
 Path's controls. Its automatic guide/arrow followers stay as configured there.
 
-**RestedXP guide settings...** opens Shortest Path settings. Choose Guidance >
+**RestedXP guide controls...** opens Shortest Path settings. Choose Guidance >
 Follow RestedXP guides, then RestedXP guide > Resume guide. The upstream API has
 no one-click guide-resume or next-turn getter. Use Shortest Path's native arrow/
 compass for turns; our bar continues to show members and TomTom destinations.
@@ -280,17 +324,17 @@ The previous Forever-only packages were not a verified Classic installation.
    don't put the ZIP or a second nested `GroupCompass` folder inside it.
 2. Verify `GroupCompass/GroupCompass.toc` says `## Version: 0.8.0` and
    `## Interface: 11509, 16001`, and that `Compat.lua` is alongside it.
-3. Start WoW, enable Group Compass in AddOns, and log in. Check for the loaded
+3. Start WoW, enable BlizzVision in AddOns, and log in. Check for the loaded
    message in chat. This build should no longer be out of date on interface 11509.
 4. Run `/console scriptErrors 1` (normally no chat confirmation), followed by
-   `/gcompass demo`. Samples A/B/C initially appear left/ahead/right at roughly
+   `/blizzvision demo`. Samples A/B/C initially appear left/ahead/right at roughly
    25/40/60 yards. Turn your character, then walk a few steps: bearings/distances
    should change. Camera-only rotation does not move the markers. Samples behind
-   you disappear until you turn toward them again. Use `/gcompass demo reset` to
+   you disappear until you turn toward them again. Use `/blizzvision demo reset` to
    place new samples after wandering away. They also reset on world-space changes.
    Demo pauses only when player position/facing is unavailable.
-   Run `/gcompass status` to confirm version 0.8.0, interface 11509, and build 70003.
-5. Run `/gcompass demo` again to return to live mode. Actual party directions
+   Run `/blizzvision status` to confirm version 0.8.0, interface 11509, and build 70003.
+5. Run `/blizzvision demo` again to return to live mode. Actual party directions
    and map markers need another grouped player, who does not need the addon.
 
 Version 0.4.0 simulates only compass members. It deliberately keeps actual maps
@@ -317,7 +361,7 @@ The Enshrouded screenshots guide alignment and visual density. They are design
 references, not evidence of new waypoint/quest integration. Final visual polish
 and the strip's appearance at Tony's UI scale still need in-game review.
 
-If the loaded message does not appear or `/gcompass` is unrecognized, run:
+If the loaded message does not appear or `/blizzvision` is unrecognized, run:
 
 ```text
 /dump (C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded)("GroupCompass")
@@ -348,7 +392,7 @@ Forever, with names and distances. It is a close existing match to this idea.
 [CompassHUD](https://github.com/BelegCufea/CompassHUD) also advertises party/raid
 markers and configurable names; its Forever compatibility was not established
 in this review. Neither addon was installed or tested here, and no source from
-either was copied into Group Compass.
+either was copied into BlizzVision.
 
 ## Remote members (0.5.1)
 
@@ -360,7 +404,7 @@ No cross-continent bearing or distance is invented. `/reload` loads this update.
 ## Marker options (introduced in 0.6.0)
 
 Click the cyan head-and-shoulders button with a gold rim on the minimap border, or type
-`/gcompass options` (also `/gcompass`). Drag the button around the border.
+`/blizzvision options` (also `/blizzvision`). Drag the button around the border.
 The one-page menu saves changes automatically in `GroupCompassDB`:
 
 - Icon: head & shoulders (default), standing person, face, diamond, map pin,
@@ -379,7 +423,7 @@ Restart WoW fully for the new manifest, SavedVariables and artwork before testin
 
 ## TomTom waypoints
 
-1. **Fully restart WoW** after installing. Enable both TomTom and Group Compass.
+1. **Fully restart WoW** after installing. Enable both TomTom and BlizzVision.
 2. Click our cyan minimap button > **Waypoints & help**. Creation instructions and
    TomTom's configured map shortcut are shown there.
 3. Press **M**, open a zone and **Alt + right-click** a spot (TomTom's default;
@@ -389,7 +433,7 @@ Restart WoW fully for the new manifest, SavedVariables and artwork before testin
    you, in another world or beyond the nearest 20 locatable points are omitted.
 5. In **Waypoints & help**, click **Edit** beside the point to set its name and one
    of ten icon textures. Save/Enter commits; Cancel/X/Escape discards edits.
-6. **TomTom settings** opens its native options for map/minimap theme and size.
+6. **Other addons > TomTom settings** opens its native options for map/minimap theme and size.
    Our main appearance settings continue to affect group-member markers.
 
 ### Paste a waypoint
@@ -422,8 +466,8 @@ There is one live waypoint store and one set of waypoint map pins, both owned by
 TomTom. Existing TomTom points are read automatically; create/remove/profile changes
 synchronize through polling. Names and approximate straight-line bearings appear on
 our bar. TomTom controls persistence/profile scope, so its save settings matter.
-Group Compass-created points are saved persistently; no party is needed to test.
-Old Group Compass points are imported once without deleting their original records;
+BlizzVision-created points are saved persistently; no party is needed to test.
+Old BlizzVision points are imported once without deleting their original records;
 confirmed deleted imports do not reappear. Missing TomTom disables waypoint features
 with instructions while group tracking remains available.
 
@@ -433,8 +477,8 @@ renamed point before removing the original, preserving settings and rejecting
 collisions. If an existing arrow could not be identified, clear it in TomTom and
 retry the rename. Icon-only edits preserve the UID/callback/arrow references.
 
-`/gcompass waypoint here Camp`, coordinate creation, list and remove commands remain
-API wrappers around TomTom. List reports session IDs for `/gcompass route ID`.
+`/blizzvision waypoint here Camp`, coordinate creation, list and remove commands remain
+API wrappers around TomTom. List reports session IDs for `/blizzvision route ID`.
 No competing Alt-left-click shortcut, local waypoint CRUD or custom waypoint map
 projection/renderer remains. Legacy records are retained solely for import.
 Native menu/map behavior still needs in-game confirmation (GC-212).
@@ -442,7 +486,7 @@ Native menu/map behavior still needs in-game confirmation (GC-212).
 ## Optional route provider (0.8.0)
 
 The saved-waypoint list now offers Navigate, explicit Replace, provider status and
-Stop route. /gcompass route ID requests a route; route replace ID confirms replacing
+Stop route. /blizzvision route ID requests a route; route replace ID confirms replacing
 another journey; route stop cancels only ours; route status reports availability.
 Shortest Path Forever API v1 or v2 is optional and supplies the map routes. Without a
 compatible provider, waypoints and party tracking keep working and routing is
@@ -462,10 +506,11 @@ verification, remaining provider/native gates and exact current test steps.
 TomTom points and Shortest Path journeys are separate. An active RestedXP guide
 can supply a golden route even with no TomTom points. Version 0.9.3 identifies
 RestedXP or TomTom ownership through the provider API when known, and offers
-Route settings in Waypoints & help. /path opens the same native settings.
+**Other addons > Shortest Path settings** in the shared window. `/path` opens
+the same native settings. The older waypoint-page shortcut was moved in 0.12.0.
 
 If the status identifies RestedXP and you want only manual waypoint routes,
 uncheck Follow RestedXP guides there. This changes Shortest Path's integration,
 not RestedXP's guide progress. A different journey source gets its own message.
-Deleting a point routed by Group Compass already cancels that owned route;
+Deleting a point routed by BlizzVision already cancels that owned route;
 removing unrelated TomTom points does not cancel another addon's journey.

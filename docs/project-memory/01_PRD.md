@@ -1,5 +1,36 @@
 # Product Requirements — Group Compass
 
+## November 23 — product branding
+
+Product display name is **BlizzVision**, reflecting visibility/navigation,
+markers, threat awareness and efficiency reminders. Keep internal GroupCompass
+install/save/provider IDs stable and all existing commands supported. Primary
+user-facing command /blizzvision; displayed titles/messages use BlizzVision.
+
+## November 23 — Efficiency Alerts
+
+R22: Buff/upkeep bar using Forever native paladin small-button appearance and
+availability conventions. Auto-detect learned class/racial entries; separate
+ability cooldown from remaining buff lifetime; weapon temporary enhancement,
+XP/rest and camping reminders. Independent group toggles, icon/bar sizing and
+move controls. User-confirmed buffs only, no normal attack/heal rotation bar.
+Secure user clicks only; no automatic casts. Unknown data must not masquerade
+as missing. Research, implementation boundaries and native gate:
+EFFICIENCY_ALERTS.md and PROJECT_STATUS.md.
+
+## November 22 additions
+
+R20: One persistent settings shell with five peer icon+text categories: Compass,
+Markers, Waypoints & help, Threat awareness, Other addons. Inline target-mob
+customization, direct member/point rows in right-click menu, provider links only
+in Other addons. Implemented in 0.12.0; native verification remains open.
+
+R21 (next phase, unimplemented): configurable audible threat alarm; buff/action-
+style visible attacker strip with player/mob filters; per-distance-band glow
+color/intensity, flash speed and size. Never infer private focus or enemy spell
+range. Secret targeting is display-only, so list filtering and sounds require
+public triggers. See [design and open choices](../UI_REDESIGN.md).
+
 Status: living PRD. Updated 2026-10-30. Product owner: Tony.
 
 ## Problem and desired outcome

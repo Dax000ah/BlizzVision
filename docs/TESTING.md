@@ -1,5 +1,97 @@
 # Class-icon failure capture 0.11.23 — native Forever verification
 
+## BlizzVision rename — 0.13.1 (current)
+
+Restart Forever and confirm AddOns lists **BlizzVision**, the cyan launcher hover
+and options heading say BlizzVision, and startup/status messages use that name.
+`/blizzvision`, `/gcompass` and `/groupcompass` must open the same existing window;
+`/gcthreat` and `/gcefficiency` remain supported. Check left/right-click and saved
+minimap placement, appearance, Efficiency group choices and saved TomTom points
+survive. A fresh route still uses the stable provider owner GroupCompass; its
+report may show that internal name. No saved-data migration is required.
+
+Offline regression checks the new title/startup/tooltip/broker labels, all main
+aliases, legacy registration/DB identity, plus all existing feature suites.
+Package filename is branded; its sole addon root remains GroupCompass. Existing
+Efficiency/native UI/route/threat gates below still apply.
+
+## Efficiency Alerts — 0.13.0 (current native gate)
+
+1. Fully restart Forever for the new TOC/SavedVariables files. Cyan GC icon >
+   Efficiency Alerts (sixth peer navigation entry, before Other addons), or
+   `/gcefficiency`. All navigation stays visible. Bar defaults on.
+2. Compare its spell icons with the native paladin aura bar: same small-button
+   template, checked active state, white/dim usable state and dark cooldown swipe.
+   Hunter: click Monkey/Hawk/Cheetah out of combat, then use the prepared buttons
+   in combat. No spell may cast merely because threat appears or a timer updates.
+3. Gnome: verify Eureka/Escape Artist; Night Elf: Elune's Light/Shadowmeld. Other
+   races use learned racial spellbook entries. Check ranks deduplicate, passives
+   and direct attacks/heals stay out, and newly learned self-buffs appear.
+4. Cast a short buff with a longer cooldown: green B duration and native cooldown
+   must coexist. Shield/Intellect timers must not look like cast cooldowns. Check
+   active removal/expiry, low resources, global cooldown and restricted states.
+5. Equip a weapon and shield: only the weapon should have an enhancement reminder.
+   Apply/remove stone/oil/poison/imbue. Check active duration and MISSING; switch
+   weapons in combat and verify layout waits until combat ends, without errors.
+6. XP: verify actual food XP tooltip (plain food is not assumed sufficient),
+   sleeping-bag 1/3 vs 3/3 stacks, rested-XP reserve and Camp Tent reuse debuff.
+   Tent CD must be amber CD text, not green B. At >=5% of level in rested reserve,
+   a tent is not needed. Resting aura alone must not satisfy earned bag stacks.
+7. Camp: test class-equivalent buffs and an actual combined Camping aura.
+   Unresolved combined components and restricted food/auras must say ?, not MISSING.
+   Non-English XP/camp matching is deliberately unknown unless positively matched.
+8. Toggle every group and entire bar; change icon size20-48 and width280-1000.
+   Move using the blue selection/title drag; right-click title opens settings.
+   Reload and verify position, preferences and report survive. In-combat changes
+   must queue until combat ends. Existing route/waypoint/threat pages must work.
+9. If missing/incorrect, `/gcefficiency status`, then `/reload`, and report which
+   racial/class/buff was present. Read GroupCompassEfficiencyDB.report; no upload.
+
+Offline:22 suites plus startup replay without Threat and without Efficiency;
+model and real UI doubles cover race/class/learned filters, rank dedup, newly
+learned self-buffs, aura errors/secrets, equivalent/combined camps, food-tooltip
+XP evidence, stack restrictions, tent reuse/rest reserve, weapon slots, native
+art/secret color/duration handoffs, secure attributes, combat deferral, settings,
+persistence and legacy adapters. Native secure execution/art cannot be proven
+by doubles. Existing UI work and pending route/threat checks are preserved.
+
+## Shared settings and flat destinations — 0.12.0 (current)
+
+This section supersedes older popup/tab navigation steps below.
+
+1. `/reload`, then left-click the cyan icon or `/gcompass options`. Select all
+   five left-side pages. The same shell and category list must stay visible;
+   Done/X/Escape close it. Reopening keeps the last page. On a small UI scale,
+   verify the shell fits and Markers scrolls without cutting off controls.
+2. Markers: toggle the targeted-mob marker and change Symbol, Color and Size
+   inline. Check its preview and actual target; there must be no Customize popup.
+   Scroll to map settings and check dropdowns/previews. Switching page or closing
+   the shell must dismiss an open dropdown. Party/PvP class controls still work.
+3. Waypoints & help: save current location, paste `Westfall 37.4 50.7 Test`, edit
+   a point and navigate. Verify immediate list/compass updates and persistence
+   after `/reload`. Enter submits; Escape cancels field editing without closing
+   the shared shell. Switching pages closes a per-point editor and clears focus.
+4. `/gcthreat` selects the Threat awareness page in that same shell. Check each
+   existing toggle and distance slider, diagnostic report and OFF behavior.
+   Repeat the nameplate/native-secret behavior checks below; page migration does
+   not establish native threat acceptance. Removing the optional module must
+   leave the other four categories functional.
+5. Other addons: Open world map, TomTom, RestedXP, Shortest Path and Route report
+   open their native controls. The first two links must be absent on Waypoints.
+   Missing providers report an error without closing our window. Opening an
+   already-open map must not toggle it closed.
+6. Right-click icon: members and points are direct rows under separate headings.
+   Select each without entering another page. Hover unavailable rows for why;
+   recheck combat, missing provider, retry/stop ownership and Reload UI. Test long
+   lists scrolling and shorter lists clearing old rows. Route behavior is unchanged.
+
+Offline regression covers shared real-module composition, missing TomTom,
+optional-module removal, page/control reuse, small-screen fit, moved links,
+waypoint CRUD/paste/escape, flat selection and long-list recycling. All 21 Lua
+suites and no-module startup pass. Native rendering, positioning, scrolling,
+provider handoffs and reload persistence remain client checks. New alarms,
+attacker strip and per-band appearance controls are not implemented here.
+
 ## Red-icon size and flash — 0.11.29
 
 Reload 0.11.29. Check yellow/normal, red/larger at far range, then red/larger and
@@ -71,9 +163,8 @@ rendering remain native checks. No missing-icon fix is established yet.
 
 1. Fully restart Forever after installation so the new TOC file and saved variable
    load. Confirm `/gcompass status` reports 0.11.26. Left-click the cyan minimap
-   icon and choose **Threat awareness...** from the common footer. Verify the
-   button is available on Compass, Markers and Other addons. Use **Back to Group
-   Compass** to return and repeat. Press **V** for enemy plates.
+   icon and choose **Threat awareness** in the left-side page list. Switch to
+   Compass and back without losing navigation. Press **V** for enemy plates.
 2. Open `/gcthreat`. Near an idle hostile NPC, check the distance bracket and thin
    bar above its plate. Move closer and farther without intentionally pulling
    a dangerous mob. Check unknown-level, neutral, stealth, and in-combat cases.
@@ -194,7 +285,7 @@ files match SHA-256. These are offline checks; native GC-216 remains open.
 1. /reload, open Waypoints & help with no TomTom points. If another journey is
    active, check the new status: RestedXP, TomTom arrow, or unknown separate journey.
    The screenshot's actual source is not yet confirmed; RestedXP is a likely cause.
-2. Click Route settings. For a RestedXP-owned route, uncheck Follow RestedXP guides
+2. Choose Other addons > Shortest Path settings. For a RestedXP-owned route, uncheck Follow RestedXP guides
    if you want only manual routes. Verify that guide path clears, then add a point
    and Navigate: manual routing should still work. Guide progress is unaffected.
 3. Delete that routed TomTom point: our owned route should clear. With another

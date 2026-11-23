@@ -1,5 +1,259 @@
 # Group Compass project checkpoints
 
+## November 23 — recorded hunter Cheetah alert TODO
+
+Documentation-only request: Hunter + confirmed active Cheetah + confirmed aggro
+should trigger a red configurable warning and configurable standard WoW sound.
+Exact default text: Stun Risk Toggle out of Cheetah. World mobs, PvP players,
+dungeon mobs/bosses, clear/disable behavior, anti-spam and API/restriction/native
+acceptance cases are captured in the active TODO. No automatic aspect switching.
+
+Changed this task: docs/project-memory/03_ACTIONS_AND_TODOS.md,
+docs/THREAT_AWARENESS.md, docs/PROJECT_STATUS.md and
+project-memory/00_START_HERE.md. Prior source/uncommitted work preserved.
+No source, install, settings, SavedVariables, commit/push or Drive mirror writes.
+Verification: documentation review + git diff --check; runtime tests not rerun
+because no executable changes. Implementation and native verification remain TODO.
+
+## November 23 — 0.13.1 renamed to BlizzVision
+
+Tony requests BlizzVision to reflect the expanding visibility toolkit. This is
+an in-place display/command/package rename: TOC Title/Notes, main settings title,
+launcher broker label/text and tooltip, compass demo/hover, startup/status,
+route/waypoint/threat messages and advertised help now use BlizzVision.
+Primary command /blizzvision shares the existing dispatcher with /gcompass and
+/groupcompass. /gcthreat and /gcefficiency remain intact.
+
+Stable compatibility identities retained: GroupCompass folder/TOC, metadata
+lookup/event addonName, SavedVariables keys and filenames, global frame/mixin
+names, texture paths, LibDBIcon/LDB registration key, TomTom source stamps and
+Shortest Path route owner. This preserves enablement, settings, pin ownership and
+integration without data migration or a second installed copy. New archive is
+BlizzVision-0.13.1.zip with the same single GroupCompass root. No rename of another
+addon, user file, provider API or protected efficiency action/layout behavior.
+
+Changed THIS task: GroupCompass/GroupCompass.toc, Core.lua, Options.lua,
+RouteMenu.lua, Routing.lua, ThreatAwareness.lua, WaypointUI.lua, Waypoints.lua;
+scripts/build_zip.py, check_structure.py; tests/classic_test.lua, core_test.lua,
+launcher_test.lua; README.md; docs/TESTING.md, NAVIGATION_GUIDE.md, PROJECT_STATUS.md;
+project-memory/00_START_HERE.md, 01_PRD.md, 02_DESIGN.md,
+03_ACTIONS_AND_TODOS.md, 04_PROGRESS_AND_DECISIONS.md. Prior UI/Efficiency changes
+and untracked files are preserved. No Git mutation, push or Drive mirror write.
+
+Initial checks PASS22 Lua suites plus no-Threat and no-Efficiency startup replays;
+structure validation now asserts the new title. Launcher regression asserts
+branded labels with the existing registration and DB, Core checks new and old
+aliases, startup checks the full branded version message. Final checks PASS:45 source/test Lua5.1 loadfile checks; actual installed
+TomTom LibDBIcon/LDB launcher composition with native frames doubled (upstream
+library hashes unchanged); structure/no-orphan validation; ZIP integrity and
+byte-for-byte source match; whitespace, UTF-8 and credential-pattern review.
+Final runtime diff against0.13.0 is labels/help, one primary slash alias and
+TOC branding/version only; no redundant handler or new runtime file.
+
+Install complete: verified all35 installed0.13.0 bytes first, checked the same
+SavedVariables contract and single GroupCompass package root, replaced the TOC
+and seven changed Lua files. All35 Forever files now match
+BlizzVision-0.13.1.zip/source. No provider, SavedVariables, backup or folder move.
+Source of truth is Documents/git/Wow_Addons/wow_addons-checkout; the Forever addon
+folder receives validated package bytes, not direct development edits. Git status
+was inspected before coding and showed prior UI/Efficiency work uncommitted.
+That work was preserved; no fresh checkpoint or GitHub push was made. Latest
+pushed checkpoint remains2336a76. Earlier native Efficiency/UI acceptance was
+still open before this rename and remains open. Native acceptance: restart, verify
+new AddOns/options/tooltip/chat name and alias commands, retain saved preferences,
+waypoints, icon position and route behavior. Existing native gates remain open.
+
+## November 23 — 0.13.0 Efficiency Alerts implementation
+
+Tony clarified the new bar should resemble Forever's built-in paladin aura bar,
+track buffs/upkeep (not normal attacks/heals), racial availability, weapon buffs,
+XP/rest opportunities, independent cooldown/buff timers, group toggles and sizing.
+Researched native StanceBar/SmallActionButton templates and Blizzard's published
+racial, camping/Legacy and hotfix notes. Full inventory, primary links and limits:
+EFFICIENCY_ALERTS.md. User's earlier pause was honored before implementation;
+these later requirements and clarified answers authorize this new scope.
+
+Implemented optional Efficiency.lua public-data model/catalog and EfficiencyUI.lua
+secure spell bar, separate GroupCompassEfficiencyDB. Learned class/family spells
+plus native IsSelfBuff discovery, localized Racial subtext/race-name candidates,
+rank deduplication, self-cast secure click attributes. Native small paladin-style
+button art/checked state/white-vs-.4 usable state and native cooldown widget;
+restricted usability uses native color selection and duration objects stay opaque.
+Green B is active-buff time, native dark swipe/CD is spell cooldown, amber CD is
+Camp Tent reuse; stack counts and rested-XP reserves are separate. Own form/aura
+selection uses the native shapeshift-form state when no buff aura is published.
+No automatic aspect switching, threat-driven casting, combat rotation suggestions,
+new threat alarms/list/per-band styles, provider changes or Edit Mode injection.
+
+Independent groups: Racials, Class buffs & upkeep, Weapon enhancements, XP & rest,
+Camp benefits. Includes temporary stones/oils/poisons/imbues via enchant API,
+main/off-hand weapons only; shields/frills/permanent scopes excluded. XP includes
+positive food-XP evidence, bag stack target, rested pool and tent eligibility/reuse.
+Camp class equivalents satisfy reminders. Unknown/restricted data, unresolved
+combined Camping and unverified food effects do not create false missing alerts.
+English-only XP/camp aliases and new-racial name fallbacks remain a localization
+limit; native spellbook labels and known group-family names are localized.
+Inventory ownership/nearby camps/placement legality are not inferred; those
+reminders are informational, not clickable consumable-use automation. No claim
+that this covers unknown future seasonal XP bonuses. Legacy is explanatory,
+not a fake timer or automatic talent choice.
+
+New peer page: GC left-click > Efficiency Alerts, or /gcefficiency. Defaults ON;
+icon20-48px, width280-1000px with wrapping; Move bar mode shows blue selection
+and enables title drag, right-click title opens its settings. Position/preferences
+persist. Protected layout/visibility/action changes defer until combat ends.
+Diagnostic report or /gcefficiency status captures learned names, API failure
+counts/last error, locale, unknown states and native-art support; saved on reload.
+
+Changed files THIS task (prior 0.12.0 UI/diagnosis changes preserved):
+- New: GroupCompass/Efficiency.lua, GroupCompass/EfficiencyUI.lua,
+  tests/efficiency_test.lua, docs/EFFICIENCY_ALERTS.md.
+- Modified: GroupCompass/Core.lua, Options.lua, GroupCompass.toc;
+  scripts/check_structure.py, run_tests.py; tests/classic_test.lua,
+  options_test.lua; README.md; docs/TESTING.md, PROJECT_STATUS.md;
+  project-memory/00_START_HERE.md, 01_PRD.md, 02_DESIGN.md,
+  03_ACTIONS_AND_TODOS.md, 04_PROGRESS_AND_DECISIONS.md.
+
+Offline verification: focused efficiency test PASS; complete
+`python scripts/run_tests.py` PASS22 suites, plus startup replay separately
+without Threat and without Efficiency. Coverage includes legacy adapters,
+new self-buffs, both example races, rank dedup, active/unknown/error cases,
+weapon vs shield, equivalent/combined camp buffs, food tooltip XP proof, restricted
+stacks, tent cooldown/rest eligibility, native duration/color handoffs, secure
+attributes, combat deferral, preferences and saved diagnostic persistence.
+`loadfile` Lua5.1 compilation PASS45 source/test files; structure and whitespace
+checks PASS. `python scripts/build_zip.py` PASS structure, no orphan runtime files, ZIP
+integrity and byte-for-byte source match (dist/GroupCompass-0.13.0.zip).
+Final review includes native template initialization/click inheritance, public-
+data/secret guards, deferred protected mutations, state reset/reuse, saved false
+and separate modules. UTF-8/credential-pattern review PASS28 current changed/new
+files (includes pre-existing work); no obsolete alternate handler or dependency.
+Install completed: verified all33 old installed bytes against0.12.0 first;
+replaced TOC, Options.lua and Core.lua, added Efficiency.lua/EfficiencyUI.lua.
+All35 Forever GC files now match0.13.0 source/archive. No third-party addon,
+SavedVariables, backup or parent-directory writes. Full client restart required
+for reliable new TOC/SavedVariables loading. Earlier work remains uncommitted;
+no new Git mutation or remote push.
+
+Native acceptance remains OPEN: actual paladin art/secure click execution,
+all class/race spell discovery, resource/restricted states, food/camp spell labels,
+placement/wrapping/fonts and saved reload/position at user UI scale. Full steps
+at top of TESTING.md. Do not claim live rendering or comprehensive per-item
+acceptance from offline doubles. Existing route and PvP threat acceptance gates
+remain open. No commit/push or Drive mirror write requested in this task.
+
+## November 22 — map-click route diagnosis (no runtime change)
+
+Tony reports Alt+right-click stopped making golden paths after addon removal and
+GC UI changes. Audited the actual Forever install: ShortestPathForever1.45.2,
+TomTom4.4.1, OpenMap0.8.12, GroupCompass0.12.0. All168 SPF manifest files exist;
+all33 installed GC files match0.12.0. SPF exports compatible API2/minor7. No
+required missing provider was found. RXPGuides folder is absent; that removes
+RestedXP integration, not manual map/TomTom journey support. Some old character
+AddOns.txt files disable SPF/TomTom/GC, so actual loaded-character enablement is
+not proved by disk inventory.
+
+Last saved account settings: journey=true, journeyKey=shift, tomtomFollow=false,
+worldMapMarks=true. TomTom's default profile has no map-click overrides; current
+installed defaults are clickcreate=true/create_modifier=A. TomTom's floating
+arrow is disabled, but this version still sets its arrow target while hidden.
+SPF mapRoutes=false controls dock/boat overview lines, NOT golden walking paths;
+do not change that setting as a purported walking-path fix.
+
+Installed JourneyInput.lua directly establishes:
+- Shift+left-click on empty valid map canvas plans a journey with saved Shift key.
+- Alt+right-click is TomTom's waypoint gesture, not SPF's direct route gesture.
+- If Journey key is changed to Alt, Alt+LEFT plans; Alt+RIGHT is SPF's road/wall
+  report gesture when received by its canvas (TomTom may consume it first).
+- SPF's TomTom follower returns immediately with tomtomFollow=false. Thus a newly
+  created TomTom pin does not automatically request a journey in the saved config.
+
+Actual installed JourneyKey/JourneyKeyDown/OnCanvasClick functions were replayed
+with Lua5.1 doubles and no GC namespace: PASS saved Shift-left route, ignored
+Alt-left/right, and configured Alt-left route/right report. All21 GC regression
+suites plus no-module startup PASS. Recent UI diff changes no world-map click
+handlers; Routing.lua, Maps.lua, TomTomBridge.lua and Waypoints.lua are unchanged
+from checkpoint2336a76. Saved journal has only the already-known clientTitle
+secret-string error; no fresh failure was captured, so it does not establish
+this click failure. No source/provider/SavedVariables edits or settings changes.
+
+This configuration explains the reported gesture. Native confirmation remains:
+try Shift+left-click on a reachable empty spot, and check whether Alt+right still
+creates a TomTom pin. To retain manual selection, choose the point directly in
+GC's right-click menu. For automatic pin-following, /path > Guidance > Follow
+TomTom's arrow ON (TomTom Automatically set waypoint arrow must remain enabled).
+Do not silently enable followers; that changes routing preferences. To prefer
+Alt for direct routes, Guidance > Key to plan a journey > Alt, then Alt+LEFT.
+If Shift-left also fails, get a fresh /path report from that failed state and
+confirm current-character addon enablement; do not assume this diagnosis covers
+an untested route-planning/rendering failure. Live answer requested and pending.
+
+## November 22 — 0.12.0 shared settings UI installed; native checks open
+
+Before UI edits, reviewed all 18 legitimate outstanding files for temporary/
+credential artifacts, ran all 21 suites plus no-module startup, structure and
+whitespace checks, fetched remote state, committed `2336a76` and pushed main
+(including `904d057`). Main synchronized before implementation. This satisfies
+Tony's explicit initial checkpoint/push request. New UI work remains local and
+uncommitted; no subsequent push.
+
+Research selected a persistent labeled left-side category list instead of five
+crowded top tabs, icon-only guessing or unnecessary tree hierarchy. Actual
+Forever SettingsPanel uses left categories/right content. Primary sources,
+alternatives, exact requested threat extensions and limits are documented in
+[UI_REDESIGN.md](UI_REDESIGN.md), created before runtime edits.
+
+Implemented and installed 0.12.0:
+- One 780x700 shell, auto-fit to smaller screen, five icon+text peer pages with
+  independent content scroll: Compass, Markers, Waypoints & help, Threat awareness,
+  Other addons. Waypoint/threat slash entries reuse the same shell; category
+  navigation remains visible, with common Done/X/Escape.
+- Target-mob Symbol/Color/Size/preview inline on Markers; removed old Customize
+  popup/handler. Dropdowns close on page/window change and escape scroll clipping.
+- Flat right-click destinations with group headings/dividers and direct member/
+  point rows, bounded scrolling for long lists, no drilldown or Back action.
+  Existing hover help, missing/combat reasons, ownership, retry/stop and Reload UI
+  preserved.
+- Open world map and TomTom links moved to Other addons alongside existing native
+  settings/report links. Waypoint Save/paste/Edit/Navigate and module preferences
+  remain intact; no saved schema, provider API, dependency or threat-display changes.
+- Alarms, attacker strip and per-distance appearance controls are documented NEXT
+  PHASE, not implemented. Secret targeting cannot drive Lua filtering or sounds;
+  confirm public trigger/override behavior before implementing those features.
+
+Files changed in this phase:
+- Runtime: GroupCompass/Options.lua, RouteMenu.lua, WaypointUI.lua,
+  ThreatAwareness.lua, GroupCompass.toc (version only).
+- Regression: tests/options_test.lua, route_menu_test.lua, waypoint_ui_test.lua,
+  threat_awareness_test.lua, classic_test.lua (loaded version).
+- Documentation: README.md, docs/UI_REDESIGN.md (new), TESTING.md,
+  THREAT_AWARENESS.md, NAVIGATION_GUIDE.md, PROJECT_STATUS.md; project-memory
+  00_START_HERE.md, 01_PRD.md, 02_DESIGN.md, 03_ACTIONS_AND_TODOS.md,
+  04_PROGRESS_AND_DECISIONS.md. Drive mirror not written.
+
+Checks completed:
+- `python scripts/run_tests.py`: PASS all 21 Lua 5.1 suites + startup replay with
+  optional ThreatAwareness removed. Includes real hosted-page composition,
+  missing TomTom, repeat entry/reuse, small-screen fit, moved links, direct
+  destination selection, bounded large list/recycling, waypoint and threat regressions.
+- Lua 5.1 `loadfile` compilation: PASS all 42 runtime/test Lua files.
+- `python scripts/build_zip.py`: PASS structure, no orphan runtime files, ZIP
+  integrity and byte-for-byte source match, dist/GroupCompass-0.12.0.zip.
+- `git diff --check`: PASS. Final runtime review found no obsolete popup,
+  drilldown handler or redundant provider wrapper remaining. No third-party changes.
+- Install: verified all 33 prior installed files against 0.11.29 archive before
+  writing; replaced only TOC and the four changed Lua files. All 33 installed
+  Forever files now match 0.12.0 source/archive. No backups, SavedVariables,
+  unrelated addon or parent directory writes.
+
+Tony: `/reload`, left-click cyan icon, switch all five pages, scroll Markers and
+check inline preview/dropdowns. Save/paste/edit/navigate a waypoint and reload to
+verify persistence. Test right-click direct destinations and Other addons links.
+Verify threat effects still behave in a BG. Native layout, scroll/input/provider
+handoffs, reload persistence and prior threat acceptance remain unverified here;
+offline doubles cannot establish actual WoW rendering. See the current section
+at the top of TESTING.md; older popup/Back instructions below are historical.
+
 ## November 19 — 0.11.29 doubles close-icon flash speed
 
 Tony requests faster flashing. The pulse period is now0.4s, with0.2s bright/dim

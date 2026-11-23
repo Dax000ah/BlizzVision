@@ -1,5 +1,69 @@
 # Group Compass — Project Memory
 
+## November 23 — hunter Cheetah warning requested as TODO only
+
+Active TODO now records a Hunter+Cheetah+confirmed-threat red screen warning:
+Stun Risk Toggle out of Cheetah, editable text/size/position, configurable standard
+WoW sound and mute/anti-spam. World/PvP/dungeon/boss and never-without-Cheetah
+checks required. Documentation only; no automatic casting or runtime change.
+See the latest hunter item in 03_ACTIONS_AND_TODOS.md and THREAT_AWARENESS.md.
+
+## November 23 — BlizzVision name, stable internal GroupCompass identity
+
+0.13.1 renames the visible addon, options, launcher/tooltip, messages and release
+archive to **BlizzVision**. New /blizzvision command; old commands retained.
+Folder/TOC, saved DBs, frames, textures, launcher registration, waypoint source
+and route owner stay GroupCompass for compatibility. Do not rename the install
+folder or install a duplicate copy. Read newest PROJECT_STATUS.md and TESTING.md.
+All35 installed Forever files match BlizzVision-0.13.1.zip/source.22 suites,
+two removal startups,45 compile checks and actual shared launcher-library
+composition pass; native gates remain open. Source of truth is the Documents
+Git checkout; only tested package bytes are copied to the Forever addon folder.
+Prior UI/Efficiency work was already uncommitted and is preserved. No fresh
+checkpoint, GitHub push or Drive mirror write in this task.
+
+## November 23 — Efficiency Alerts 0.13.0
+
+Tony confirmed buffs/upkeep only and the native Forever paladin bar as reference.
+New optional model/bar, native small action art and secure self-cast clicks;
+separate racial/class/weapon/XP/camp groups. Independent CD vs green B timers,
+stack/reserve indicators, group toggles, sizing/move and diagnostic. Combat
+layout changes defer; no automatic cast or provider/Edit Mode modification.
+Read EFFICIENCY_ALERTS.md and newest status/testing for research, coverage and
+limits (English XP/camp aliases, unknown combined/secret state, no proximity/
+item-ownership assumptions).22 suites + two removal startups and45 compile
+checks pass; native acceptance remains open.0.13.0 is installed; all35 files match source/ZIP.
+Restart Forever for new TOC/SavedVariables. Earlier UI work preserved.
+No commit/push/Drive mirror write in this task.
+
+## November 22 — map click diagnosis
+
+Last saved SPF settings select Shift for journeys and disable following TomTom.
+Alt+right creates a TomTom bookmark, so it does not automatically request a golden
+route. Installed SPF1.45.2 click functions replay this without GC; Shift+left
+plans and selected Alt+left can plan. All168 SPF manifest files and33 GC package
+files verified; all21 suites + no-module startup pass. No runtime/settings/provider
+writes. RXPGuides is absent but not required for manual paths. See latest status
+for evidence and the requested native check; actual loaded enablement and a fresh
+failed route are not yet captured. UI work remains preserved/uncommitted.
+
+## November 22 — 0.12.0 settings redesign installed
+
+Initial checkpoint `2336a76` was committed and pushed before UI edits (including
+prior `904d057`); main was synchronized. New UI work is local/uncommitted.
+Read [current status](../PROJECT_STATUS.md), [UI design/research and next-phase
+threat requests](../UI_REDESIGN.md), and [native checks](../TESTING.md) first.
+
+Shared shell now has five persistent left icon+text pages; Waypoints and Threat
+no longer open separate windows. Target-mob controls are inline; right-click
+members/points are direct rows. Map/TomTom links moved to Other addons. Existing
+provider APIs, saved data, threat behavior and optional-module removal preserved.
+All 21 suites + no-module startup, 42 Lua compile checks, package and whitespace
+checks pass. All 33 installed Forever files match 0.12.0. Native UI/handoff/reload
+checks remain open. Alarm/attacker strip/per-band controls are documented only,
+not implemented. No other addon, SavedVariables, backup or Drive mirror writes.
+This entry supersedes earlier popup/footer/Back navigation notes below.
+
 ## November 19 — 0.11.29 faster close flash
 
 Tony requests a faster flash. Bright/dim phases are now0.2s each (0.4s cycle),

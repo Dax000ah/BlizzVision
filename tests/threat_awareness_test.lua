@@ -432,17 +432,15 @@ assert(enemyView.label.text == "YOU" and not npcView.track.shown)
 
 -- Popup controls and saved reload behavior are independent from main reset.
 local returned = 0
-addon.Options = {Open = function() returned = returned + 1 end}
+local threatPage=node(UIParent)
+addon.Options = {Open = function(key)assert(key=="threat");returned=returned+1;threatPage:Show()end}
+module.BuildPage(threatPage)
 SlashCmdList.GROUPCOMPASSTHREAT("")
 local popup
-for _, frame in ipairs(frames) do if frame.name == "GroupCompassThreatOptions" then popup = frame end end
-assert(popup and popup.shown and UISpecialFrames[#UISpecialFrames] == "GroupCompassThreatOptions")
+popup=threatPage
+assert(popup.shown and returned==1 and #UISpecialFrames==0)
 local count = #frames
 module.OpenOptions(); assert(#frames == count, "reuse the popup")
-for _, frame in ipairs(frames) do
-    if frame.parent == popup and frame.text == "Back to Group Compass" then frame.scripts.OnClick(frame) end
-end
-assert(returned == 1 and not popup.shown, "Back closes the popup and opens main GC settings")
 module.OpenOptions()
 local checkbox
 for _, frame in ipairs(frames) do if frame.parent == popup and frame.point and frame.point[3] == -45 then checkbox = frame end end

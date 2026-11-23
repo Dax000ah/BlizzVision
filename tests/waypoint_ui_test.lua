@@ -70,7 +70,9 @@ end
 SlashCmdList={TOMTOM=function() settingsOpened=settingsOpened+1 end}
 print = function() end
 assert(loadfile("GroupCompass/WaypointUI.lua"))("GroupCompass", addon)
-addon.WaypointUI.Toggle(); assert(GroupCompassWaypointWindow.shown and UISpecialFrames[1] == "GroupCompassWaypointWindow")
+local page=CreateFrame("Frame", "WaypointTestPage", UIParent)
+addon.Options={TogglePage=function(key)assert(key=="waypoints");page:SetShown(not page:IsShown())end}
+addon.WaypointUI.BuildPage(page);page:Hide();addon.WaypointUI.Toggle();assert(page.shown and #UISpecialFrames==0)
 local function click(title)
     for _,frame in ipairs(frames) do if frame.kind == "Button" and frame.text == title then frame.scripts.OnClick(); return end end
     error("missing button: " .. title)
@@ -86,11 +88,10 @@ assert(#points == 1 and points[1].name == "Camp" and input:GetText() == "")
 click("Navigate"); assert(attempts==1 and not force)
 click("Replace"); assert(attempts==2 and force)
 click("Stop route"); assert(stops==1)
-click("Route settings"); assert(routeSettingsOpened==1 and not GroupCompassWaypointWindow.shown)
-addon.WaypointUI.Toggle()
+assert(routeSettingsOpened==0, "provider settings moved out of the waypoint page")
 click("Edit")
 local editor = GroupCompassWaypointEditor
-assert(editor.shown and UISpecialFrames[2] == "GroupCompassWaypointEditor")
+assert(editor.shown and UISpecialFrames[1] == "GroupCompassWaypointEditor")
 local editInput
 for _,frame in ipairs(frames) do if frame.kind=="EditBox" and frame.parent==editor then editInput=frame end end
 assert(editInput:GetText()=="Camp" and editInput.focus and editInput.highlighted)
@@ -137,17 +138,14 @@ end
 assert(invalidMessage, "invalid input must have inline feedback")
 assert(format and example, "format and example stay visible alongside feedback")
 waypointInput.scripts.OnEscapePressed()
-assert(GroupCompassWaypointWindow.shown and waypointInput:GetText()=="" and not waypointInput.focus)
+assert(WaypointTestPage.shown and waypointInput:GetText()=="" and not waypointInput.focus)
 tomtomAvailable=false; addon.WaypointUI.Refresh()
 for _,frame in ipairs(frames) do
     if frame.text=="Add Waypoint" then assert(not frame.enabled) end
 end
 tomtomAvailable=true; addon.WaypointUI.Refresh()
-input.scripts.OnEscapePressed(input); assert(not GroupCompassWaypointWindow.shown)
-addon.WaypointUI.Toggle(); click("Open world map")
-assert(not GroupCompassWaypointWindow.shown and opened == 1 )
-addon.WaypointUI.Toggle(); click("Open world map"); assert(opened == 1, "Open map must not close an already-open map")
-addon.WaypointUI.Toggle(); click("Done"); assert(not GroupCompassWaypointWindow.shown)
+input.scripts.OnEscapePressed(input); assert(WaypointTestPage.shown and not input.focus)
+addon.WaypointUI.Toggle(); assert(not WaypointTestPage.shown)
 -- TomTom-created points appear in the list; Edit opens the shared point.
 local mapPoint=addon.TomTomBridge.Add(10,.6,.7,"Map point")
 addon.Waypoints.Refresh()
@@ -159,7 +157,8 @@ addon.Waypoints.Initialize()
 addon.WaypointUI.Edit(mapPoint.id)
 assert(editInput:GetText()=="Map camp" and icon("shield").border[1]==1)
 editInput:SetText("Ignored"); click("Cancel"); assert(mapPoint.name=="Map camp")
-addon.WaypointUI.Toggle(); click("TomTom settings"); assert(settingsOpened==1)
+assert(settingsOpened==0 and opened==0)
+for _,f in ipairs(frames) do assert(f.text~="TomTom settings" and f.text~="Open world map" and f.text~="Route settings") end
 local instructions, facing=false,false
 for _,r in ipairs(regions) do
  if r.text and r.text:find("Alt + right-click",1,true) and r.text:find("automatically",1,true) then instructions=true end

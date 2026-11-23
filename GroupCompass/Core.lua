@@ -71,10 +71,10 @@ local function applyAppearance()
 end
 
 local enabled, demo, elapsed = true, false, 0
-local visibleMembers, displayMessage = {}, "Group Compass"
+local visibleMembers, displayMessage = {}, "BlizzVision"
 local function stopRoute()
     local stopped, message = addon.Routing.Stop()
-    if not stopped and message ~= "No Group Compass route to stop." then print("Group Compass: " .. message) end
+    if not stopped and message ~= "No BlizzVision route to stop." then print("BlizzVision: " .. message) end
 end
 local function hideDetails()
     if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end
@@ -85,7 +85,7 @@ local function showDetails()
     if not centerX then return end
     local x, found = cursorX - centerX, 0
     GameTooltip:SetOwner(frame, "ANCHOR_BOTTOM")
-    GameTooltip:SetText(demo and "Group Compass - DEMO" or "Group Compass")
+    GameTooltip:SetText(demo and "BlizzVision - DEMO" or "BlizzVision")
     for _, item in ipairs(visibleMembers) do
         local hitWidth = item.showLabel and item.width / 2 or 9
         if math.abs(x - item.x) <= hitWidth then
@@ -257,8 +257,9 @@ frame:SetScript("OnEvent", function(_, event, name)
             end
             addon.Options.Initialize()
             addon.PartyMarkers.Initialize()
+            if addon.EfficiencyUI then addon.EfficiencyUI.Initialize() end
             addon.Routing.Refresh()
-            print("Group Compass " .. addon.Compat.Version() .. " loaded. /gcompass demo for a solo preview.")
+            print("BlizzVision " .. addon.Compat.Version() .. " loaded. /blizzvision demo for a solo preview.")
         elseif name == "ShortestPathForever" then addon.Routing.Refresh() end
         return
     end
@@ -276,8 +277,9 @@ frame:SetScript("OnUpdate", function(_, delta)
         refresh()
     end
 end)
-SLASH_GROUPCOMPASS1 = "/groupcompass"
+SLASH_GROUPCOMPASS1 = "/blizzvision"
 SLASH_GROUPCOMPASS2 = "/gcompass"
+SLASH_GROUPCOMPASS3 = "/groupcompass"
 SlashCmdList.GROUPCOMPASS = function(command)
     local raw = (command or ""):match("^%s*(.-)%s*$")
     command = raw:lower()
@@ -311,7 +313,7 @@ SlashCmdList.GROUPCOMPASS = function(command)
     elseif command == "status" then
         local version, build, _, interface = GetBuildInfo()
         local members, message, _, _, diagnostic = addon.Tracking.Sample(true)
-        local versionLine = string.format("Group Compass %s: WoW %s build %s, interface %s; display %s; demo %s",
+        local versionLine = string.format("BlizzVision %s: WoW %s build %s, interface %s; display %s; demo %s",
             addon.Compat.Version(), tostring(version), tostring(build), tostring(interface),
             enabled and "on" or "off", demo and "on" or "off")
         local trackingLine = string.format("Live tracking: %s; %d locatable members", message, #members)
@@ -334,7 +336,7 @@ SlashCmdList.GROUPCOMPASS = function(command)
         GroupCompassTrackingReport = table.concat(report, "\n")
         if addon.Destinations then print(addon.Destinations.Status() or "Destination tracking initializing.") end
     else
-        print("Group Compass: /gcompass options | waypoints | waypoint here [name] | route ID | on | off | demo | status")
+        print("BlizzVision: /blizzvision options | waypoints | waypoint here [name] | route ID | on | off | demo | status")
     end
     frame:SetShown(enabled)
     if not enabled then addon.Maps.Update({}, false) end

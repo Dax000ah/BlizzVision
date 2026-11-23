@@ -39,11 +39,11 @@ function ui.Refresh()
                 local _, reason, message = addon.Routing.Start(row.point.id, row.confirmReplace)
                 row.confirmReplace = reason == "replace"
                 row.navigate:SetText(row.confirmReplace and "Replace" or "Navigate")
-                print("Group Compass: " .. message)
+                print("BlizzVision: " .. message)
             end)
             row.remove = button(row, "Remove", 70, 290, 0, function()
                 local removed, err = addon.Waypoints.Remove(row.point.id)
-                if not removed and err then print("Group Compass: " .. err) end
+                if not removed and err then print("BlizzVision: " .. err) end
             end)
             row:SetScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(self.point.label)
@@ -64,10 +64,6 @@ function ui.Refresh()
         row.text:SetText(string.format("%s  (%.1f, %.1f)", point.label, point.x * 100, point.y * 100))
         row:Show()
     end
-end
-function ui.OpenTomTomSettings()
-    local ok, message = addon.Waypoints.OpenSettings()
-    if not ok then print("Group Compass: " .. message) end
 end
 local function selectIcon(icon)
     selectedIcon = icon
@@ -92,7 +88,7 @@ local function createEditor()
     local function save()
         local point, message = addon.Waypoints.Update(editingID, editName:GetText(), selectedIcon)
         editStatus:SetText(message)
-        if point then print("Group Compass: " .. message); editor:Hide() end
+        if point then print("BlizzVision: " .. message); editor:Hide() end
     end
     editName:SetScript("OnEnterPressed", save)
     editName:SetScript("OnEscapePressed", function() editor:Hide() end)
@@ -122,8 +118,8 @@ local function createEditor()
 end
 function ui.Edit(pointID)
     local point = addon.Waypoints.Find(pointID)
-    if not point then print("Group Compass: waypoint no longer exists."); return end
-    if point.readOnly then print("Group Compass: this waypoint is managed by another addon. Edit it there."); return end
+    if not point then print("BlizzVision: waypoint no longer exists."); return end
+    if point.readOnly then print("BlizzVision: this waypoint is managed by another addon. Edit it there."); return end
     if not editor then createEditor() end
     editingID = point.id
     editTitle:SetText("Edit TomTom waypoint [" .. point.tag .. "]")
@@ -135,41 +131,33 @@ function ui.Edit(pointID)
 end
 function ui.Toggle()
     addon.Routing.Refresh()
-    if panel then panel:SetShown(not panel:IsShown()); return end
-    panel = CreateFrame("Frame", "GroupCompassWaypointWindow", UIParent, "BackdropTemplate")
-    panel:SetSize(450, 700); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
-    panel:EnableMouse(true); panel:SetClampedToScreen(true)
-    panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-    panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98); panel:SetBackdropBorderColor(0.55, 0.5, 0.35, 1)
-    label(panel, "TomTom waypoints", 24, -20, "GameFontNormalLarge")
-    button(panel, "X", 26, 410, -12, function() panel:Hide() end)
-    label(panel, "How to add a waypoint", 24, -48, "GameFontNormal")
-    helpText = label(panel, "", 24, -72); helpText:SetWidth(402); helpText:SetHeight(58)
-    local visibility = label(panel, "Face the point with your character. Points behind you or in another world won't show on the bar.", 24, -132)
+    addon.Options.TogglePage("waypoints")
+end
+function ui.BuildPage(parent)
+    if panel then return end
+    panel = parent
+    label(panel, "How to add a waypoint", 24, -16, "GameFontNormal")
+    helpText = label(panel, "", 24, -40); helpText:SetWidth(402); helpText:SetHeight(48)
+    local visibility = label(panel, "Face the point with your character. Points behind you or in another world won't show on the bar.", 24, -92)
     visibility:SetWidth(402); visibility:SetHeight(30)
-    button(panel, "Open world map", 150, 24, -168, function()
-        panel:Hide()
-        if ToggleWorldMap and (not WorldMapFrame or not WorldMapFrame:IsShown()) then ToggleWorldMap() end
-    end)
-    button(panel, "TomTom settings", 150, 184, -168, ui.OpenTomTomSettings)
-    label(panel, "Or save where you are now - name (optional)", 24, -205)
+    label(panel, "Or save where you are now - name (optional)", 24, -134)
     nameBox = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-    nameBox:SetSize(238, 24); nameBox:SetPoint("TOPLEFT", 30, -225)
+    nameBox:SetSize(238, 24); nameBox:SetPoint("TOPLEFT", 30, -154)
     nameBox:SetAutoFocus(false); nameBox:SetMaxLetters(48)
-    nameBox:SetScript("OnEscapePressed", function(self) self:ClearFocus(); panel:Hide() end)
+    nameBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     local function addHere()
         local point, message = addon.Waypoints.AddHere(nameBox:GetText())
-        print("Group Compass: " .. message)
+        print("BlizzVision: " .. message)
         if point then nameBox:SetText(""); nameBox:ClearFocus() end
     end
     nameBox:SetScript("OnEnterPressed", addHere)
-    saveLocationButton = button(panel, "Save my location", 140, 286, -225, addHere)
-    label(panel, "Paste a waypoint  [zone] X Y [description]", 24, -257)
-    label(panel, "Example: Westfall 37.4 50.7 Burned-Out Remains", 24, -273)
+    saveLocationButton = button(panel, "Save my location", 140, 286, -154, addHere)
+    label(panel, "Paste a waypoint  [zone] X Y [description]", 24, -186)
+    label(panel, "Example: Westfall 37.4 50.7 Burned-Out Remains", 24, -202)
     local waypointBox = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-    waypointBox:SetSize(270, 24); waypointBox:SetPoint("TOPLEFT", 30, -290)
+    waypointBox:SetSize(270, 24); waypointBox:SetPoint("TOPLEFT", 30, -222)
     waypointBox:SetAutoFocus(false)
-    local waypointStatus = label(panel, "", 24, -317)
+    local waypointStatus = label(panel, "", 24, -248)
     waypointStatus:SetWidth(402); waypointStatus:SetHeight(26)
     local function clearWaypointInput()
         waypointBox:SetText(""); waypointBox:ClearFocus()
@@ -183,26 +171,21 @@ function ui.Toggle()
     waypointBox:SetScript("OnEscapePressed", function()
         clearWaypointInput(); waypointStatus:SetText("")
     end)
-    addWaypointButton = button(panel, "Add Waypoint", 108, 318, -290, addWaypoint)
-    sourceText = label(panel, "", 24, -344); sourceText:SetWidth(402); sourceText:SetHeight(30)
+    addWaypointButton = button(panel, "Add Waypoint", 108, 318, -222, addWaypoint)
+    sourceText = label(panel, "", 24, -278); sourceText:SetWidth(402); sourceText:SetHeight(30)
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 24, -376); scroll:SetPoint("BOTTOMRIGHT", -42, 120)
+    scroll:SetPoint("TOPLEFT", 24, -310); scroll:SetSize(378, 138)
     content = CreateFrame("Frame", nil, scroll); content:SetSize(378, 1); scroll:SetScrollChild(content)
-    countText = label(panel, "", 24, -595); countText:SetWidth(266); countText:SetWordWrap(false)
-    stopButton = button(panel, "Stop route", 125, 300, -589, function()
-        local _, message = addon.Routing.Stop(); print("Group Compass: " .. message)
+    countText = label(panel, "", 24, -464); countText:SetWidth(266); countText:SetWordWrap(false)
+    stopButton = button(panel, "Stop route", 125, 300, -458, function()
+        local _, message = addon.Routing.Stop(); print("BlizzVision: " .. message)
     end)
-    routeText = label(panel, "", 24, -622); routeText:SetWidth(402); routeText:SetHeight(28)
-    button(panel, "Route settings", 145, 24, -665, function()
-        local opened, message = addon.Routing.OpenSettings()
-        if opened then panel:Hide() elseif message then print("Group Compass: " .. message) end
-    end)
-    button(panel, "Done", 90, 336, -665, function() panel:Hide() end)
+    routeText = label(panel, "", 24, -494); routeText:SetWidth(402); routeText:SetHeight(28)
     panel:SetScript("OnShow", ui.Refresh)
     panel:SetScript("OnHide", function()
-        waypointBox:ClearFocus()
+        waypointBox:ClearFocus(); nameBox:ClearFocus()
+        if editor then editor:Hide() end
         for _, row in ipairs(rows) do row.confirmReplace = false; row.navigate:SetText("Navigate") end
     end)
-    UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassWaypointWindow"
     ui.Refresh()
 end

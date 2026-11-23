@@ -88,12 +88,13 @@ local button=assert(icons:GetMinimapButton("GroupCompass"))
 assert(button:GetName()=="LibDBIcon10_GroupCompass" and not GroupCompassMinimapButton,
     "no non-standard button may exist for Leatrix to replace")
 assert(button.db==GroupCompassDB and button.dataObject.iconB==1 and button.dataObject.iconG==.8)
+assert(button.dataObject.label=="BlizzVision" and button.dataObject.text=="BlizzVision", "collector label changes without changing registration identity or saved DB")
 -- Leatrix's custom-button replacement excludes standard LibDBIcon names.
 if not button:GetName():find("LibDBIcon",1,true)then
     button:SetScript("OnEnter",function()tip:SetText("This is a custom button")end)
 end
 button.scripts.OnEnter(button)
-assert(tip.title=="Group Compass" and #tip.lines==3 and tip.lines[1].text:find("Left-click",1,true)
+assert(tip.title=="BlizzVision" and #tip.lines==3 and tip.lines[1].text:find("Left-click",1,true)
     and tip.lines[2].text:find("Right-click",1,true) and tip.lines[3].text:find("Left-drag",1,true))
 for _,line in ipairs(tip.lines)do assert(line.wrap)end
 button.scripts.OnLeave(button);assert(not tip.shown)

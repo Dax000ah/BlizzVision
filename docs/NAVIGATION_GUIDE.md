@@ -1,5 +1,34 @@
 # Which arrow should I follow?
 
+## Product name — BlizzVision (formerly Group Compass)
+
+Use `/blizzvision` to open settings; `/gcompass` and `/groupcompass` still work.
+The same cyan icon and routes remain. Saved data and route ownership continue
+using the internal GroupCompass ID, so native provider reports can show that ID.
+
+## World-map shortcuts — checked against SPF 1.45.2 / TomTom 4.4.1
+
+- **Alt + right-click** creates a TomTom waypoint with its default map settings.
+  It does not directly ask Shortest Path for a route. Select the saved point in
+  GC's right-click menu to request its route.
+- **Shift + left-click** on empty map canvas directly plans a Shortest Path
+  journey when **Key to plan a journey** is Shift (the saved November22 setting).
+  Over Questie icons, SPF uses Alt+left because Questie owns Shift-click there.
+- To prefer **Alt + left-click** for direct routes, open `/path` > **Guidance** >
+  **Planning** > **Key to plan a journey** and choose **Alt**. Right-click is not
+  the direct route action; SPF uses journey-key+right for road/wall reports when
+  TomTom does not consume that gesture first.
+- To route automatically to a new TomTom target instead, enable `/path` >
+  **Guidance** > **Guides** > **Follow TomTom's arrow** and TomTom's **Automatically
+  set waypoint arrow**. The first setting was OFF in the last saved configuration.
+  TomTom4.4.1 retains the target even with its floating arrow visually disabled.
+
+Journeys and Show Shortest Path marks must be enabled for normal world-map route
+use. The separate **Show routes on the world map** option controls boat/zeppelin
+preview routes, not the golden walking path. Group Compass changes neither these
+settings nor the map-click handler. Saved settings are evidence from the last
+reload/logout; test the actual live gesture before concluding rendering is fixed.
+
 ## Minimap help with Leatrix —0.11.5
 
 Hover the cyan Group Compass icon, including inside Leatrix's button group.
@@ -93,7 +122,8 @@ Colors can vary with addon themes; the labels and role are the better identifier
 
 ## What selecting someone in our menu does
 
-Right-click our cyan minimap button > Party members > a name requests a Shortest
+Right-click our cyan minimap button and click a name under **Party members**
+(the rows are visible immediately, without a submenu). This requests a Shortest
 Path route to that person's location at the moment you selected them. Follow
 Shortest Path's route and turn guidance for that trip. Select the member again
 after they move; the route is a location snapshot, while our compass tracks live

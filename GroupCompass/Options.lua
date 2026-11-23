@@ -3,9 +3,10 @@ addon.Options = {}
 local options, settings = addon.Options, addon.Settings
 local panel, borderButton, openMenu, controls = nil, nil, nil, {}
 local previewMember = {slot = 1, color = {0.25, 0.78, 0.92}}
-local miniPreview, worldPreview, targetPopup, targetPreview
+local miniPreview, worldPreview, targetPreview
 local iconLibrary
-local compassPage, mapPage, otherPage, compassTab, mapTab, otherTab
+local compassPage, mapPage, otherPage
+local pages, currentPage, pageTitle, resetButton = {}, "compass", nil, nil
 
 local function text(parent, value, x, y, template)
     local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
@@ -37,7 +38,7 @@ local function dropdown(title, key, choices, y, parent)
         closeMenu()
         if wasOpen then return end
         if not menu then
-            menu = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+            menu = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
             menu:SetFrameStrata("FULLSCREEN_DIALOG")
             menu:SetSize(230, #choices * 25 + 12)
             menu:SetClampedToScreen(true)
@@ -87,11 +88,17 @@ local function slider(title, key, y, parent)
         label:SetText(title .. ": " .. settings.Get()[key] .. " px")
     end
 end
-local function selectPage(page)
+local function selectPage(key)
     closeMenu()
-    if targetPopup then targetPopup:Hide() end
-    compassPage:SetShown(page == "compass"); mapPage:SetShown(page == "map"); otherPage:SetShown(page == "other")
-    compassTab:SetEnabled(page ~= "compass"); mapTab:SetEnabled(page ~= "map"); otherTab:SetEnabled(page ~= "other")
+    if not pages[key] then key = "compass" end
+    currentPage = key
+    for id, page in pairs(pages) do
+        page.body:SetShown(id == key)
+        page.scroll:SetShown(id == key)
+        page.tab:SetEnabled(id ~= key)
+    end
+    pageTitle:SetText(pages[key].title)
+    resetButton:SetShown(key == "compass" or key == "map")
     options.Refresh()
 end
 local function updateBorderButton(reset)
@@ -124,155 +131,142 @@ function options.Refresh()
         addon.MarkerStyle.Apply(miniPreview, previewMember, "minimap")
         addon.MarkerStyle.Apply(worldPreview, previewMember, "world")
     end
-    if targetPopup and targetPopup:IsShown() then addon.PartyMarkers.ApplyTargetStyle(targetPreview) end
-end
-
-local function openTargetPopup()
-    closeMenu()
-    if not targetPopup then
-        targetPopup = CreateFrame("Frame", nil, panel, "BackdropTemplate")
-        targetPopup:SetSize(354, 250)
-        targetPopup:SetPoint("CENTER")
-        targetPopup:SetFrameStrata("FULLSCREEN_DIALOG")
-        targetPopup:EnableMouse(true)
-        targetPopup:SetClampedToScreen(true)
-        targetPopup:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8",
-            edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-        targetPopup:SetBackdropColor(0.06, 0.08, 0.07, 1)
-        targetPopup:SetBackdropBorderColor(0.55, 0.5, 0.35, 1)
-        text(targetPopup, "Target marker", 24, -20, "GameFontNormalLarge")
-        dropdown("Symbol", "targetSymbol", settings.Icons, -50, targetPopup)
-        dropdown("Color", "targetColor", settings.TargetColors, -96, targetPopup)
-        slider("Size", "targetSize", -146, targetPopup)
-        text(targetPopup, "Preview", 276, -60)
-        targetPreview = CreateFrame("Frame", nil, targetPopup)
-        targetPreview:SetPoint("CENTER", targetPopup, "TOPLEFT", 300, -107)
-        addon.PartyMarkers.DecorateTarget(targetPreview)
-        button(targetPopup, "Close", 76, 254, -212, function() targetPopup:Hide() end)
-        targetPopup:SetScript("OnHide", closeMenu)
-    end
-    targetPopup:Show()
-    options.Refresh()
+    if targetPreview and mapPage:IsShown() then addon.PartyMarkers.ApplyTargetStyle(targetPreview) end
 end
 
 local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
-    panel:SetSize(430, addon.ThreatAwareness and 650 or 616); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
+    panel:SetSize(780, 700); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-    panel:SetBackdropColor(0.06, 0.08, 0.07, 0.98)
-    panel:SetBackdropBorderColor(0.55, 0.5, 0.35, 1)
-    text(panel, "Group Compass", 24, -20, "GameFontNormalLarge")
-    button(panel, "X", 26, 390, -12, function() panel:Hide() end)
-    compassTab = button(panel, "Compass", 110, 24, -53, function() selectPage("compass") end)
-    mapTab = button(panel, "Markers", 110, 146, -53, function() selectPage("map") end)
-    otherTab = button(panel, "Other addons", 120, 268, -53, function() selectPage("other") end)
-    compassPage = CreateFrame("Frame", nil, panel); compassPage:SetAllPoints()
-    mapPage = CreateFrame("Frame", nil, panel); mapPage:SetAllPoints()
-    otherPage = CreateFrame("Frame", nil, panel); otherPage:SetAllPoints()
-    text(compassPage, "Compass appearance — changes apply immediately", 24, -90)
-    slider("Bar width (horizontal)", "compassWidth", -128, compassPage)
-    slider("Bar height (vertical)", "compassHeight", -218, compassPage)
-    slider("Text size", "textSize", -308, compassPage)
-    local toggle = CreateFrame("CheckButton", nil, compassPage, "UICheckButtonTemplate")
-    toggle:SetSize(24, 24); toggle:SetPoint("TOPLEFT", 22, -371)
-    text(compassPage, "Show Elsewhere line (remote members and points)", 50, -377)
-    toggle:SetScript("OnClick", function(self) settings.Set("showElsewhere", self:GetChecked() == true) end)
-    controls.showElsewhere = function() toggle:SetChecked(settings.Get().showElsewhere) end
-    text(mapPage, "Nameplate markers", 24, -90, "GameFontNormal")
-    local partyToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
-    partyToggle:SetSize(24, 24); partyToggle:SetPoint("TOPLEFT", 22, -111)
-    text(mapPage, "Class icons above party/raid members", 50, -117)
-    partyToggle:SetScript("OnClick", function(self) settings.Set("showPartyClassIcons", self:GetChecked() == true) end)
-    partyToggle:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Party class icons")
-        GameTooltip:AddLine("Enable personal nameplate class icons. Party and raid icons require friendly nameplates (Shift+V). The option below can switch to enemy icons automatically in PvP.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    partyToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
-    controls.showPartyClassIcons = function() partyToggle:SetChecked(settings.Get().showPartyClassIcons) end
-    local autoPvPToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
-    autoPvPToggle:SetSize(24, 24); autoPvPToggle:SetPoint("TOPLEFT", 22, -137)
-    text(mapPage, "Auto-switch to enemy class icons in PvP", 50, -143)
-    autoPvPToggle:SetScript("OnClick", function(self) settings.Set("autoPvPClassIcons", self:GetChecked() == true) end)
-    autoPvPToggle:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Auto-switch class icons in PvP")
-        GameTooltip:AddLine("When class icons are enabled, automatically show larger yellow-outlined enemy icons in battlegrounds, arenas, and while PvP-flagged outdoors. Threat awareness adds a yellow glow and switches to red when targeting you is confirmed. Press V for enemy nameplates. Turn this option off to keep party icons in PvP.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    autoPvPToggle:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
-    controls.autoPvPClassIcons = function() autoPvPToggle:SetChecked(settings.Get().autoPvPClassIcons) end
-    local targetToggle = CreateFrame("CheckButton", nil, mapPage, "UICheckButtonTemplate")
-    targetToggle:SetSize(24, 24); targetToggle:SetPoint("TOPLEFT", 22, -163)
-    text(mapPage, "Marker above targeted mob", 50, -169)
-    targetToggle:SetScript("OnClick", function(self) settings.Set("showTargetMarker", self:GetChecked() == true) end)
-    controls.showTargetMarker = function() targetToggle:SetChecked(settings.Get().showTargetMarker) end
-    button(mapPage, "Customize", 96, 306, -163, openTargetPopup)
-    local separator = mapPage:CreateTexture(nil, "ARTWORK")
-    separator:SetSize(382, 1); separator:SetPoint("TOPLEFT", 24, -196)
-    separator:SetColorTexture(0.35, 0.38, 0.32, 1)
-    text(mapPage, "Map markers — party/raid", 24, -214, "GameFontNormal")
-    dropdown("Icon", "icon", settings.Icons, -236)
-    slider("Minimap size", "minimapSize", -292, mapPage)
-    slider("World map size", "worldSize", -348, mapPage)
-    dropdown("Effect", "effect", settings.Effects, -404)
-    dropdown("Marker colors", "colorMode", settings.Colors, -460)
-    text(mapPage, "Preview", 302, -236, "GameFontNormal")
-    text(mapPage, "Minimap", 300, -296)
-    text(mapPage, "World map", 300, -396)
-    miniPreview = CreateFrame("Frame", nil, mapPage)
-    miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -269)
-    worldPreview = CreateFrame("Frame", nil, mapPage)
-    worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -366)
+    panel:SetBackdropColor(.06, .08, .07, .98); panel:SetBackdropBorderColor(.55, .5, .35, 1)
+    text(panel, "BlizzVision", 24, -20, "GameFontNormalLarge")
+    pageTitle = text(panel, "", 202, -52, "GameFontNormalLarge")
+    button(panel, "X", 26, 742, -12, function() panel:Hide() end)
+    local pageCount = 0
+    local function page(key, title, icon, height)
+        pageCount = pageCount + 1
+        local tab = button(panel, title, 164, 18, -78 - (pageCount - 1) * 38, function() selectPage(key) end)
+        local picture = tab:CreateTexture(nil, "ARTWORK")
+        picture:SetSize(16, 16); picture:SetPoint("LEFT", tab, "LEFT", 5, 0)
+        picture:SetTexture(icon)
+        local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+        scroll:SetPoint("TOPLEFT", 194, -78); scroll:SetSize(548, 558)
+        local body = CreateFrame("Frame", nil, scroll)
+        body:SetSize(518, height); scroll:SetScrollChild(body)
+        pages[key] = {tab = tab, scroll = scroll, body = body, title = title}
+        return body
+    end
+    compassPage = page("compass", "Compass", "Interface\\Icons\\INV_Misc_Map_01", 500)
+    mapPage = page("map", "Markers", "Interface\\AddOns\\GroupCompass\\Textures\\person.tga", 780)
+    local waypointPage = page("waypoints", "Waypoints & help", "Interface\\Icons\\INV_Misc_Map02", 548)
+    local threatPage
+    if addon.ThreatAwareness then threatPage = page("threat", "Threat awareness", "Interface\\Icons\\Ability_DualWield", 548) end
+    local efficiencyPage
+    if addon.EfficiencyUI then efficiencyPage = page("efficiency", "Efficiency Alerts", "Interface\\Icons\\Spell_Holy_BlessingOfWisdom", 548) end
+    otherPage = page("other", "Other addons", "Interface\\Icons\\Trade_Engineering", 500)
+    text(compassPage, "Compass appearance — changes apply immediately", 24, -18)
+    slider("Bar width (horizontal)", "compassWidth", -56, compassPage)
+    slider("Bar height (vertical)", "compassHeight", -146, compassPage)
+    slider("Text size", "textSize", -236, compassPage)
+    local function toggle(parent, title, key, y, help)
+        local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+        check:SetSize(24, 24); check:SetPoint("TOPLEFT", 22, y)
+        text(parent, title, 50, y - 6)
+        check:SetScript("OnClick", function(self) settings.Set(key, self:GetChecked() == true) end)
+        if help then
+            check:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(title)
+                GameTooltip:AddLine(help, 1, 1, 1, true); GameTooltip:Show()
+            end)
+            check:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+        end
+        controls[key] = function() check:SetChecked(settings.Get()[key]) end
+    end
+    toggle(compassPage, "Show Elsewhere line (remote members and points)", "showElsewhere", -310)
+    text(mapPage, "Party member markers", 24, -18, "GameFontNormal")
+    toggle(mapPage, "Class icons above party/raid members", "showPartyClassIcons", -42,
+        "Personal class icons require visible nameplates. Friendly party/raid icons need Shift+V; the next option can switch to enemies in PvP.")
+    toggle(mapPage, "Auto-switch to enemy class icons in PvP", "autoPvPClassIcons", -70,
+        "Show enemy class icons automatically in battlegrounds, arenas and while PvP-flagged outdoors. Press V for enemy nameplates. Threat awareness controls their targeting and distance effects.")
+    text(mapPage, "Targeted mob marker", 24, -116, "GameFontNormal")
+    toggle(mapPage, "Marker above targeted mob", "showTargetMarker", -140)
+    text(mapPage, "Map markers — party/raid", 24, -400, "GameFontNormal")
+    dropdown("Icon", "icon", settings.Icons, -426)
+    slider("Minimap size", "minimapSize", -482, mapPage)
+    slider("World map size", "worldSize", -538, mapPage)
+    dropdown("Effect", "effect", settings.Effects, -594)
+    dropdown("Marker colors", "colorMode", settings.Colors, -650)
+    text(mapPage, "Preview", 302, -426, "GameFontNormal")
+    text(mapPage, "Minimap", 300, -486); text(mapPage, "World map", 300, -586)
+    miniPreview = CreateFrame("Frame", nil, mapPage); miniPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -459)
+    worldPreview = CreateFrame("Frame", nil, mapPage); worldPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -556)
     addon.MarkerStyle.Decorate(miniPreview); addon.MarkerStyle.Decorate(worldPreview)
-    text(mapPage, "TomTom waypoints: Other addons > TomTom settings.", 24, -510)
-    button(panel, "Waypoints & help", 130, 24, -528, function()
-        closeMenu(); panel:Hide(); addon.WaypointUI.Toggle()
-    end)
-    button(panel, "Show minimap icon", 180, 206, -528, options.ShowMinimapIcon,
-        "Restore the cyan Group Compass icon at the lower-right of the minimap if it is hidden or covered. Only our icon is changed. Button collectors may apply their own hiding rules again later.")
-    text(otherPage, "Settings and troubleshooting — hover for help", 24, -90)
-    local otherMessage = text(otherPage, "Resume guide: /path > Guidance > RestedXP guide > Resume guide.\nThis bottom red button refreshes [RXP] after a reload.", 24, -280)
-    otherMessage:SetWidth(380); otherMessage:SetHeight(92)
+    text(mapPage, "TomTom waypoint icons: Other addons > TomTom settings.", 24, -714)
+    dropdown("Symbol", "targetSymbol", settings.Icons, -184, mapPage)
+    dropdown("Color", "targetColor", settings.TargetColors, -240, mapPage)
+    slider("Size", "targetSize", -296, mapPage)
+    text(mapPage, "Preview", 302, -184, "GameFontNormal")
+    targetPreview = CreateFrame("Frame", nil, mapPage); targetPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -250)
+    addon.PartyMarkers.DecorateTarget(targetPreview)
+    addon.WaypointUI.BuildPage(waypointPage)
+    if threatPage then addon.ThreatAwareness.BuildPage(threatPage) end
+    if efficiencyPage then addon.EfficiencyUI.BuildPage(efficiencyPage) end
+    text(otherPage, "Other addon controls — hover for help", 24, -18, "GameFontNormal")
+    local otherMessage = text(otherPage, "Resume guide: /path > Guidance > RestedXP guide > Resume guide.\nThis bottom red button refreshes [RXP] after a reload.", 24, -286)
+    otherMessage:SetWidth(440); otherMessage:SetHeight(92)
     local function openOther(kind)
         local ok, err
         if kind == "tomtom" then ok, err = addon.Waypoints.OpenSettings()
+        elseif kind == "map" then
+            if ToggleWorldMap then
+                if not WorldMapFrame or not WorldMapFrame:IsShown() then ToggleWorldMap() end
+                ok = true
+            else err = "World map is unavailable." end
         elseif kind == "restedxp" then
             local command = SlashCmdList and SlashCmdList.ACECONSOLE_RXP
-            if type(command) == "function" then
-                ok, err = pcall(command, "")
+            if type(command) == "function" then ok, err = pcall(command, "")
             else err = "Enable RestedXP, then open Options > AddOns > RestedXP Guides." end
         else ok, err = addon.Routing.OpenSettings(kind == "report" and "report" or "") end
-        if ok then panel:Hide()
-        else otherMessage:SetText(err or "Could not open this addon's controls.") end
+        if ok then panel:Hide() else otherMessage:SetText(err or "Could not open this addon's controls.") end
     end
-    button(otherPage, "Shortest Path settings", 230, 24, -126, function() openOther("path") end,
-        "Open /path. Guidance controls guide following and Resume guide; Interface controls its own direction arrow and compass.")
-    button(otherPage, "RestedXP settings", 230, 24, -162, function() openOther("restedxp") end,
+    button(otherPage, "Open world map", 250, 24, -56, function() openOther("map") end,
+        "Open the world map. TomTom's map shortcut can add a waypoint; return to Waypoints & help to manage saved points.")
+    button(otherPage, "Shortest Path settings", 250, 24, -96, function() openOther("path") end,
+        "Open /path. Guidance controls guide following and Resume guide; Interface controls its own arrow and compass.")
+    button(otherPage, "RestedXP settings", 250, 24, -136, function() openOther("restedxp") end,
         "Open /rxp. General > Features > Hide waypoint arrow hides its arrow. Keep Show all Enabled Frames checked.")
-    button(otherPage, "TomTom settings", 230, 24, -198, function() openOther("tomtom") end,
-        "Open /tomtom. Waypoint Arrow > Enable floating waypoint arrow controls its arrow without deleting saved points.")
-    button(otherPage, "Route report (diagnostics)", 230, 24, -234, function() openOther("report") end,
-        "Open /path report for troubleshooting a missing or incorrect route. It shows the active target, planning and drawing details. It does not change the route or send a report automatically.")
-    if addon.ThreatAwareness then
-        button(panel, "Threat awareness...", 230, 24, -563, function()
-            panel:Hide(); addon.ThreatAwareness.OpenOptions()
-        end, "Optional nameplate distance and aggro estimates, plus effects on enemy class icons. Open this window to disable the entire experiment.")
-    end
-    local footerY = addon.ThreatAwareness and -605 or -571
-    button(panel, "Reset defaults", 130, 24, footerY, function() closeMenu(); settings.Reset() end)
-    button(panel, "Done", 90, 316, footerY, function() panel:Hide() end)
+    button(otherPage, "TomTom settings", 250, 24, -176, function() openOther("tomtom") end,
+        "Open /tomtom. Waypoint Arrow controls its floating arrow without deleting saved points.")
+    button(otherPage, "Route report (diagnostics)", 250, 24, -216, function() openOther("report") end,
+        "Open /path report to troubleshoot planning and drawing. It does not change the route or send a report automatically.")
+    button(panel, "Show minimap icon", 164, 18, -610, options.ShowMinimapIcon,
+        "Restore only our cyan minimap icon at the lower-right. Button collectors may apply hiding again later.")
+    resetButton = button(panel, "Reset defaults", 140, 202, -656, function() closeMenu(); settings.Reset() end,
+        "Reset Compass and Markers settings. Saved waypoints and separate threat preferences are preserved.")
+    button(panel, "Done", 90, 664, -656, function() panel:Hide() end)
     panel:SetScript("OnHide", function()
         closeMenu()
-        if targetPopup then targetPopup:Hide() end
+        for _, entry in pairs(pages) do entry.body:Hide() end
     end)
-    panel:SetScript("OnShow", options.Refresh)
+    panel:SetScript("OnShow", function() selectPage(currentPage) end)
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassOptions"
-    selectPage("compass")
+    selectPage(currentPage)
 end
-function options.Open()
+function options.Open(key)
     if not panel then createPanel() end
-    panel:Show()
+    if key then currentPage = key end
+    if UIParent.GetWidth and UIParent.GetHeight then
+        local width, height = UIParent:GetWidth(), UIParent:GetHeight()
+        if not (issecretvalue and (issecretvalue(width) or issecretvalue(height)))
+            and type(width) == "number" and type(height) == "number" and width > 24 and height > 24 then
+            panel:SetScale(math.min(1, (width - 24) / 780, (height - 24) / 700))
+        end
+    end
+    if panel:IsShown() then selectPage(currentPage) else panel:Show() end
+end
+function options.TogglePage(key)
+    if panel and panel:IsShown() and currentPage == key then panel:Hide() else options.Open(key) end
 end
 function options.Toggle()
     if panel and panel:IsShown() then panel:Hide() else options.Open() end
@@ -305,8 +299,8 @@ function options.Initialize()
         end
     end
     local function tooltip(tip)
-        tip:SetText("Group Compass")
-        tip:AddLine("Left-click: Open options for the compass, map markers and Threat awareness (aggro, distance and PvP effects).", 1, 1, 1, true)
+        tip:SetText("BlizzVision")
+        tip:AddLine("Left-click: Open BlizzVision settings for the compass, markers, waypoints, Threat awareness and Efficiency Alerts.", 1, 1, 1, true)
         tip:AddLine("Right-click: Open navigation choices for RestedXP guide controls, party members and TomTom waypoints.", 1, 1, 1, true)
         tip:AddLine("Left-drag: Move this icon around the minimap.", 0.8, 0.8, 0.8, true)
     end
@@ -315,7 +309,7 @@ function options.Initialize()
     if icons and broker and type(icons.Register) == "function"
         and type(icons.GetMinimapButton) == "function" and type(broker.NewDataObject) == "function" then
         local object = broker:NewDataObject("GroupCompass", {
-            type = "launcher", label = "Group Compass", text = "Group Compass",
+            type = "launcher", label = "BlizzVision", text = "BlizzVision",
             icon = addon.MarkerStyle.Path .. "person.tga", iconR = 0.1, iconG = 0.8, iconB = 1,
             OnClick = clicked, OnTooltipShow = tooltip,
         })

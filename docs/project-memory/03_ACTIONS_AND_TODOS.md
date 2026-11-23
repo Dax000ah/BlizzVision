@@ -1,5 +1,86 @@
 # Active Actions and TODOs — Group Compass
 
+## November 23 — TODO: hunter Cheetah threat warning (not implemented)
+
+Add a hunter-only warning under **BlizzVision > Threat awareness** that reminds
+Tony to switch out of Aspect of the Cheetah after drawing aggro. Requirements:
+
+- Display and sound only when BOTH the player is a Hunter with Cheetah confirmed
+  active AND a supported threat signal confirms an enemy has engaged them.
+- Cover hostile world mobs, enemy players in PvP, dungeon mobs and dungeon bosses.
+  Validate each case against actual Forever APIs; PvP targeting/attack signals and
+  restricted dungeon/boss data may differ from NPC threat. Unknown data must not
+  be treated as confirmed aggro or confirmed Cheetah.
+- Default on-screen message, exactly: **Stun Risk Toggle out of Cheetah**.
+  Default red warning, with editable message and configurable text size/position.
+- Configurable standard WoW alert sound, with sound selection, preview and mute.
+  Include a warning enable/disable setting and prevent repeated-sound spam while
+  the same threat persists (a sensible repeat/cooldown control).
+- Clear the warning immediately when Cheetah ends, another aspect is chosen or
+  the relevant threat ends. Never show/play it on other classes or without
+  confirmed active Cheetah. Clear stale alerts on death/reload/disable.
+- Warn to switch; do not automatically cancel Cheetah or cast Monkey/Hawk.
+  Any optional action button must remain a preconfigured secure user-click action.
+- Acceptance matrix: Hunter+Cheetah versus another aspect/no aspect; non-Hunter;
+  world/PvP/dungeon/boss; new/persistent/ended threat; unknown/restricted inputs;
+  text/sound preferences and reload persistence; module OFF cleanup.
+
+Status: documented only at Tony's request. No runtime or installed-file changes.
+
+## November 23 — verify BlizzVision rename0.13.1
+
+Restart Forever; verify BlizzVision AddOns entry, options heading, cyan tooltip,
+startup/status and messages. Test /blizzvision plus /gcompass and /groupcompass,
+left/right click, saved icon position/appearance, Efficiency settings and TomTom
+points/routes. Folder, data and provider owner remain GroupCompass. No duplicate
+addon or data migration. Continue earlier Efficiency/UI/threat native checks;
+rebranding does not establish their live acceptance. No new commit/push.
+
+## November 23 — verify Efficiency Alerts in Forever
+
+0.13.0 installed, all35 GC files match package. Restart for new TOC/SavedVariables; GC left-click > Efficiency Alerts. Compare
+native paladin button art and check active/dim/CD; cast learned hunter aspects
+by user click, then test Eureka/Elune on appropriate races. Verify independent
+green B buff vs cooldown timers, weapon/shield distinctions, XP food/bag stacks,
+rested reserve, Camp Tent CD and real combined Camping aura. Test every group,
+size/wrap/move, in-combat deferral, title right-click and reload persistence.
+If data is missing use /gcefficiency status then reload; no upload needed.
+Native acceptance open;22 suites + removal startups/45 compile checks pass.
+Read EFFICIENCY_ALERTS.md and current PROJECT_STATUS.md; existing route/threat
+checks remain open. Do not implement automatic casting or change providers.
+
+## November 22 — confirm direct map gesture
+
+Await Tony's result: Alt+right should create TomTom pin; Shift+left on reachable
+empty map should request SPF journey (last saved journeyKey=shift). tomtomFollow
+is false, so a TomTom pin alone will not request a route. Use GC direct point row
+or enable /path > Guidance > Follow TomTom's arrow if automatic following desired.
+Do not change saved preferences or patch another addon silently. If Shift-left
+fails too, obtain fresh /path report and loaded-addon status for current character.
+Installed-file and isolated-handler replay checks pass; live result remains open.
+See newest PROJECT_STATUS.md. No runtime change in this diagnosis.
+
+## November 22 — verify shared settings 0.12.0; then scope threat extensions
+
+0.12.0 is installed in Forever. `/reload`, left-click cyan icon and check all five
+left-side pages keep navigation visible. Check Markers scroll/inline target
+controls, dropdown dismissal, small-screen fit, Done/Escape and last-page reopen.
+Check Waypoints save/paste/edit/navigation and reload persistence; Other addons
+has world map/TomTom links. `/gcthreat` selects the same shell's page. Right-click
+shows member and point rows immediately, with headings and long-list scrolling.
+Repeat existing threat native acceptance tests; only the UI changed.
+
+Offline gates all pass; full evidence in PROJECT_STATUS.md. The prerequisite
+checkpoint2336a76 was pushed; new UI changes are local/uncommitted. This entry
+supersedes old footer/Back/Customize navigation instructions below.
+
+Next phase (not implemented): audible alarm, visible-targeter icon strip and
+per-distance appearance controls. See UI_REDESIGN.md for requirements, secret-
+data limits and trigger/color-priority choices. Preserve removable module design
+and stock providers. Do not promise private focus data, complete attacker lists,
+enemy ability ranges or secret-dependent alarm/filtering. Local docs updated;
+Drive mirror remains unsynchronized.
+
 ## November 19 — verify 0.11.29 red enlargement and faster flash
 
 After reload check red icons are ~20% larger, flash only at known distance fully

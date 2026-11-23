@@ -50,11 +50,13 @@ GetPlayerFacing = function() return 0 end
 print = function(value) messages[#messages + 1] = value end
 GameTooltip = {IsOwned = function() return false end}
 for line in toc:gmatch("[^\r\n]+") do
-    if line:match("%.lua$") and not (GROUPCOMPASS_TEST_WITHOUT_THREAT and line == "ThreatAwareness.lua") then
+    if line:match("%.lua$") and not (GROUPCOMPASS_TEST_WITHOUT_THREAT and line == "ThreatAwareness.lua")
+        and not (GROUPCOMPASS_TEST_WITHOUT_EFFICIENCY and (line == "Efficiency.lua" or line == "EfficiencyUI.lua")) then
         assert(loadfile("GroupCompass/" .. line))("GroupCompass", addon)
     end
 end
 assert((addon.ThreatAwareness == nil) == (GROUPCOMPASS_TEST_WITHOUT_THREAT == true))
+assert((addon.EfficiencyUI == nil) == (GROUPCOMPASS_TEST_WITHOUT_EFFICIENCY == true))
 assert(SlashCmdList.GROUPCOMPASS, "slash handler missing after all TOC Lua files loaded")
 local core = frames[#frames]
 core.scripts.OnEvent(core, "ADDON_LOADED", "SomeOtherAddon")
@@ -62,7 +64,7 @@ assert(#messages == 0, "must not announce other addons")
 for _, listener in ipairs(frames) do
     if listener.events.ADDON_LOADED then listener.scripts.OnEvent(listener, "ADDON_LOADED", "GroupCompass") end
 end
-assert(messages[1]:find("0.11.29 loaded", 1, true))
+assert(messages[1]:find("BlizzVision 0.13.1 loaded", 1, true))
 SlashCmdList.GROUPCOMPASS("demo")
 assert(texts[1].text:find("DEMO") and texts[2].shown and texts[4].shown and texts[6].shown)
 SlashCmdList.GROUPCOMPASS("status")

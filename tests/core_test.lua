@@ -99,7 +99,7 @@ local function visible()
     for i = 2, 123, 2 do if texts[i].shown then count = count + 1 end end
     return count
 end
-assert(SLASH_GROUPCOMPASS1 == "/groupcompass" and SLASH_GROUPCOMPASS2 == "/gcompass")
+assert(SLASH_GROUPCOMPASS1 == "/blizzvision" and SLASH_GROUPCOMPASS2 == "/gcompass" and SLASH_GROUPCOMPASS3 == "/groupcompass", "new brand command and both legacy aliases must share the existing handler")
 frame.scripts.OnUpdate(frame, 0.1)
 assert(status.text == message and visible() == 0)
 command("  OFF "); assert(not frame.shown)

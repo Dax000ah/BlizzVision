@@ -23,4 +23,8 @@ for test in sorted((root / "tests").glob("*_test.lua")):
         runtime = LuaRuntime()
         runtime.globals().GROUPCOMPASS_TEST_WITHOUT_THREAT = True
         runtime.execute(test.read_text(encoding="utf-8"))
+        print("Replaying startup with Efficiency Alerts removed from load order", flush=True)
+        runtime = LuaRuntime()
+        runtime.globals().GROUPCOMPASS_TEST_WITHOUT_EFFICIENCY = True
+        runtime.execute(test.read_text(encoding="utf-8"))
 print("PASS: all Lua 5.1 regression suites")

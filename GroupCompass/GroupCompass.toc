@@ -1,10 +1,10 @@
 ## Interface: 11509, 16001
-## Title: Group Compass
-## Notes: Experimental compass, world-map and minimap group locator for Classic Era/Hardcore and Forever.
+## Title: BlizzVision
+## Notes: Make hard-to-see information visible: compass, markers, threat awareness and efficiency alerts for Classic and Forever.
 ## Author: Tony
-## Version: 0.11.29
+## Version: 0.13.1
 ## OptionalDeps: ShortestPathForever, TomTom, Leatrix_Plus
-## SavedVariables: GroupCompassDB, GroupCompassThreatDB
+## SavedVariables: GroupCompassDB, GroupCompassThreatDB, GroupCompassEfficiencyDB
 ## SavedVariablesPerCharacter: GroupCompassWaypointsDB, GroupCompassTrackingReport
 
 Compat.lua
@@ -21,6 +21,8 @@ Destinations.lua
 MarkerStyle.lua
 PartyMarkers.lua
 ThreatAwareness.lua
+Efficiency.lua
+EfficiencyUI.lua
 Maps.lua
 Maps.xml
 WaypointUI.lua

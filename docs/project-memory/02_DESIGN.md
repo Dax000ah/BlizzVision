@@ -1,5 +1,35 @@
 # Design Brief and Decisions — Group Compass
 
+## November 23 — compatibility-preserving BlizzVision rename
+
+Rename display surfaces and add the primary slash alias; preserve folder/TOC,
+SavedVariables, texture/global frame IDs, LibDBIcon key, TomTom source and SPF
+route owner. This avoids enablement/data migration and duplicate ownership.
+Package filename becomes BlizzVision-version.zip; internal root stays
+GroupCompass. No new runtime module or duplicated command handler.
+
+## November 23 — optional Efficiency Alerts model and bar
+
+Efficiency.lua owns public discovery/catalog/state; EfficiencyUI.lua owns native
+small action-button art, secure self-cast buttons, protected out-of-combat layout,
+its settings page and separate DB. Two TOC entries plus guarded Core/Options
+integration; removal startup replay passes. Existing StanceBar and Edit Mode
+layouts are untouched. Native checked/dim/swipe conventions plus separate green
+B timer and amber tent CD distinguish buff duration from recast delay. No secret
+branching, automatic casting or private provider access. Research/coverage/limits
+in EFFICIENCY_ALERTS.md; full tests/native gates in status/testing.
+
+## November 22 — shared sidebar selected
+
+0.12.0 uses a 780x700 shared shell (scales down to the screen), persistent left
+icon+text categories and independently scrolling page content. Five top tabs
+would crowd long labels; an expandable tree adds needless hierarchy; icon-only
+navigation hides meaning. Matches the layout of Blizzard's actual Forever
+SettingsPanel; label/visibility rationale and primary links are in
+[UI_REDESIGN.md](../UI_REDESIGN.md). Flat right-click groups and inline target
+customization remove extra clicks. No provider, saved-format or threat-display
+changes. Alarm/attacker strip/per-band appearance remain a separately scoped phase.
+
 ## November3 —0.11.0 unified destination bar implemented
 
 TomTom points remain; GC menu destinations now show[Route], selected TomTom points

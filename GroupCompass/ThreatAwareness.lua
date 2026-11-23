@@ -425,7 +425,7 @@ function awareness.Report()
         redDistance = db.redDistance, yellowDistance = db.yellowDistance, flashInRange = db.flashInRange}
     for key, entry in pairs(last) do report[key] = entry end
     db.report = report
-    print(string.format("Group Compass threat experiment: %s; plates %d; ranges %d; targeting you %d; target unknown %d; effects %d; %s; errors %d; restricted %d.",
+    print(string.format("BlizzVision threat experiment: %s; plates %d; ranges %d; targeting you %d; target unknown %d; effects %d; %s; errors %d; restricted %d.",
         db.enabled and "on" or "off", report.plates or 0, report.ranges or 0, report.targeting or 0,
         report.targetingUnknown or 0, report.effects or 0, report.engine or "no range sample", report.errors, report.restricted))
     if issues.last then print(issues.last) end
@@ -449,13 +449,11 @@ local function text(parent, label, y)
     return region
 end
 function awareness.OpenOptions()
-    if not db then return end
+    if db then addon.Options.Open("threat") end
+end
+function awareness.BuildPage(parent)
     if not panel then
-        panel = CreateFrame("Frame", "GroupCompassThreatOptions", UIParent, "BackdropTemplate")
-        panel:SetSize(430, 560); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
-        panel:EnableMouse(true); panel:SetClampedToScreen(true)
-        panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-        panel:SetBackdropColor(.06, .08, .07, .98)
+        panel = parent
         text(panel, "Threat awareness (experimental)", -20)
         controls = {}
         for index, row in ipairs({{"enabled", "Enable experiment (off stops all its updates)"},
@@ -494,22 +492,12 @@ function awareness.OpenOptions()
         text(panel, "5-45 yd. Red distance must stay below yellow distance.", -378)
         text(panel, "Bar: |cff4dd973green = farther away|r; gray = unknown.", -402)
         text(panel, "Red icons flash only when the distance estimate is within Red within. Unknown distance stays steady. This is not an enemy spell-range check. Requires enemy nameplates (V).", -426)
-        local buttons = {{"Diagnostic report", 24, -519, 150, function() awareness.Report() end},
-            {"Done", 300, -519, 100, function() panel:Hide() end}}
-        if addon.Options and addon.Options.Open then
-            buttons[#buttons + 1] = {"Back to Group Compass", 24, -479, 230, function()
-                panel:Hide(); addon.Options.Open()
-            end}
-        end
-        for _, row in ipairs(buttons) do
-            local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            button:SetSize(row[4], 24)
-            button:SetPoint("TOPLEFT", row[2], row[3]); button:SetText(row[1]); button:SetScript("OnClick", row[5])
-        end
-        UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassThreatOptions"
+        local report = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        report:SetSize(150, 24); report:SetPoint("TOPLEFT", 24, -510)
+        report:SetText("Diagnostic report"); report:SetScript("OnClick", function() awareness.Report() end)
+        panel:SetScript("OnShow", sync)
     end
     sync()
-    panel:Show()
 end
 
 driver:RegisterEvent("ADDON_LOADED")

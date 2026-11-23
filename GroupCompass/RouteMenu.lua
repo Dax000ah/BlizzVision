@@ -1,16 +1,16 @@
 local _, addon = ...
 addon.RouteMenu = {}
 local menu, scroll, content, status, heading, help
-local rows, page = {}, "main"
-local function label(parent, value, y)
-    local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+local rows = {}
+local function label(parent, value, y, font)
+    local text = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
     text:SetPoint("TOPLEFT", 16, y); text:SetWidth(304)
     text:SetText(value)
     return text
 end
 local function choose(kind, id)
     local ok, message = addon.Routing.SelectSource(kind, id)
-    print("Group Compass: " .. message)
+    print("BlizzVision: " .. message)
     if ok then menu:Hide() else status.explanation = true; status:SetText(message) end
 end
 local function refresh()
@@ -18,79 +18,85 @@ local function refresh()
     local unavailable = not sources and why or sources and sources.combat and "Change routes after combat ends." or nil
     status.explanation = nil
     status:SetText(addon.Routing.Detail())
-    for _, row in ipairs(rows) do row:Hide() end
+    for _, row in ipairs(rows) do row:Hide(); row.button:Hide(); row.title:Hide(); row.line:Hide() end
     local entries = {}
     local function add(text, action, reason, helpText)
         entries[#entries + 1] = {text = text, action = action, reason = reason, help = helpText}
     end
-    local function open(value) page = value; refresh() end
-    if page == "main" then
-        heading:SetText("Golden path targets")
-        help:SetText("Choose where to navigate. Hover over a button for help.")
-        add("RestedXP guide controls...", function() choose("restedxp") end,
-            not sources and why or not sources.restedxp and "Enable Shortest Path to open its guide controls." or nil,
-            "Opens Shortest Path's controls. Choose Guidance > RestedXP guide > Resume guide (the bottom red button). Keep Follow RestedXP guides enabled. This shortcut does not resume automatically; the stock addon has no public Resume action.")
-        if sources and sources.quest then
-            add("Selected Blizzard quest", function() choose("quest") end, unavailable,
-                "Request a route to the quest selected in Blizzard's tracker. This is separate from your RestedXP guide step.")
-        end
-        add("Party members  >", function() open("party") end, nil,
-            "Choose a member to route to their location now. This is a snapshot; select them again after they move.")
-        add("TomTom waypoints  >", function() open("tomtom") end, nil,
-            "Choose a saved TomTom point to request its golden route. No second map click is needed. This does not retarget TomTom's independent arrow.")
-        if sources and sources.retry then
-            add("Recalculate this route", function() choose("retry") end, unavailable,
-                "Ask Shortest Path to calculate the selected Group Compass destination again. For members this keeps the old location snapshot; select the member again for a fresh location. Useful if a route did not appear; it cannot guarantee a reachable path.")
-        end
-        if sources and sources.owned then
-            add("Stop this route", function() choose("stop") end, unavailable,
-                "Cancel only the route requested through Group Compass. This does not delete a waypoint, stop a separate RestedXP journey, or hide TomTom's arrow. Automatic guide following can start another route later.")
-        end
-    else
-        heading:SetText(page == "party" and "Route to a party member" or "Route to a TomTom waypoint")
-        help:SetText(page == "party" and "Routes to their current location. Select again after they move."
-            or "Select a saved point directly to request its path. No second map click needed.")
-        add("<  Back to sources", function() open("main") end)
-        local targets = page == "party" and addon.Tracking.RouteTargets() or addon.Waypoints.List()
-        if #targets == 0 then add(page == "party" and "No party members" or "No saved TomTom waypoints", nil) end
-        for _, target in ipairs(targets) do
-            local item = target
-            add(item.name, function() choose(page == "party" and "party" or "tomtom", item.id) end,
-                unavailable or item.reason,
-                page == "party" and "Route to this member's location now; select again after they move."
-                    or "Request a route to this saved TomTom point; it remains saved if you stop routing.")
-        end
+    heading:SetText("Golden path targets")
+    help:SetText("Choose a destination directly. Hover for details.")
+    add("Guides", nil)
+    add("RestedXP guide controls...", function() choose("restedxp") end,
+        not sources and why or not sources.restedxp and "Enable Shortest Path to open its guide controls." or nil,
+        "Opens Shortest Path's controls. Choose Guidance > RestedXP guide > Resume guide. This does not resume automatically; the stock addon has no public Resume action.")
+    if sources and sources.quest then
+        add("Selected Blizzard quest", function() choose("quest") end, unavailable,
+            "Route to the quest selected in Blizzard's tracker, separately from the RestedXP guide step.")
+    end
+    add("Party members", nil)
+    local members = addon.Tracking.RouteTargets()
+    if #members == 0 then add("No party members", nil) end
+    for _, target in ipairs(members) do
+        local item = target
+        add(item.name, function() choose("party", item.id) end, unavailable or item.reason,
+            "Route to this member's current location snapshot. Select them again after they move.")
+    end
+    add("TomTom waypoints", nil)
+    local points = addon.Waypoints.List()
+    if #points == 0 then add("No saved TomTom waypoints", nil) end
+    for _, target in ipairs(points) do
+        local item = target
+        add(item.name, function() choose("tomtom", item.id) end, unavailable or item.reason,
+            "Request this saved point's golden route directly. This does not retarget TomTom's independent arrow or delete the saved point.")
+    end
+    if sources and (sources.retry or sources.owned) then add("Current route", nil) end
+    if sources and sources.retry then
+        add("Recalculate this route", function() choose("retry") end, unavailable,
+            "Recalculate the selected BlizzVision destination. A member keeps the old location snapshot; select the member again to refresh it.")
+    end
+    if sources and sources.owned then
+        add("Stop this route", function() choose("stop") end, unavailable,
+            "Cancel only our route. This does not delete a waypoint or stop a separate guide or TomTom arrow.")
     end
     for i, entry in ipairs(entries) do
         local row = rows[i]
         if not row then
-            row = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-            row:SetSize(286, 25); row:SetPoint("TOPLEFT", 0, -(i - 1) * 29)
-            row:SetScript("OnClick", function(self)
+            row = CreateFrame("Frame", nil, content)
+            row:SetSize(286, 29); row:SetPoint("TOPLEFT", 0, -(i - 1) * 29)
+            row.button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+            row.button:SetSize(286, 25); row.button:SetPoint("TOPLEFT")
+            row.title = label(row, "", -6, "GameFontNormal")
+            row.line = row:CreateTexture(nil, "BACKGROUND")
+            row.line:SetSize(286, 1); row.line:SetPoint("TOPLEFT", 0, 0)
+            row.line:SetColorTexture(.5, .43, .22, .7)
+            row.button:SetScript("OnClick", function(self)
                 if self.entry.reason then status.explanation = true; status:SetText(self.entry.reason)
                 elseif self.entry.action then self.entry.action() end
             end)
-            row:SetScript("OnEnter", function(self)
+            row.button:SetScript("OnEnter", function(self)
                 if self.entry.reason or self.entry.help then
-                    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-                    GameTooltip:SetText(self.entry.text)
-                    GameTooltip:AddLine(self.entry.reason or self.entry.help, 1, 1, 1, true)
-                    GameTooltip:Show()
+                    GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetText(self.entry.text)
+                    GameTooltip:AddLine(self.entry.reason or self.entry.help, 1, 1, 1, true); GameTooltip:Show()
                 end
             end)
-            row:SetScript("OnLeave", function(self)
+            row.button:SetScript("OnLeave", function(self)
                 if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
             end)
             rows[i] = row
         end
-        row.entry = entry
-        row:SetText(entry.reason and entry.text .. " *" or entry.text)
+        row.button.entry = entry
+        row.button:SetShown(entry.action ~= nil)
+        row.title:SetShown(entry.action == nil); row.line:SetShown(entry.action == nil)
+        row.title:SetText(entry.text)
+        row.button:SetText(entry.reason and entry.text .. " *" or entry.text)
         row:Show()
     end
-    local height = math.max(29, math.min(210, #entries * 29))
+    local maxHeight = 540
+    if UIParent.GetHeight then maxHeight = math.max(116, math.min(maxHeight, UIParent:GetHeight() - 200)) end
+    local height = math.max(29, math.min(maxHeight, #entries * 29))
     scroll:SetHeight(height); menu:SetHeight(height + 180)
-    content:SetHeight(math.max(1, #entries * 29))
-    scroll:SetVerticalScroll(0)
+    content:SetHeight(math.max(1, #entries * 29)); scroll:SetVerticalScroll(0)
+
 end
 function addon.RouteMenu.Toggle(anchor)
     if menu and menu:IsShown() then menu:Hide(); return end
@@ -123,7 +129,6 @@ function addon.RouteMenu.Toggle(anchor)
         done:SetScript("OnClick", function() menu:Hide() end)
         UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassRouteMenu"
     end
-    page = "main"
     menu:ClearAllPoints(); menu:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, -4)
     refresh(); menu:Show()
 end

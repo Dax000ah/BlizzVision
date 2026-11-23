@@ -123,7 +123,7 @@ end
 function routing.Stop()
     routing.Refresh()
     if fault then return false, message end
-    if not api or not owned then return false, "No Group Compass route to stop. Use Shortest Path's controls for other journeys." end
+    if not api or not owned then return false, "No BlizzVision route to stop. Use Shortest Path's controls for other journeys." end
     if not call("Cancel", owner) then
         local value = fault or "Shortest Path did not cancel the route."
         publish(value); return false, value
@@ -156,7 +156,7 @@ function routing.SelectSource(kind, id)
         saved = {mapID = saved.mapID, x = saved.x, y = saved.y, name = saved.name .. " (location snapshot)"}
     elseif kind == "quest" then saved, err = trackedQuest()
     elseif kind == "retry" then
-        if not owned or not target then return false, "No current Group Compass target to retry. Select a waypoint or member again." end
+        if not owned or not target then return false, "No current BlizzVision target to retry. Select a waypoint or member again." end
         if selected then local ok, _, why = routing.Start(selected, true); return ok, why end
         saved = target
     else return false, "Unknown golden-path source." end
@@ -172,7 +172,7 @@ function routing.Command(text)
     else
         local id = tonumber(action == "replace" and rest or action)
         if id and (action == "replace" or rest == "") then local _, _, value = routing.Start(id, action == "replace"); result = value
-        else result = "/gcompass route ID | replace ID | stop | status" end
+        else result = "/blizzvision route ID | replace ID | stop | status" end
     end
-    print("Group Compass: " .. result)
+    print("BlizzVision: " .. result)
 end
