@@ -6,7 +6,7 @@ local function node(parent)
     function n:SetSize(w, h) self.width, self.height = w, h end
     function n:SetWidth(w) self.width = w end
     function n:SetHeight(h) self.height = h end
-    function n:SetPoint(...) self.point = {...} end
+    function n:SetPoint(...) assert(not self.moving,"warning anchor reset during drag");self.point = {...} end
     function n:ClearAllPoints() self.point = nil end
     function n:SetParent(p) self.parent = p end
     function n:Show() self.shown = true end
@@ -14,6 +14,24 @@ local function node(parent)
     function n:SetShown(shown) self.shown = shown end
     function n:IsShown() return self.shown end
     function n:SetText(text) self.text = text end
+    function n:GetText() return self.text end
+    function n:ClearFocus() self.focus=false end
+    function n:SetFont(...) self.font={...};return not self.failFont end
+    function n:SetFontObject(v) self.fontObject=v end
+    function n:SetShadowColor(...) self.shadowColor={...} end
+    function n:SetShadowOffset(...) self.shadowOffset={...} end
+    function n:SetFrameLevel(v) self.level=v end
+    function n:SetMovable() end
+    function n:RegisterForDrag() end
+    function n:StartMoving() self.moving=true end
+    function n:StopMovingOrSizing() self.moving=false end
+    function n:GetCenter() return unpack(self.center or {100,100}) end
+    function n:GetStringWidth() return 400 end
+    function n:GetStringHeight() return 36 end
+    function n:SetTextColor(...) self.textColor={...} end
+    function n:SetAutoFocus() end
+    function n:SetMaxLetters() end
+    function n:SetFrameStrata(v) self.strata=v end
     function n:SetAlpha(alpha) self.alpha = alpha end
     function n:SetChecked(checked) self.checked = checked end
     function n:SetMinMaxValues(low, high) self.minimum, self.maximum = low, high end
@@ -33,14 +51,15 @@ local function node(parent)
     function n:GetTexCoord() return unpack(self.coords or {0, 1, 0, 1}) end
     function n:GetAtlas() return self.atlas end
     function n:SetAtlas(atlas) self.atlas = atlas end
-    for _, key in ipairs({"SetAllPoints", "EnableMouse", "AddMaskTexture", "SetBlendMode", "SetJustifyH", "SetFrameStrata",
-        "SetClampedToScreen", "SetBackdrop", "SetBackdropColor", "SetOrientation",
+    for _, key in ipairs({"SetAllPoints", "EnableMouse", "AddMaskTexture", "SetBlendMode", "SetJustifyH",
+        "SetClampedToScreen", "SetBackdrop", "SetBackdropColor", "SetBackdropBorderColor", "SetOrientation",
         "SetValueStep", "SetObeyStepOnDrag", "SetThumbTexture"}) do n[key] = function() end end
     function n:CreateTexture() return node(self) end
-    n.CreateFontString, n.CreateMaskTexture = n.CreateTexture, n.CreateTexture
+    function n:CreateFontString() self.fontString=node(self);return self.fontString end
+    n.CreateMaskTexture=n.CreateTexture
     return n
 end
-UIParent, UISpecialFrames, SlashCmdList = {}, {}, {}
+UIParent, UISpecialFrames, SlashCmdList = {GetCenter=function()return 0,0 end}, {}, {}
 CreateFrame = function(kind, name, parent)
     local frame = node(parent); frame.name, frame.kind = name, kind; frames[#frames + 1] = frame
     return frame
@@ -195,6 +214,7 @@ ranges.enemy = {20, 25}
 addon.PartyMarkers.Refresh()
 assert(badge.border.color[2] == .27, "normal nameplate refresh must retain the targeting tint")
 local report = module.Report()
+assert(type(report.classIcons)=="string" and report.classIcons:find("Icon scan:",1,true), "one threat report must also save current base-icon diagnostics")
 assert(report.plates == 2 and report.ranges == 2 and report.targeting == 1 and report.effects == 1 and report.engine == "LibRangeCheck-3.0")
 assert(settings.report == report and report.sample:find("YOU", 1, true))
 local lookup = LibStub
@@ -430,10 +450,59 @@ module.Set("pvpBar", false); assert(not enemyView.track.shown)
 module.Set("distances", false); module.Set("aggro", false)
 assert(enemyView.label.text == "YOU" and not npcView.track.shown)
 
+-- Cheetah warning has its own readable threat gate, including no-plate fallback.
+local clock, soundsPlayed, cheetahAura, threatLevel = 0, 0, true, 2
+GetTime=function()return clock end
+PlaySound=function()soundsPlayed=soundsPlayed+1;return true end
+units.player.class="HUNTER";units.player.dead=false
+C_UnitAuras={GetPlayerAuraBySpellID=function()return cheetahAura and {} or nil end}
+UnitThreatSituation=function()return threatLevel end
+local savedPlates=plates;plates={}
+module.Refresh()
+local warning
+for _,f in ipairs(frames)do if f.name=="GroupCompassCheetahWarning" then warning=f end end
+assert(warning and warning.shown and soundsPlayed==1,'confirmed hunter Cheetah threat must warn even without nameplates')
+module.Refresh();assert(soundsPlayed==1,'no sound spam on every poll')
+clock=11;module.Refresh();assert(soundsPlayed==2,'repeat follows configured cooldown')
+assert(settings.cheetahDuration==5)
+threatLevel=nil;clock=15;module.Refresh();assert(warning.shown,'brief threat loss must not blink text off')
+clock=17;module.Refresh();assert(not warning.shown and soundsPlayed==2,'held text expires without replaying audio')
+threatLevel=2;clock=18;module.Refresh()
+
+module.Set("cheetahRepeat",0);clock=100;module.Refresh();assert(soundsPlayed==2,'zero repeat means once per threat')
+cheetahAura=false;module.Refresh();assert(not warning.shown,'aspect exit clears warning')
+cheetahAura=true;threatLevel=secret;module.Refresh();assert(not warning.shown,'secret threat must not produce an alarm')
+threatLevel=2;units.player.class="MAGE";module.Refresh();assert(not warning.shown,'never warn other classes')
+units.player.class="HUNTER";units.player.dead=true;module.Refresh();assert(not warning.shown,'death clears warning')
+units.player.dead=false
+module.Set("cheetahText","My warning");module.Set("cheetahSize",99);module.Set("cheetahX",80);module.Set("cheetahY",150)
+module.Set("cheetahR",.4);module.Set("cheetahG",.5);module.Set("cheetahB",.6)
+module.Refresh();assert(warning.shown and warning.point[4]==80 and warning.point[5]==150)
+assert(settings.cheetahSize==64 and settings.cheetahText=="My warning")
+-- Readable target-of-target works for bosses/PvP; targeting alone out of combat does not.
+threatLevel=nil;units.player.combat=true
+units.boss1={attackable=true,targeting=true}
+module.Refresh();assert(warning.shown,'boss token targeting player in combat must warn without nameplates')
+units.boss1=nil;units.target={attackable=true,player=true,targeting=true}
+module.Refresh();assert(warning.shown,'readable PvP targeting in combat must warn')
+units.player.combat=false;module.Refresh();assert(warning.shown,'recent confirmed threat remains readable for configured duration')
+clock=clock+6;module.Refresh();assert(not warning.shown,'duration expires without manufacturing fresh threat or repeating sound')
+units.target=nil;units.player.combat=true;threatLevel=2
+module.Set("cheetah",false);assert(not warning.shown)
+local beforeMute=soundsPlayed
+module.Set("cheetahSound",false);module.Set("cheetah",true);clock=200;module.Refresh();assert(soundsPlayed==beforeMute,'mute must suppress alerts')
+module.Set("enabled",false);assert(not warning.shown)
+units.player.class="WARRIOR";plates=savedPlates;module.Set("enabled",true)
+
 -- Popup controls and saved reload behavior are independent from main reset.
 local returned = 0
 local threatPage=node(UIParent)
-addon.Options = {Open = function(key)assert(key=="threat");returned=returned+1;threatPage:Show()end}
+assert(loadfile("GroupCompass/Options.lua"))("GroupCompass",addon)
+local sharedDropdown=addon.Options.Dropdown
+SOUNDKIT={TELL_MESSAGE=1001,MAP_PING=1002,IG_QUEST_LIST_COMPLETE=1003,LEVEL_UP=1004,
+    PVP_THROUGH_QUEUE=1005,UI_RAID_BOSS_WHISPER_WARNING=1006,IG_QUEST_LIST_OPEN=1007,
+    ALARM_CLOCK_WARNING_1=1008,ALARM_CLOCK_WARNING_2=1009}
+addon.Options = {Dropdown=sharedDropdown, Open = function(key)assert(key=="threat");returned=returned+1;threatPage:Show()end}
 module.BuildPage(threatPage)
 SlashCmdList.GROUPCOMPASSTHREAT("")
 local popup
@@ -442,6 +511,84 @@ assert(popup.shown and returned==1 and #UISpecialFrames==0)
 local count = #frames
 module.OpenOptions(); assert(#frames == count, "reuse the popup")
 module.OpenOptions()
+local warningEdit, soundButton, previewButton, visualButton
+for _,frame in ipairs(frames)do
+    if frame.parent==popup and frame.kind=='EditBox' then warningEdit=frame end
+    if frame.parent==popup and frame.text and frame.text:match('  v$') then soundButton=frame end
+    if frame.parent==popup and frame.text=='Test sound' then previewButton=frame end
+    if frame.parent==popup and frame.text=='Edit warning' then visualButton=frame end
+end
+assert(warningEdit and soundButton and previewButton,'warning options must be reachable in the actual shared page')
+warningEdit:SetText('Discard me');warningEdit.scripts.OnEscapePressed(warningEdit)
+assert(warningEdit.text==settings.cheetahText)
+warningEdit:SetText('Edited warning');warningEdit.scripts.OnEnterPressed(warningEdit)
+assert(settings.cheetahText=='Edited warning')
+warningEdit:SetText('My warning');warningEdit.scripts.OnEnterPressed(warningEdit)
+soundButton.scripts.OnClick(soundButton)
+local readyChoice, extraChoice
+for _,frame in ipairs(frames)do
+    if frame.text=='Ready check' then readyChoice=frame end
+    if frame.text=='Map ping' then extraChoice=frame end
+end
+assert(readyChoice and extraChoice,'dropdown must list original and additional supported native sounds')
+extraChoice.scripts.OnClick(extraChoice);assert(settings.cheetahSoundChoice==7 and not extraChoice.parent.shown)
+soundButton.scripts.OnClick(soundButton);readyChoice.scripts.OnClick(readyChoice)
+assert(settings.cheetahSoundChoice==2)
+local previews=soundsPlayed;previewButton.scripts.OnClick(previewButton);assert(soundsPlayed==previews+1)
+assert(visualButton)
+visualButton.scripts.OnClick(visualButton)
+assert(warning.shown and warning.strata=='FULLSCREEN_DIALOG' and warning.level==100)
+assert(warning.fontString.shown and warning.fontString.text=='Preview: My warning' and warning.fontString.alpha==1)
+assert(soundsPlayed==previews+1,'visual preview must not play a sound or manufacture threat')
+assert(not warning.scripts.OnUpdate,'live editing must not create an extra timer')
+module.Refresh();assert(warning.shown,'preview persists until Done, even without threat')
+local drag,done,colorButton
+for _,frame in ipairs(frames)do
+    if frame.name=='GroupCompassWarningDragHandle' then drag=frame end
+    if frame.parent==drag and frame.text=='Done' then done=frame end
+    if frame.parent==popup and frame.text=='Warning color...' then colorButton=frame end
+end
+assert(drag and drag.shown and colorButton)
+local durationSlider
+for _,frame in ipairs(frames)do
+    if frame.parent==popup and frame.kind=='Slider' and frame.point and frame.point[3]==-944 then durationSlider=frame end
+end
+assert(durationSlider and durationSlider.minimum==1 and durationSlider.maximum==30)
+durationSlider:SetValue(7);assert(settings.cheetahDuration==7,'duration slider must update saved preference')
+-- No numeric RGB/X/Y controls remain; drag changes the existing saved position.
+for _,frame in ipairs(frames)do
+    assert(frame.text~='Text color: red' and frame.text~='Horizontal position (screen center)')
+end
+drag.scripts.OnDragStart();module.Refresh();assert(warning.moving,'poll must not interrupt positioning')
+warning.center={600,-80};drag.scripts.OnDragStop()
+assert(settings.cheetahX==600 and settings.cheetahY==-80 and not warning.moving)
+local pickerInfo
+ColorPickerFrame={
+    SetupColorPickerAndShow=function(self,info)pickerInfo=info;self.shown=true end,
+    IsShown=function(self)return self.shown end,
+    GetFrameStrata=function()return 'DIALOG' end,GetFrameLevel=function()return 200 end,
+    HookScript=function(self,_,fn)self.hideCallback=fn end,
+    Hide=function(self)self.shown=false;if self.hideCallback then self.hideCallback()end end,
+    GetColorRGB=function()return .1,.8,.3 end}
+local oldColor={settings.cheetahR,settings.cheetahG,settings.cheetahB}
+colorButton.scripts.OnClick(colorButton);assert(pickerInfo and pickerInfo.hasOpacity==false)
+assert(warning.strata=='DIALOG' and warning.level==199,'native picker must stay above the draggable preview')
+pickerInfo.swatchFunc()
+assert(settings.cheetahR==.1 and settings.cheetahG==.8 and warning.fontString.textColor[2]==.8,
+    'native color-picker changes must update visible warning immediately')
+pickerInfo.cancelFunc();assert(settings.cheetahR==oldColor[1] and warning.fontString.textColor[2]==oldColor[2])
+ColorPickerFrame:Hide();assert(warning.strata=='FULLSCREEN_DIALOG','preview foreground restores after picker closes')
+warning.fontString.failFont=true;module.EditWarning(true)
+local displayReport=module.Report()
+assert(displayReport.warningFontOK==false and warning.fontString.fontObject=='GameFontNormalHuge')
+warning.fontString.failFont=false
+for _,frame in ipairs(frames)do if frame.parent==drag and frame.text=='Done' then done=frame end end
+assert(done);done.scripts.OnClick();assert(not drag.shown and not warning.shown,'Done ends preview without fake threat')
+module.EditWarning(true);module.Set('enabled',false);assert(not warning.shown,'module OFF ends editing')
+module.EditWarning(true);module.Set('cheetahSize',32)
+assert(warning.shown and warning.fontString.font[2]==32,'editing works while the threat module is disabled')
+module.EditWarning(false);module.Set('cheetahSize',64);module.Set('enabled',true)
+module.Set('cheetahText','   ');assert(settings.cheetahText=='My warning','empty message cannot erase the warning')
 local checkbox
 for _, frame in ipairs(frames) do if frame.parent == popup and frame.point and frame.point[3] == -45 then checkbox = frame end end
 assert(checkbox and checkbox.checked)
@@ -454,7 +601,7 @@ flashCheck.checked = false; flashCheck.scripts.OnClick(flashCheck)
 assert(settings.flashInRange == false)
 local thresholdSliders = {}
 for _, frame in ipairs(frames) do
-    if frame.parent == popup and frame.kind == "Slider" then thresholdSliders[#thresholdSliders + 1] = frame end
+    if frame.parent == popup and frame.kind == "Slider" and frame.point[3] > -400 then thresholdSliders[#thresholdSliders + 1] = frame end
 end
 local redSlider, yellowSlider = unpack(thresholdSliders)
 assert(#thresholdSliders == 2 and redSlider.value == 15 and yellowSlider.value == 30)
@@ -471,6 +618,8 @@ local nextDriver = frames[#frames]
 nextDriver.scripts.OnEvent(nextDriver, "ADDON_LOADED", "GroupCompass")
 assert(GroupCompassThreatDB == settings and not settings.enabled and settings.redDistance == 12 and settings.yellowDistance == 28)
 assert(settings.flashInRange == false, "flash opt-out survives saved reload")
+assert(settings.cheetahText=="My warning" and settings.cheetahSize==64 and settings.cheetahSound==false and settings.cheetahDuration==7,
+    "all warning preferences survive saved reload")
 assert(not nextDriver.scripts.OnUpdate and settings.report)
 local function migrated(profile)
     GroupCompassThreatDB = profile

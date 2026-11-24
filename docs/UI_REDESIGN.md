@@ -1,5 +1,23 @@
 # Settings and navigation redesign — November 22, 2026
 
+## November23 — route-list hierarchy and empty states0.13.3
+
+The old renderer treated every non-action line as a gold title/divider, so No
+party members resembled another section. Use explicit heading/action/empty kinds:
+left-aligned gold headings and counts, native action buttons, indented neutral
+gray empty text without a button or separator. Larger window/title improve reading;
+flat destination access, tooltips, footer, bounded scrolling and pooled rows remain.
+
+Research: Blizzard's own
+[Forever menu implementation guide](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Menu/11_0_0_MenuImplementationGuide.lua)
+separates titles, buttons, dividers and spacers. Google's
+[empty-state guidance](https://m1.material.io/patterns/empty-states.html)
+recommends neutral, non-actionable messaging. Apply that visual hierarchy to the
+existing cross-client list instead of replacing its working route integration or
+introducing a second menu framework. Tests cover empty/populated transitions,
+no-divider empty rows, fonts/alignment, unchanged actions and large-list scrolling.
+Native UI appearance remains a manual check.
+
 ## Checkpoint before implementation
 
 Reviewed all 18 outstanding files for legitimacy, temporary artifacts and credential

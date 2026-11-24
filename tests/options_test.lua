@@ -16,7 +16,7 @@ addon.PartyMarkers = {Refresh=function()end, RefreshTarget=function()end, Decora
 local opened,openError={}
 addon.Waypoints={OpenSettings=function() opened[#opened+1]="tomtom";return not openError,openError end}
 addon.Routing={OpenSettings=function(section)opened[#opened+1]=section;return not openError,openError end}
-SlashCmdList={ACECONSOLE_RXP=function(input)assert(input=="");opened[#opened+1]="rxp" end}
+SlashCmdList={}
 addon.Maps = {Refresh = function() updates = updates + 1 end}
 addon.MarkerStyle = {Path = "test/", Decorate = function() end, Apply = function(frame, _, kind)
     applied[kind] = addon.Settings.Get()[kind == "world" and "worldSize" or "minimapSize"]
@@ -24,7 +24,7 @@ end}
 local frames, sliders = {}, {}
 local function region()
     return {SetPoint = function() end, SetAllPoints = function() end, SetColorTexture = function() end,
-        SetTexture = function() end, SetVertexColor = function() end, SetSize = function() end,
+        SetTextColor = function() end, SetTexture = function() end, SetVertexColor = function() end, SetSize = function() end,
         SetHeight = function() end, SetWidth = function() end, SetWordWrap=function()end, SetJustifyH=function()end,
         ClearAllPoints=function()end,
         SetText = function(self, value) self.text = value end}
@@ -61,7 +61,7 @@ CreateFrame = function(kind, name, parent)
     for _, method in ipairs({"SetFrameStrata", "EnableMouse", "SetClampedToScreen", "SetBackdrop",
         "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "RegisterForClicks", "RegisterForDrag",
         "SetOrientation", "SetValueStep", "SetObeyStepOnDrag", "SetThumbTexture", "SetScrollChild",
-        "SetAutoFocus", "SetMaxLetters", "RegisterEvent", "UnregisterAllEvents"}) do
+        "SetAutoFocus", "SetMaxLetters", "RegisterEvent", "UnregisterAllEvents", "SetMovable"}) do
         f[method] = function() end
     end
     f.GetThumbTexture = region
@@ -87,6 +87,12 @@ GroupCompassMinimapButton.scripts.OnClick(GroupCompassMinimapButton, "RightButto
 assert(routesOpened == 1 and not GroupCompassOptions)
 GroupCompassMinimapButton.scripts.OnClick(GroupCompassMinimapButton)
 local host = GroupCompassOptions
+local starts, stops = 0, 0
+host.StartMoving=function()starts=starts+1 end;host.StopMovingOrSizing=function()stops=stops+1 end
+GroupCompassOptionsDragHandle.scripts.OnDragStart()
+GroupCompassOptionsDragHandle.scripts.OnDragStop()
+assert(starts==1 and stops==1, "settings title drag must move the shared window")
+addon.Options.Close();assert(not host.shown);addon.Options.Open()
 local function visible(frame)
     while frame do if frame.shown == false then return false end; frame=frame.parent end
     return true
@@ -142,13 +148,13 @@ addon.Settings.Initialize();addon.Options.Refresh();assert(not elsewhere.checked
 click("Waypoints & help");assert(host.shown and waypointsOpened>0 and find("Markers"))
 click("Threat awareness");assert(host.shown and threatOpened>0 and find("Waypoints & help"))
 click("Other addons")
-for _, case in ipairs({{"Shortest Path settings",""},{"RestedXP settings","rxp"},{"TomTom settings","tomtom"},{"Route report (diagnostics)","report"}}) do
+for _, case in ipairs({{"Shortest Path settings",""},{"TomTom settings","tomtom"},{"Route report (diagnostics)","report"}}) do
     local b=click(case[1]);assert(opened[#opened]==case[2] and not host.shown)
     if case[2]=="report" then b.scripts.OnEnter(b);assert(GameTooltip.wrap and GameTooltip.help:find("does not change the route",1,true));b.scripts.OnLeave(b) end
     addon.Options.Open("other")
 end
 openError="Unavailable";click("Shortest Path settings");assert(host.shown);openError=nil
-SlashCmdList.ACECONSOLE_RXP=nil;click("RestedXP settings");assert(host.shown)
+for _,frame in ipairs(frames) do assert(frame.text ~= "RestedXP settings", "left-click settings must have no RestedXP-specific shortcut") end
 local mapOpens=0
 ToggleWorldMap=function()mapOpens=mapOpens+1;WorldMapFrame={IsShown=function()return true end}end
 click("Open world map");assert(mapOpens==1 and not host.shown)
@@ -175,6 +181,7 @@ print("PASS: shared sidebar shell, inline target marker, live settings, all page
 local shared={Settings=addon.Settings,MarkerStyle=addon.MarkerStyle,PartyMarkers=addon.PartyMarkers,
     Compass=addon.Compass,RouteMenu=addon.RouteMenu,Maps=addon.Maps,
     Waypoints={List=function()return {}end,UsesTomTom=function()return false end,
+        ShowAddonWaypoints=function()return false end,
         MapShortcut=function()return "Alt + right-click"end,Status=function()return "TomTom missing"end,
         Find=function()end,OpenSettings=function()return false,"TomTom missing"end},
     Routing={Refresh=function()end,Status=function()return "No route"end,CanStop=function()return false end}}
@@ -182,6 +189,7 @@ assert(loadfile("GroupCompass/WaypointUI.lua"))("GroupCompass",shared)
 assert(loadfile("GroupCompass/ThreatAwareness.lua"))("GroupCompass",shared)
 local threatDriver=frames[#frames]
 threatDriver.scripts.OnEvent(threatDriver,"ADDON_LOADED","GroupCompass")
+assert(loadfile("GroupCompass/PermanentWaypoints.lua"))("GroupCompass",shared)
 assert(loadfile("GroupCompass/Options.lua"))("GroupCompass",shared)
 shared.Options.Initialize();shared.Options.Open("waypoints")
 local sharedHost=GroupCompassOptions
@@ -189,6 +197,9 @@ assert(sharedHost.shown and find("Threat awareness").parent==sharedHost)
 for _,f in ipairs(frames) do
     if f.text=="Add Waypoint" and visible(f) then assert(f.enabled==false) end
 end
+click("Permanent waypoints");assert(sharedHost.shown and find("Waypoints & help").parent==sharedHost)
+click("Select all");assert(#shared.PermanentWaypoints.Selected()==107)
+click("None");assert(#shared.PermanentWaypoints.Selected()==0)
 click("Threat awareness");assert(sharedHost.shown)
 local allocations=#frames
 SlashCmdList.GROUPCOMPASSTHREAT("");shared.Options.Open("waypoints")

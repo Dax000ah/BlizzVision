@@ -64,7 +64,7 @@ assert(#messages == 0, "must not announce other addons")
 for _, listener in ipairs(frames) do
     if listener.events.ADDON_LOADED then listener.scripts.OnEvent(listener, "ADDON_LOADED", "GroupCompass") end
 end
-assert(messages[1]:find("BlizzVision 0.13.1 loaded", 1, true))
+assert(messages[1]:find("BlizzVision 0.14.2 loaded", 1, true))
 SlashCmdList.GROUPCOMPASS("demo")
 assert(texts[1].text:find("DEMO") and texts[2].shown and texts[4].shown and texts[6].shown)
 SlashCmdList.GROUPCOMPASS("status")

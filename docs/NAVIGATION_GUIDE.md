@@ -1,5 +1,12 @@
 # Which arrow should I follow?
 
+## Current0.13.5 — no RestedXP-specific menu shortcuts
+
+Tony requested removal of RestedXP guide controls and its otherwise empty Guides
+heading, plus the left-click RestedXP settings button and resume-guide blurb.
+Configure guide following directly in stock Shortest Path (`/path` > Guidance). Our right-click menu keeps direct party/waypoint/route actions and the
+tracked quest action only when supported. No provider or guide behavior changes.
+
 ## Product name — BlizzVision (formerly Group Compass)
 
 Use `/blizzvision` to open settings; `/gcompass` and `/groupcompass` still work.
@@ -41,7 +48,7 @@ Native grouped-hover confirmation is GC-224; offline check details are in
 LAUNCHER_COMPAT_0.11.5.md. RestedXP instructions/behavior unchanged in this fix.
 
 
-## Current label —0.11.4
+## Historical label —0.11.4 (removed in0.13.4)
 
 Our menu now says RestedXP guide controls... (formerly Resume RestedXP guide...).
 It opens native settings; Guidance > Resume guide calculates the golden route to

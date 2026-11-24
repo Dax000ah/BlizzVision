@@ -1,6 +1,149 @@
 # Class-icon failure capture 0.11.23 — native Forever verification
 
-## BlizzVision rename — 0.13.1 (current)
+## 0.14.2 shared quick-menu checkbox
+
+The same Show waypoints from other addons checkbox is also fixed above Reload UI
+and Done in the quick waypoint menu. Offline checks exercise its click without
+closing the menu, external-setting synchronization and bounded menu sizing with
+large lists. Live: toggle in either place, open the other and verify matching
+checks, filtered rows and compass markers; verify the footer remains reachable
+on a small screen and after scrolling. Native appearance remains open.
+
+## 0.14.1 addon-managed waypoint visibility
+
+Offline coverage: default hidden, show/hide list and compass markers, owner label,
+per-character reinitialize persistence, provider point preservation, Find access
+for accepted routes, menu refresh notification and real checkbox callback.
+Live check: reload, Waypoints & help > Show waypoints from other addons. Books
+Forever/Questie points should return with owner labels in the list and right-click
+menu, and appear on the compass when locatable. Uncheck to hide them again; own
+TomTom and selected Permanent waypoints remain. Reload to check persistence.
+An already accepted route must continue; the checkbox does not hide provider-owned
+map pins or independent arrows. Native appearance/behavior not yet verified.
+
+## 0.14.0 Permanent waypoints — native acceptance OPEN
+
+Native UI verified November 23 via computer use: shared sidebar, 107-entry count,
+all/none/individual checkboxes and count refresh, Stormwind coordinate tooltip,
+and scrolling to the final Ironforge trainers. Original zero selections restored;
+options closed. No live route or reload test performed. Remaining steps below
+are still open; NPC placement is not established by this UI check.
+
+Restart Forever. Cyan left-click > Permanent waypoints: verify the 107-entry list,
+city and trainer grouping, individual checkboxes, Select all/None and scrolling
+with sidebar navigation still visible. Right-click must show only checked entries
+in their own section, without a category drilldown; None removes that section.
+
+Check one SW and one IF point and request their golden paths. Reload and confirm
+selection persistence, unchanged existing TomTom points/icons and no automatic
+creation of TomTom points. Unchecking an active destination must not stop its route.
+Test stock SPF missing, combat guards, retry and stop. Sample actual trainers,
+especially Forever Stormwind coordinates, IF shaman, pet/portal/demon support,
+city arrivals and indoor/floor access. Sources/limits: PERMANENT_WAYPOINTS.md.
+
+Offline targets: 23 suites plus two removal startups; 47 syntax checks; catalog
+validation, actual checkbox/shared-page/menu composition, saved reload, no TomTom
+dependency and stock route API/provider/combat/retry checks. See current status
+for executed results. Native page rendering passed; route rendering and NPC
+placement remain unverified.
+
+##0.13.8 untargeted PvP icons — current native gate
+
+Reload in PvP with nearby visible enemy nameplates. Clear your target: eligible
+enemies should acquire class badges after data becomes available, without selecting
+them. Check targets change and multiple untargeted players. Existing yellow/red
+native targeting tint, glow and close flash must remain intact.
+
+If missing, run /gcthreat status while target is clear, reload to save. One report
+now contains class-icon skip/pending counts, nameplate show-enemies/show-all CVars,
+target presence and threat effects. Capture again with a selected enemy if needed.
+Private/forbidden data is still unavailable; retry does not bypass restrictions.
+
+Offline reproduction: class nil on plate creation, later public class without any
+new event stayed hidden before the fix. New existing-driver retry makes it visible
+within0.2s and disarms; player metadata recovery/removal/disable also tested. Core
+badge file was identical across0.13.1–0.13.7; tint/effects functions still match
+0.13.1 line-for-line. This proves a refresh gap, not the exact native cause of the
+reported target-only behavior. Native confirmation remains OPEN.
+
+##0.13.7 current live warning controls acceptance
+
+1. Reload > Threat awareness > Hunter > Edit warning. The labeled blue preview
+   stays visible. Drag it: pointer movement must remain smooth while polling;
+   release then Done. Reload and confirm saved position.
+2. Warning color opens WoW's native picker. Change color and observe immediately;
+   Cancel restores original. Confirm chosen color and live size persist on reload.
+   No RGB or numeric position sliders should remain. Native picker must remain above the preview and be fully clickable; closing it
+   restores the preview foreground.
+3. Adjust Warning duration1–30s (default5). Real Cheetah aggro text persists for
+   that interval after last confirmed threat; continued threat refreshes it.
+   No new sound during hold. Aspect exit/death/OFF clears immediately.
+4. Done ends manual preview without fake aggro; module OFF stops it. Existing
+   sound dropdown/preview/repeat still work. Capture status if text is invisible.
+
+Offline: real drag-handler saved coordinates and polling-anchor stability,
+persistent edit/Done, native-picker live RGB/cancel, duration bounds/UI/persistence,
+held-text expiry without audio, class/aspect/death/OFF and all previous suites.
+Native appearance/color picker/gameplay acceptance remains open.
+
+##0.13.6 current warning visibility and sound acceptance
+
+1. /reload > cyan left-click > Threat awareness > scroll to Hunter. Open Warning
+   sound dropdown; choose an added sound, Test sound, reload and confirm selection.
+2. Test warning: Preview plus configured text should appear for5s at configured
+   position/color/size, above normal panels. It must disappear, make no sound and
+   never indicate real aggro. Check repeated previews and module OFF cleanup.
+3. Hunter+Cheetah+actual aggro: text and selected sound; aspect exit/death/threat
+   loss clears it. Recheck world/PvP/dungeons within readable-data limits.
+4. If text is still missing, /gcthreat status while active (or during preview),
+   then reload. Reportv4 includes shown/visible/font/bounds/position. Exact native
+   cause and final combat visibility remain open until observed in game.
+
+Offline coverage: shared real dropdown opening/selection/additional sounds/closing,
+preexisting sound indices, silent preview/expiry/updater removal, foreground/text
+alpha, font failure fallback/diagnostic, and earlier Cheetah behavior.
+
+## Current0.13.3 native checks
+
+1. /reload; right-click cyan icon. Gold left-aligned section headings have counts;
+   empty sections use indented gray sentences without separators/buttons. Check
+   empty and populated parties/waypoints, long names and scroll without drilldown.
+2. Efficiency: inactive racial/seal/aspect, XP and stones are gray; actual active
+   buffs light up with green time on the icon. Check expired/missing/unknown states,
+   sleeping-bag item art and stacks. Stealth/Shadowmeld must not appear.
+3. Hunter + Cheetah + actual mob aggro: red text and raid-warning sound. Switch
+   aspect or lose aggro: clear immediately. No warning on another class/no Cheetah.
+4. Threat awareness > Hunter: edit message (Enter/Escape), size, X/Y, RGB, sound
+   choice/preview/mute and repeat (0 once; otherwise selected seconds). Reload and
+   confirm saved preferences. Test NPC/PvP/dungeon boss and absent nameplates.
+5. Secret/restricted threat may prevent alerts. Capture /gcthreat status then
+   reload; do not treat combat alone or a red native badge as proof the alarm can
+   read targeting. Native safety/data/sound/appearance are not established by mocks.
+
+Offline:22 suites + two removal startups,45 Lua syntax checks; menu empty-state
+reuse/actions, gray/active icons/item art/timers and warning trigger/clear/class/
+death/secret/no-plate boss+PvP/mute/repeat/configuration/persistence coverage.
+
+## Efficiency Alerts — 0.13.2 current native gate
+
+1. `/reload`; cyan icon left-click > Efficiency Alerts or `/gcefficiency`.
+   Check compact native action-button art, no dashboard lists or camp/tent icons.
+2. Hunter: one aspect indicator. Switch aspects using the normal action bar;
+   icon/checked state updates, including in combat. Paladin: one seal indicator,
+   without extra aura/blessing entries. Other classes: only documented upkeep.
+   Combined-family indicators do not cast; single-spell/racial secure clicks do.
+3. Check active highlight vs unusable dimming, separate native cooldown swipe
+   and green buff time, ! missing, ? unknown and sleeping-bag stack count.
+4. Toggle weapons/racials/XP/class groups; adjust icon size and width. Combat
+   layout edits wait until combat ends. Verify no overlap at your UI scale.
+5. Drag settings by its heading. Click Move bar: settings closes; drag bar title,
+   click Done on bar. Reopen settings and confirm all navigation still works.
+6. Reload: group choices, size, width and bar position survive. Check food XP,
+   bag stacks, rested reserve tooltip and temporary weapon enhancement state.
+7. Report any missing learned racial/upkeep spell with `/gcefficiency status`.
+   The offline suite uses frame/API doubles; these live checks remain open.
+
+## BlizzVision rename — 0.13.1 (historical checks retained)
 
 Restart Forever and confirm AddOns lists **BlizzVision**, the cyan launcher hover
 and options heading say BlizzVision, and startup/status messages use that name.
@@ -15,7 +158,7 @@ aliases, legacy registration/DB identity, plus all existing feature suites.
 Package filename is branded; its sole addon root remains GroupCompass. Existing
 Efficiency/native UI/route/threat gates below still apply.
 
-## Efficiency Alerts — 0.13.0 (current native gate)
+## Efficiency Alerts — 0.13.0 (historical; superseded by 0.13.2)
 
 1. Fully restart Forever for the new TOC/SavedVariables files. Cyan GC icon >
    Efficiency Alerts (sixth peer navigation entry, before Other addons), or

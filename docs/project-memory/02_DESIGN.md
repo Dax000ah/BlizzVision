@@ -1,5 +1,14 @@
 # Design Brief and Decisions — Group Compass
 
+## November 23 — selected permanent destinations
+
+One immutable Forever catalog with stable keys, existing per-character waypoint DB
+for selection flags, and one hosted page. Selected entries become direct right-click
+rows; no new submenu, user-waypoint store or bulk TomTom creation. Routing consumes
+the checked catalog entry through the existing stock Navigate path. Defaults none;
+unchecking controls shortcut visibility and does not cancel accepted navigation.
+Reference coordinates are versioned facts with source/native limits documented.
+
 ## November 23 — compatibility-preserving BlizzVision rename
 
 Rename display surfaces and add the primary slash alias; preserve folder/TOC,

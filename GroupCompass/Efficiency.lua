@@ -3,24 +3,32 @@ local _, addon = ...
 local efficiency = {}
 addon.Efficiency = efficiency
 local classSeeds = {
-    HUNTER = {13163, 13165, 5118, 13159, 13161, 20043},
-    MAGE = {1459, 23028, 168, 7302, 6117, 30482, 1463, 11426, 604, 1008},
-    PALADIN = {465, 7294, 19746, 19876, 19888, 19891, 20218,
-        20154, 21084, 21082, 20164, 20165, 20375, 20166, 19740, 19742, 20217, 20911, 25780, 20925,
-        25782, 25894, 25898, 25899},
-    PRIEST = {1243, 21562, 14752, 27681, 976, 27683, 588, 73413, 17, 15473, 15286},
-    DRUID = {1126, 21849, 467, 16864, 5487, 9634, 768, 783, 1066, 24858},
-    SHAMAN = {324, 974, 52127, 8017, 8024, 8033, 8232},
-    WARLOCK = {687, 696, 706, 28176, 5697, 132, 6512, 19028, 20707, 6229},
-    WARRIOR = {6673, 469, 2457, 71, 2458},
+    HUNTER = {13165, 13163, 5118, 13159, 13161, 20043},
+    MAGE = {1459, 23028, 168, 7302, 6117, 30482},
+    PALADIN = {20154, 21084, 21082, 20164, 20165, 20375, 20166},
+    PRIEST = {1243, 21562, 14752, 27681, 976, 27683, 588, 73413},
+    DRUID = {1126, 21849, 467, 16864},
+    SHAMAN = {324, 974, 52127},
+    WARLOCK = {687, 696, 706, 28176},
+    WARRIOR = {6673, 469},
     ROGUE = {5171},
+}
+-- Mutually exclusive or equivalent upkeep spells share one status indicator.
+local families = {
+    {"Aspect", 13165, 13163, 5118, 13159, 13161, 20043},
+    {"Intellect", 1459, 23028}, {"Mage armor", 168, 7302, 6117, 30482},
+    {"Seal", 20154, 21084, 21082, 20164, 20165, 20375, 20166},
+    {"Fortitude", 1243, 21562}, {"Spirit", 14752, 27681},
+    {"Shadow protection", 976, 27683}, {"Inner buff", 588, 73413},
+    {"Mark of the Wild", 1126, 21849}, {"Shaman shield", 324, 974, 52127},
+    {"Warlock armor", 687, 696, 706, 28176}, {"Shout", 6673, 469},
 }
 -- The live spellbook supplies IDs/ranks, including Forever's new racial variants.
 -- Native localized RACIAL subtext is preferred; names cover client omissions.
 local raceNames = {
     Human = {"Will to Survive", "Perception", "Every Man for Himself"},
     Dwarf = {"Stoneform", "Find Treasure"},
-    NightElf = {"Elune's Light", "Shadowmeld"},
+    NightElf = {"Elune's Light"},
     Gnome = {"Eureka!", "Escape Artist"},
     Orc = {"Blood Fury", "Shatter Curse"},
     Scourge = {"Will of the Forsaken", "Cannibalize"},
@@ -28,8 +36,8 @@ local raceNames = {
     Troll = {"Berserking", "Rapid Regeneration"},
     Skyborne = {"Read Leyline", "Read Ley Line", "Skysight", "Walk on Air"},
 }
-efficiency.Groups = {{"racials", "Racial abilities"}, {"spells", "Class buffs & upkeep"},
-    {"weapons", "Weapon enhancements"}, {"xp", "XP & rest"}, {"camp", "Camp benefits"}}
+efficiency.Groups = {{"racials", "Racial abilities"}, {"spells", "Class upkeep (aspect, seal, etc.)"},
+    {"weapons", "Weapon enhancements"}, {"xp", "XP & rest"}}
 local function public(value) return not (issecretvalue and issecretvalue(value)) end
 efficiency.Public = public
 local function number(value)
@@ -96,32 +104,52 @@ end
 function efficiency.Discover()
     local _, class = get(UnitClass, "player")
     local _, race = get(UnitRace, "player")
-    local wanted, racials = {}, {}
+    local wanted, racials, familyNames = {}, {}, {}
     if public(class) then
-        for _, id in ipairs(classSeeds[class] or {}) do local title = name(id); if title then wanted[title] = true end end
+        for priority, id in ipairs(classSeeds[class] or {}) do local title = name(id); if title then wanted[title] = priority end end
     end
     if public(race) then for _, title in ipairs(raceNames[race] or {}) do racials[title] = true end end
+    for _, family in ipairs(families) do
+        for i = 2, #family do local title = name(family[i]); if title and wanted[title] then familyNames[title] = family[1] end end
+    end
+    -- Stealth is not upkeep, including its racial alternative.
+    local excluded = {[name(1784) or "Stealth"] = true, [name(20580) or "Shadowmeld"] = true}
     local entries, byName = {}, {}
     for _, spell in ipairs(spellbook()) do
         local racial = public(spell.subtext) and type(RACIAL) == "string" and spell.subtext == RACIAL
-        local selfBuff = get(C_Spell and C_Spell.IsSelfBuff, spell.id)
         local group = (racial or racials[spell.name]) and "racials"
-            or (wanted[spell.name] or (public(selfBuff) and selfBuff == true)) and "spells"
-        if group then
+            or wanted[spell.name] and "spells"
+        if group and not excluded[spell.name] then
             local entry = byName[spell.name]
             if entry then entry.id, entry.icon = spell.id, spell.icon
             else
-                spell.group = group; byName[spell.name] = spell; entries[#entries + 1] = spell
+                spell.group, spell.family, spell.priority = group, familyNames[spell.name], wanted[spell.name]
+                byName[spell.name] = spell; entries[#entries + 1] = spell
             end
         end
     end
     return entries
 end
 
+function efficiency.Slots()
+    local slots, grouped = {}, {}
+    for _, entry in ipairs(efficiency.Discover()) do
+        if entry.group == "spells" and entry.family then
+            local slot = grouped[entry.family]
+            if not slot then
+                slot = {name = entry.family, group = "spells", icon = entry.icon, members = {}}
+                grouped[entry.family] = slot; slots[#slots + 1] = slot
+            end
+            slot.members[#slot.members + 1] = entry
+        else slots[#slots + 1] = entry end
+    end
+    for i, slot in ipairs(slots) do if slot.members and #slot.members == 1 then slots[i] = slot.members[1] end end
+    return slots
+end
+
 -- Auras can be unreadable in combat. An incomplete scan is not proof of absence.
 function efficiency.Auras()
     local result, unknown = {}, false
-    local camping
     local wellFed = name(19705)
     for index = 1, 255 do
         local info
@@ -141,19 +169,6 @@ function efficiency.Auras()
         elseif info == nil then break
         elseif type(info) == "table" and public(info.name) and type(info.name) == "string" then
             result[info.name] = info
-            if info.name == "Camping" then
-                camping = info
-                local tip = get(C_TooltipInfo and C_TooltipInfo.GetUnitBuff, "player", index)
-                if public(tip) and type(tip) == "table" and public(tip.lines) and type(tip.lines) == "table" then
-                    for _, line in ipairs(tip.lines) do
-                        if public(line.leftText) and type(line.leftText) == "string" then
-                            for _, feature in ipairs({"First Aid Kit", "Fishing Bowl", "Mana Well", "Sharpening Wheel", "Enchanted Lute", "Incense Candle", "Camp Chair", "Faction Banner"}) do
-                                if line.leftText:find(feature, 1, true) then result[feature] = info end
-                            end
-                        end
-                    end
-                end
-            end
             -- Some food folds the XP effect into Well Fed instead of exposing a
             -- second aura. Check the actual readable tooltip, not all food buffs.
             if info.name == wellFed then
@@ -171,19 +186,6 @@ function efficiency.Auras()
             end
         else unknown = true end
     end
-    -- Boosted Rest is a reuse debuff, not a helpful buff.
-    if C_UnitAuras and C_UnitAuras.GetDebuffDataByIndex then
-        for index = 1, 255 do
-            local ok, info = pcall(C_UnitAuras.GetDebuffDataByIndex, "player", index)
-            if not ok then failure("player debuff scan", info); result.tentUnknown = true; break end
-            if not public(info) then result.tentUnknown = true; break end
-            if not info then break end
-            if public(info.name) and info.name == "Boosted Rest" then result["Boosted Rest"] = info end
-        end
-    else result.tentUnknown = true end
-    -- A combined Camping aura can hide its component buffs from Lua. Do not
-    -- claim a camp benefit is missing merely because it lacks its own aura.
-    result.campingUnknown = camping ~= nil
     return result, unknown
 end
 function efficiency.BuffState(title, auras, unknown)
@@ -206,25 +208,14 @@ function efficiency.Cooldown(id)
     if public(info) and type(info) == "table" then return info.startTime, info.duration, info.isEnabled, info.modRate end
     return get(GetSpellCooldown, id)
 end
--- XP and camp reminders are informational: a nearby camp is not discoverable
--- reliably, and having a bag item does not mean its placement is currently legal.
+-- XP reminders are informational; item ownership and placement are not inferred.
 efficiency.Reminders = {
     {group = "xp", name = "Food XP", icon = "Interface\\Icons\\INV_Misc_Food_15", auras = {"Well Fed XP Boost"},
         help = "Use food or drink whose tooltip explicitly grants bonus experience. Ordinary food is not proof of an XP bonus."},
-    {group = "xp", name = "Sleeping bag", icon = "Interface\\Icons\\INV_Misc_Bag_10", auras = {"Well-Rested", "Well Rested"}, stacks = 3,
+    {group = "xp", name = "Sleeping bag", itemID = 211527, icon = "Interface\\Icons\\INV_Misc_Bag_BigBagofEnchantments", auras = {"Well-Rested", "Well Rested"}, stacks = 3,
         help = "Earn up to three stacks by resting in a Cozy Sleeping Bag. Resting alone is not the earned XP buff."},
     {group = "xp", name = "Rested XP", icon = "Interface\\Icons\\Spell_Nature_Sleep", rested = true,
         help = "A rested-XP pool is a reserve, not a timed buff. Replenish in a resting area; Legacy perks can change its cap."},
-    {group = "xp", name = "Camp Tent", icon = "Interface\\Icons\\INV_Misc_Tent_01", auras = {"Boosted Rest"}, reuse = true,
-        help = "Camp Tent replenishes rested XP only below its threshold. Boosted Rest is a reuse restriction, not extra percentage XP."},
-    {group = "camp", name = "Stamina", icon = "Interface\\Icons\\Spell_Holy_WordFortitude", auras = {"First Aid Kit", "Power Word: Fortitude", "Prayer of Fortitude"}},
-    {group = "camp", name = "Stats", icon = "Interface\\Icons\\Spell_Magic_MageArmor", auras = {"Fishing Bowl", "Blessing of Kings", "Greater Blessing of Kings"}},
-    {group = "camp", name = "Mana regen", icon = "Interface\\Icons\\Spell_Holy_SealOfWisdom", auras = {"Mana Well", "Blessing of Wisdom", "Greater Blessing of Wisdom"}},
-    {group = "camp", name = "Strength", icon = "Interface\\Icons\\Spell_Nature_EarthBindTotem", auras = {"Sharpening Wheel", "Strength of Earth"}},
-    {group = "camp", name = "Wild", icon = "Interface\\Icons\\Spell_Nature_Regeneration", auras = {"Enchanted Lute", "Mark of the Wild", "Gift of the Wild"}},
-    {group = "camp", name = "Intellect", icon = "Interface\\Icons\\Spell_Holy_MagicalSentry", auras = {"Incense Candle", "Arcane Intellect", "Arcane Brilliance"}},
-    {group = "camp", name = "Crit", icon = "Interface\\Icons\\Spell_Nature_MoonGlow", auras = {"Camp Chair", "Moonkin Aura"}},
-    {group = "camp", name = "Spirit", icon = "Interface\\Icons\\Spell_Holy_DivineSpirit", auras = {"Faction Banner", "Divine Spirit", "Prayer of Spirit"}},
 }
 local function restPool()
     if type(GetXPExhaustion) ~= "function" then return false end
@@ -244,7 +235,6 @@ function efficiency.ReminderState(entry, auras, unknown)
     for _, title in ipairs(entry.auras) do
         local info = auras[title]
         if info then
-            if entry.reuse then return "waiting", info end
             if entry.stacks then
                 if not number(info.applications) then return "unknown", info end
                 if info.applications < entry.stacks then return "partial", info end
@@ -252,13 +242,7 @@ function efficiency.ReminderState(entry, auras, unknown)
             return "active", info
         end
     end
-    if entry.reuse then
-        local ok, pool = restPool()
-        local maximum = get(UnitXPMax, "player")
-        if ok and number(maximum) and pool >= maximum * .05 then return "active", nil, "RESTED" end
-        if not ok or not number(maximum) or auras.tentUnknown then return "unknown" end
-    elseif entry.group == "camp" and auras.campingUnknown then return "unknown"
-    elseif entry.name == "Food XP" and auras.foodUnknown then return "unknown" end
+    if entry.name == "Food XP" and auras.foodUnknown then return "unknown" end
     if GetLocale and GetLocale() ~= "enUS" and GetLocale() ~= "enGB" then return "unknown" end
     return unknown and "unknown" or "missing"
 end

@@ -61,7 +61,8 @@ local function point(uid)
     local item = {id = id, mapID = uid[1], x = uid[2], y = uid[3], name = name, uid = uid,
         source = "tomtom", tag = "T" .. (id - 1000000),
         readOnly = source ~= "GroupCompass" and source ~= "?" and not source:match("^TomTom/")}
-    item.label = "[" .. item.tag .. "] " .. name
+    item.managedBy = item.readOnly and source:gsub("|", ""):gsub("%c", " ") or nil
+    item.label = "[" .. item.tag .. "] " .. name .. (item.managedBy and " (" .. item.managedBy .. ")" or "")
     item.icon = bridge.Icon(item)
     return item
 end

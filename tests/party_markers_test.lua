@@ -4,7 +4,7 @@ addon.Settings.Initialize()
 addon.MarkerStyle={Path="test/"}
 addon.Tracking={Color=function()return {1,.5,.2}end}
 local units={party={player=true,party=true,class="WARRIOR"},friend={player=true,class="MAGE"},
-    enemy={player=true,class="MAGE",attackable=true},pet={party=true,class="WARRIOR",attackable=true},
+    enemy={player=true,class="MAGE",attackable=true},pet={player=false,party=true,class="WARRIOR",attackable=true},
     self={player=true,party=true,self=true,class="WARRIOR"},raid={player=true,raid=4,class="MAGE"}}
 local function isPlayer(u) return units[u] and units[u].player end
 UnitIsPlayer=isPlayer
@@ -315,3 +315,21 @@ assert(not enemyMarker.shown)
 enemyPlate.UnitFrame.unit = "enemy"
 units.enemy.class, GetClassAtlas = "MAGE", nil
 print("PASS: restricted enemy class display via native atlas, opaque handoff, missing/failing APIs, reuse and NPC exclusion")
+
+-- Data can become available after NAME_PLATE_UNIT_ADDED, without a new event.
+units.enemy.class=nil;event("NAME_PLATE_UNIT_ADDED","enemy")
+assert(not enemyMarker.shown and driver.scripts.OnUpdate)
+units.enemy.class="MAGE"
+driver.scripts.OnUpdate(driver,.1);assert(not enemyMarker.shown)
+driver.scripts.OnUpdate(driver,.1)
+assert(enemyMarker.shown and not driver.scripts.OnUpdate,'late class data must render untargeted, then stop retrying')
+units.enemy.player=nil;event("NAME_PLATE_UNIT_ADDED","enemy")
+assert(driver.scripts.OnUpdate and not enemyMarker.shown)
+units.enemy.player=true;driver.scripts.OnUpdate(driver,.2)
+assert(enemyMarker.shown and not driver.scripts.OnUpdate,'late player eligibility must recover without targeting')
+units.enemy.class=nil;addon.PartyMarkers.Refresh();assert(driver.scripts.OnUpdate)
+plates={};driver.scripts.OnUpdate(driver,.2);assert(not driver.scripts.OnUpdate and not enemyMarker.shown)
+plates={enemyPlate};addon.PartyMarkers.Refresh();assert(driver.scripts.OnUpdate)
+addon.Settings.Set('showPartyClassIcons',false);driver.scripts.OnUpdate(driver,.2)
+assert(not driver.scripts.OnUpdate,'disabled icons must stop retrying')
+print('PASS: late untargeted class/player data retries on existing driver; retries stop on resolution, plate removal and disable')

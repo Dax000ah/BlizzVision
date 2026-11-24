@@ -1,7 +1,7 @@
 local _, addon = ...
 addon.WaypointUI = {}
 local ui, panel, nameBox, rows, content, countText = addon.WaypointUI, nil, nil, {}, nil, nil
-local routeText, stopButton
+local routeText, stopButton, showAddonWaypoints
 local editor, editName, editTitle, editLocation, editStatus, editingID, selectedIcon
 local iconButtons = {}
 local currentIconButton, sourceText, helpText, saveLocationButton, addWaypointButton
@@ -18,6 +18,7 @@ function ui.Refresh()
     if not panel then return end
     local points = addon.Waypoints.List()
     local tomtom = addon.Waypoints.UsesTomTom()
+    showAddonWaypoints:SetChecked(addon.Waypoints.ShowAddonWaypoints())
     countText:SetText(#points .. " TomTom points (nearest 20 on bar)")
     helpText:SetText("1. Open the map (M); " .. addon.Waypoints.MapShortcut() .. " a spot.\n2. The point appears below and on our top bar automatically.\n3. Click Edit below to change its name or icon.")
     sourceText:SetText(addon.Waypoints.Status())
@@ -50,7 +51,7 @@ function ui.Refresh()
                 local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(self.point.mapID)
                 GameTooltip:AddLine(string.format("%s - %.1f, %.1f", info and info.name or "Map " .. self.point.mapID,
                     self.point.x * 100, self.point.y * 100), 1, 1, 1)
-                if self.point.readOnly then GameTooltip:AddLine("Managed by another addon; edit/remove it there.", 1, 1, 1) end
+                if self.point.readOnly then GameTooltip:AddLine("Managed by " .. (self.point.managedBy or "another addon") .. "; edit/remove it there.", 1, 1, 1, true) end
                 GameTooltip:Show()
             end)
             row:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
@@ -173,8 +174,21 @@ function ui.BuildPage(parent)
     end)
     addWaypointButton = button(panel, "Add Waypoint", 108, 318, -222, addWaypoint)
     sourceText = label(panel, "", 24, -278); sourceText:SetWidth(402); sourceText:SetHeight(30)
+    showAddonWaypoints = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    showAddonWaypoints:SetSize(24, 24); showAddonWaypoints:SetPoint("TOPLEFT", 24, -308)
+    label(showAddonWaypoints, "Show waypoints from other addons", 27, -6)
+    showAddonWaypoints:SetScript("OnClick", function(self)
+        addon.Waypoints.SetShowAddonWaypoints(self:GetChecked())
+    end)
+    showAddonWaypoints:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Show waypoints from other addons")
+        GameTooltip:AddLine("Show or hide addon-managed points in our list, compass and right-click menu. Nothing is deleted; the owning addon and an active route are unaffected.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    showAddonWaypoints:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+    showAddonWaypoints:SetScript("OnHide", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 24, -310); scroll:SetSize(378, 138)
+    scroll:SetPoint("TOPLEFT", 24, -338); scroll:SetSize(378, 110)
     content = CreateFrame("Frame", nil, scroll); content:SetSize(378, 1); scroll:SetScrollChild(content)
     countText = label(panel, "", 24, -464); countText:SetWidth(266); countText:SetWordWrap(false)
     stopButton = button(panel, "Stop route", 125, 300, -458, function()

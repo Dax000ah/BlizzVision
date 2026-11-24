@@ -136,10 +136,26 @@ for _,p in ipairs(w.List()) do if p.uid==portrait then portraitPoint=p end end
 portraitPoint=assert(w.Update(portraitPoint.id,"Portrait renamed","tomtom"))
 assert(portraitPoint.uid.worldmap_displayID==123 and portraitPoint.uid.minimap_displayID==456)
 local foreign=api:AddWaypoint(10,.8,.8,{title="Quest addon",from="AnotherAddon",persistent=false})
+assert(not w.ShowAddonWaypoints(), "addon-managed points default hidden")
+for _,p in ipairs(w.List()) do assert(p.uid~=foreign) end
 local foreignPoint
-for _,p in ipairs(w.List()) do if p.uid==foreign then foreignPoint=p end end
+for _,p in ipairs(addon.TomTomBridge.List()) do if p.uid==foreign then foreignPoint=p end end
+assert(w.Find(foreignPoint.id), "hiding does not invalidate a route destination")
+local hiddenCount=#w.List()
+local hiddenMarkers=#w.Sample()
+local menuRefreshes=0
+addon.RouteMenu={Refresh=function() menuRefreshes=menuRefreshes+1 end}
+w.SetShowAddonWaypoints(true)
+assert(#w.List()==hiddenCount+1 and menuRefreshes==1)
+assert(#w.Sample()==hiddenMarkers+1, "show restores the managed compass marker")
+assert(foreignPoint.managedBy=="AnotherAddon" and foreignPoint.label:find("(AnotherAddon)",1,true))
+w.Initialize(); assert(w.ShowAddonWaypoints(), "selection survives reinitialization")
 assert(foreignPoint.readOnly and not w.Update(foreignPoint.id,"No","star") and not w.Remove(foreignPoint.id))
 assert(api:IsValidWaypoint(foreign))
+w.SetShowAddonWaypoints(false)
+assert(#w.List()==hiddenCount and api:IsValidWaypoint(foreign), "hide never deletes provider points")
+assert(#w.Sample()==hiddenMarkers, "hide removes the managed compass marker")
+assert(w.Find(foreignPoint.id) and menuRefreshes==2)
 local before=#w.List()
 api:RemoveWaypoint(manual); w.Refresh(); assert(#w.List()==before-1 and changes>notified, "TomTom removals synchronize")
 assert(w.Remove(imported.id)); w.Initialize()

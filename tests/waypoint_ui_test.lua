@@ -34,7 +34,7 @@ addon.TomTomBridge={Provider=function() return tomtomAvailable and addon.TomTomB
     Remove=function(p) for i,item in ipairs(points) do if item==p then table.remove(points,i); return true end end end}
 assert(loadfile("GroupCompass/Waypoints.lua"))("GroupCompass", addon)
 addon.Waypoints.Initialize()
-addon.Waypoints.OnChanged = function() points=addon.Waypoints.List(); addon.WaypointUI.Refresh() end
+addon.Waypoints.OnChanged = function() addon.WaypointUI.Refresh() end
 local function region()
     local r = {SetPoint = function() end, SetText = function(self, text) self.text = text end,
         SetWidth = function() end, SetWordWrap = function() end, SetHeight=function() end,
@@ -58,6 +58,8 @@ CreateFrame = function(kind, name, parent)
     f.SetShown = function(self,v) if v then self:Show() else self:Hide() end end
     f.IsShown = function(self) return self.shown end
     f.SetEnabled = function(self,value) self.enabled=value end
+    f.SetChecked = function(self,value) self.checked=value end
+    f.GetChecked = function(self) return self.checked end
     for _,key in ipairs({"SetFrameStrata","EnableMouse","SetClampedToScreen","SetBackdrop","SetBackdropColor",
         "SetAutoFocus","SetMaxLetters","SetScrollChild","RegisterForClicks"}) do f[key] = function() end end
     return f
@@ -73,6 +75,13 @@ assert(loadfile("GroupCompass/WaypointUI.lua"))("GroupCompass", addon)
 local page=CreateFrame("Frame", "WaypointTestPage", UIParent)
 addon.Options={TogglePage=function(key)assert(key=="waypoints");page:SetShown(not page:IsShown())end}
 addon.WaypointUI.BuildPage(page);page:Hide();addon.WaypointUI.Toggle();assert(page.shown and #UISpecialFrames==0)
+local managedToggle
+for _,frame in ipairs(frames) do if frame.kind=="CheckButton" and frame.parent==page then managedToggle=frame end end
+assert(managedToggle and not managedToggle:GetChecked())
+managedToggle:SetChecked(true); managedToggle.scripts.OnClick(managedToggle)
+assert(addon.Waypoints.ShowAddonWaypoints() and managedToggle:GetChecked())
+managedToggle:SetChecked(false); managedToggle.scripts.OnClick(managedToggle)
+assert(not addon.Waypoints.ShowAddonWaypoints() and not managedToggle:GetChecked())
 local function click(title)
     for _,frame in ipairs(frames) do if frame.kind == "Button" and frame.text == title then frame.scripts.OnClick(); return end end
     error("missing button: " .. title)

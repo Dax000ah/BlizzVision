@@ -1,5 +1,277 @@
 # Group Compass — Project Memory
 
+## November 23 — 0.14.2 quick-menu visibility checkbox
+
+Show waypoints from other addons now appears in both Waypoints & help and the
+quick waypoint menu footer. Both use the same per-character preference and
+existing change/refresh path; no duplicate setting. Native appearance pending.
+
+## November 23 — 0.14.1 addon waypoint filter
+
+Waypoints & help now has Show waypoints from other addons, default off and saved
+per character. Hides managed points only in our list/compass/right-click menu;
+restoring shows owner labels. Does not delete, edit providers, stop navigation,
+hide independent arrows/map pins or change Permanent selections. Shared List
+filter with unfiltered Find preserves active destinations. Native retest pending.
+
+## November 23 — 0.14.0 Permanent waypoints
+
+Installed 107 built-in Forever references: SW/IF arrivals plus105 trainers.
+New shared sidebar page with individual/all/none checks, saved per character;
+only checked entries appear in their own direct right-click section. Uses existing
+stock SPF routing; does not create TomTom points or depend on Questie at runtime.
+Data/provenance/limits: docs/PERMANENT_WAYPOINTS.md.23 suites + two removal startups,
+47 syntax checks and36 installed/archive/source matches pass. Restart and verify
+actual page/routes/trainers/persistence; native acceptance open. No commit/push,
+provider/settings-file/Drive writes; prior work and native gates preserved.
+
+## November23 —0.13.8 untargeted PvP badge retry; native cause unconfirmed
+
+Tony clarifies badges/glow appear only after targeting a player. Saved current
+threat reportv4 has0 seen/processed plates, no errors; enabled/glow/auto-PvP/class
+options ON. Character's base-icon report remains old0.11.25 despite recent save,
+so this does not establish the current native failure. Installed0.13.7 matched
+archive; PartyMarkers.lua was byte-identical across0.13.1/.3/.6/.7. Tint/enlargement/
+glow/flash functions remain line-identical to0.13.1. No provider/CVar edits.
+
+Reproduced a relevant existing defect: plate/class metadata unavailable at the
+add event, readable later without a new event, badge stays hidden until a manual
+full refresh. Added0.2s retries only while unresolved metadata exists on the existing
+class driver. Retry disarms when resolved, plates leave, icons disabled or nameplate
+API unavailable. Player nil is diagnosed as unavailable; public/secret eligibility
+and native atlas safeguards remain. Threat glow uses its unchanged existing poller.
+No new runtime file, driver, dependency or target-selection action.
+
+/gcthreat status now saves/prints base-icon skip/pending scan and public nameplate
+CVars/target presence, avoiding the need for separate compass/threat commands.
+It still cannot force Blizzard to expose hidden/forbidden/private nameplates.
+
+Checks: offline reproduction before edit confirmed hidden badge until Report;
+run_tests.py PASS (22 suites + both removal startups), including late class/player
+recovery without targeting, disarm/removal/disable and existing native secret atlas/
+PvP effects.45 Lua5.1 syntax checks PASS; build_zip.py structure/no-orphan/archive/
+source validation and git diff --check PASS. All35 installed files matched0.13.7
+before replacement; all35 now match0.13.8 source/archive.
+
+Changed: GroupCompass/PartyMarkers.lua,ThreatAwareness.lua,GroupCompass.toc;
+tests/party_markers_test.lua,threat_awareness_test.lua,classic_test.lua;
+README.md; docs/THREAT_AWARENESS.md,TESTING.md,PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md.
+Package dist/BlizzVision-0.13.8.zip. All previous outstanding work preserved;
+no commit/push/provider/SavedVariables/backup/Drive mirror writes. Read saved
+configuration and BetterBlizzPlates code/settings only; did not change them.
+
+Native OPEN: /reload; nearby enemy nameplates, clear target, verify badges appear
+and tint/glow/flash remain. If target-only persists, /gcthreat status with no target,
+reload save; optionally repeat targeted. Do not call the live issue resolved until
+observed. Retry fixes a proven gap, but native symptoms may also involve nameplate
+availability or restricted eligibility; the last0-plate capture cannot decide.
+
+## November23 —0.13.7 live warning editor and readable duration
+
+Tony rejects RGB/X/Y tweak-test controls and adds a duration request. Replaced
+RGB sliders with the native color picker (live atomic RGB changes; Cancel restores
+original). Replaced numeric position sliders and timed Test warning with Edit
+warning: persistent silent labeled preview, blue draggable outline and Done on
+warning. Size changes open/update it live. Dragging saves existing X/Y fields;
+polling cannot reset an in-progress drag. Native picker remains above the preview
+without changing its native frame style; preview foreground restores on close.
+No duplicate dropdown or preview timer/driver remains. Page is shorter.
+
+Warning duration1–30s defaults5 and holds text after the last confirmed threat,
+refreshing while threat continues. Hold alone cannot trigger/repeat sound or
+extend its deadline. Death, Cheetah loss/unreadable aspect and warning/module OFF
+clear real warnings. Explicit editing is distinct from real threat; Done ends it,
+module OFF cancels it, and manual editing works even when monitoring is disabled.
+Old saved color/size/position remain; only duration is a new persisted preference.
+This supersedes earlier immediate-clear-on-threat-loss/RGB/X/Y/timed-preview notes.
+
+Checks: python scripts/run_tests.py PASS (22 suites + both removal startups);
+45 Lua5.1 loadfile checks PASS; build_zip.py structure/no-orphan,ZIP integrity/source
+checks PASS; git diff --check PASS. Added drag/poll/coordinate-save, real duration
+slider/persistence, hold/expiry without audio, persistent edit/Done, disabled-module
+editing, native picker live/cancel and layering/restore tests. Native APIs/frames
+are doubled. Previous missing-text issue remains native-open, not claimed solved.
+
+Changed this task: GroupCompass/ThreatAwareness.lua,Options.lua,GroupCompass.toc;
+tests/threat_awareness_test.lua,classic_test.lua; README.md;
+docs/THREAT_AWARENESS.md,TESTING.md,PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md.
+All35 installed Forever files matched0.13.6 before replacement; all35 now match
+0.13.7 source/archive. Package dist/BlizzVision-0.13.7.zip. No provider/SavedVariables
+file/backup writes; preferences update normally in the running addon. Prior work
+preserved; no commit/push or Drive mirror write.
+
+Native next: /reload > Threat awareness > Hunter > Edit warning. Drag blue outline,
+use Warning color and live size, Done; verify color Cancel and reload persistence.
+Check real Cheetah aggro, duration retention/expiry without sound spam, aspect/death/
+OFF clear, supported world/PvP/dungeon inputs. Capture status if text still missing.
+
+## November23 —0.13.6 warning visibility and sound dropdown
+
+Tony confirms hearing Cheetah alarm in combat but no text. Read-only saved config
+has valid defaults (text,28px,red,X0/Y180), so the precise native cause remains
+unconfirmed. Hardened one shared renderer: foreground fullscreen-dialog layer,
+explicit shown/alpha, natural text height, shadow and inherited-font fallback.
+Added five-second silent Test warning; temporary updater expires/clears on OFF.
+Reportv4 records frame/text/actual visibility,font outcome,bounds,position and
+preview state. No inferred/secret threat, trigger/clear changes or fake aggro.
+
+Replaced rotating sound button with the existing Options dropdown, extending
+that helper to accept another settings owner. First3 saved sound indices stable;
+up to9 additional native SOUNDKIT choices shown only when supported. No new
+runtime file/dependency or duplicated dropdown implementation. Dropdown closes
+through existing shared-page/hide behavior. Added native visual-check steps.
+
+Changed this task: GroupCompass/ThreatAwareness.lua,Options.lua,GroupCompass.toc;
+tests/threat_awareness_test.lua,classic_test.lua; README.md;
+docs/THREAT_AWARENESS.md,TESTING.md,PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md.
+Prior outstanding work preserved; no Git commit/push or Drive mirror update.
+
+Checks: run_tests.py PASS (22 Lua5.1 suites + two removal startups);45 loadfile
+checks PASS; build_zip.py structure/no-orphan,ZIP/source equality PASS; diff check
+PASS. Regression exercises real shared sound dropdown/extras/selection/closing,
+silent preview/expiry/updater cleanup,foreground/alpha,font failure fallback and
+existing threat/clear/saved settings. All35 installed files matched0.13.5 before
+replacement and now match0.13.6 source/archive. No external addon or SavedVariables
+writes; config inspection was read-only. Package dist/BlizzVision-0.13.6.zip.
+
+OPEN native gate: /reload > Threat awareness > Hunter > Test warning. Confirm
+text, choose dropdown sound/Test sound, then actual Cheetah aggro. If still absent,
+/gcthreat status during preview/aggro then reload saves display diagnostics. Do
+not call the missing-text defect resolved until Tony confirms native visibility.
+
+## November23 —0.13.5 remove left-click RestedXP entry too
+
+Tony extended the shortcut removal to left-click options. Removed the Other
+addons > RestedXP settings button, its now-unused slash-handler branch and the
+resume-guide blurb. Closed the gap between remaining addon buttons; the launcher
+hover no longer advertises removed right-click guide controls. Right-click
+RestedXP entry was already removed in0.13.4. Guide integration and standalone
+Shortest Path/TomTom/map/report settings are unchanged.
+
+This follow-up changed GroupCompass/Options.lua,GroupCompass.toc;
+tests/options_test.lua,classic_test.lua; README.md; docs/NAVIGATION_GUIDE.md,
+PROJECT_STATUS.md; project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,
+04_PROGRESS_AND_DECISIONS.md. Existing outstanding work preserved. No commit/push.
+
+Checks: python scripts/run_tests.py PASS (22 suites plus two removal startups);
+45 Lua syntax checks PASS; build_zip.py structure/archive/source checks PASS;
+git diff --check PASS. Regression verifies no RestedXP entry is constructed in
+left-click settings and none appears in right-click lists. All35 Forever files
+matched0.13.4 before install and now match0.13.5 source/package. No provider,
+SavedVariables, backups or Drive mirror writes. Native check: /reload, inspect
+both cyan-icon menus and hover help. Visual acceptance remains open.
+
+## November23 —0.13.4 remove RestedXP right-click shortcut
+
+Removed RestedXP guide controls button and the empty Guides heading at Tony's
+request. Tracked quest retains its own heading only when supported. Party and
+TomTom direct actions, route controls, footer and guide integrations are unchanged.
+Native guide settings remain accessible through left-click Other addons.
+
+Changed this task: GroupCompass/RouteMenu.lua, GroupCompass.toc;
+tests/route_menu_test.lua, classic_test.lua; README.md;
+docs/NAVIGATION_GUIDE.md, PROJECT_STATUS.md; project-memory/00_START_HERE.md,
+03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md. Generated0.13.4 ZIP.
+All prior uncommitted Efficiency/threat/menu work preserved; no commit or push.
+
+Checks: focused route-menu test PASS (shortcut absent with provider present/missing,
+no empty Guides section, direct actions preserved); python scripts/run_tests.py
+PASS (22 suites + both removal startups);45 Lua5.1 syntax checks PASS;
+python scripts/build_zip.py and git diff --check PASS. Before install all35 files
+matched0.13.3; all35 Forever files now match0.13.4 source/archive. No provider,
+SavedVariables or backup writes. Native check: /reload, right-click cyan icon;
+confirm no RestedXP controls or Guides heading. Drive mirror not updated.
+
+## November23 — 0.13.3 route readability, inactive icons and Cheetah alarm
+
+Implemented route-list hierarchy after Tony's screenshot: explicit heading/action/
+empty row kinds, left-aligned titles with counts, indented gray empty messages
+without divider/buttons, larger title/window. Flat actions, reasons/tooltips,
+scroll limits and pooled reuse remain unchanged. Research recorded in UI_REDESIGN.md
+using Blizzard's Forever menu guide and Google's empty-state guidance.
+
+Efficiency: inactive/missing/unknown icons desaturated and dark; active/partial
+buffs colored, with green time on the icon. Sleeping-bag art comes from native
+item211527, refreshed when available. Stealth/Shadowmeld excluded; focused class
+upkeep remains. Weapons, racial buffs and XP all follow the same state styling.
+Prior0.13.2 compact layout/move functionality and outstanding work preserved.
+
+Cheetah alarm is now implemented inside the removable ThreatAwareness module,
+using its poller/DB. Only Hunter + confirmed Cheetah + readable NPC threat/tanking
+or engaged enemy targeting triggers. Supports target/focus/mouseover/boss tokens
+without nameplates; no other-addon patch, auto-cast or secret-value branching.
+Clears on aspect/threat loss, death, warning OFF or module OFF. Default red text:
+Stun Risk Toggle out of Cheetah;28px, center+180Y, raid-warning sound,10s repeat.
+Shared Threat page has enable, editable text/size/X/Y/RGB, sound choice/preview/
+mute and repeat0–60 (0 once per threat);1s minimum retrigger throttle. Diagnostic
+records current gate/reason, no secret data. PvP/dungeon restrictions may prevent
+alarms even when native secret-driven badges turn red. Combat alone is not aggro.
+Generic attacker strip/per-distance custom appearance remains separate pending work.
+
+Checks: python scripts/run_tests.py PASS (22 suites + both removal startups);
+45 Lua5.1 loadfile checks PASS; python scripts/build_zip.py PASS (structure,
+no-orphan runtime, archive integrity and source equality); git diff --check PASS.
+New coverage: empty-state hierarchy/reuse, gray/active racial/weapon/XP + item art,
+Cheetah class/aspect/death/secret/clear/mute/repeat, absent-plate boss/PvP tokens,
+actual text Enter/Escape/sound controls, validation and saved reload. Offline APIs/
+frames are doubled; no native gameplay/rendering/sound acceptance claim.
+
+Before install all35 Forever files matched0.13.2; all35 now match0.13.3 source/ZIP.
+Only exact GroupCompass install updated. No provider, SavedVariables or backup
+writes. No new Git commit/push; earlier work preserved. Drive mirror not updated.
+Native next: /reload; right-click menu with empty/populated sections; Efficiency
+inactive/active timers/item art; Threat awareness scroll to Hunter and test actual
+Cheetah aggro, other aspects/classes, sound/text settings and reload persistence.
+
+Files changed this task: GroupCompass/RouteMenu.lua, Efficiency.lua,
+EfficiencyUI.lua, ThreatAwareness.lua, Options.lua, GroupCompass.toc;
+tests/route_menu_test.lua, efficiency_test.lua, threat_awareness_test.lua,
+options_test.lua, classic_test.lua; README.md; docs/UI_REDESIGN.md,
+EFFICIENCY_ALERTS.md, THREAT_AWARENESS.md, TESTING.md, PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md.
+Generated dist/BlizzVision-0.13.3.zip. Prior uncommitted0.13.2 changes remain.
+
+## November 23 — 0.13.2 focused, compact Efficiency bar
+
+Tony narrowed scope to weapons, racials, XP and key class upkeep: hunter current
+aspect, paladin seal and equivalents for other classes. Removed the broad self-buff
+discovery (which admitted Feign Death), extra situational spells and all campfire/
+tent tracking/parser/controls. Alternative aspects, seals and buff families share
+one indicator; active icon/checked/timer changes in combat without secure action
+changes. Combined-family slots are informational; normal action bars switch them.
+Single-spell/racial secure self-casts remain. No cast bar, copied HUD or dependency.
+
+Compact native action-button rows replace dashboard lists/headings/ON/OFF/CD
+captions. Small group dividers, green buff timers, native cooldowns, stacks and
+hover details remain. Existing group toggles/icon20–48/width280–1000/position persist.
+Move bar hides settings, drag heading then Done on bar. Shared settings window
+is draggable by its header. No redundant frame/handler or new runtime file.
+
+Checks executed: python scripts/run_tests.py PASS (22 Lua5.1 suites and both
+optional-module startup replays); all45 source/test loadfile compile checks PASS;
+python scripts/build_zip.py PASS (structure/no-orphan, ZIP integrity/source bytes).
+Regression covers focused hunter/paladin filters, combat aspect updates, compact
+layout, no camp, move/Done/settings drag and existing preferences/secure actions.
+Final diff and whitespace reviewed. All35 existing Forever files matched0.13.1
+before replacement; all35 now match final0.13.2 ZIP/source. Only exact GroupCompass
+install updated; no provider, SavedVariables or backup writes.
+
+Changed: GroupCompass/Efficiency.lua, EfficiencyUI.lua, Options.lua, GroupCompass.toc;
+tests/efficiency_test.lua, options_test.lua, classic_test.lua; README.md;
+docs/EFFICIENCY_ALERTS.md, TESTING.md, PROJECT_STATUS.md;
+project-memory/00_START_HERE.md, 03_ACTIONS_AND_TODOS.md,
+04_PROGRESS_AND_DECISIONS.md; generated dist/BlizzVision-0.13.2.zip.
+
+Native acceptance OPEN: /reload; check clean rows at actual UI scale, hunter aspect
+and paladin seal changes, racial cooldowns, weapon buffs, food/bag/rest states;
+resize/group toggles, Move/Done, draggable settings and reload persistence. Offline
+frame doubles do not establish native appearance or every Forever spell variant.
+No new commit/push; prior53b8fa6 and7301609 stay local (main ahead2). Drive mirror
+not updated. Cheetah threat sound/text remains a separate TODO.
+
 ## November23 — GitHub repository is now Dax000ah/BlizzVision
 
 Verified in-place rename and same repository ID; local origin now

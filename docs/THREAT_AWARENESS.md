@@ -1,15 +1,106 @@
 # Optional threat-awareness experiment — 0.12.0
 
-## Planned hunter-only Cheetah warning — November 23
+##0.13.8 untargeted badge availability
 
-TODO, not implemented: red **Stun Risk Toggle out of Cheetah** screen warning and
-configurable standard WoW sound after confirmed aggro, gated by Hunter class
-and confirmed active Aspect of the Cheetah. Include world/PvP/dungeon/boss tests,
-editable text, size/position, sound selection/preview/mute, enable/disable and
-anti-spam controls. Clear when the aspect/threat ends; never alert on other
-classes/aspects or unknown data. This reminds the player to switch aspects;
-it does not automatically cast. Full acceptance details are in the top hunter
-Cheetah item of project-memory/03_ACTIONS_AND_TODOS.md.
+Class badges now retry unresolved nameplate/player/class metadata using their
+existing driver, independent of the optional threat module. Already resolved
+plates need no continuous class scan. Resolution, disappearance or disabling
+icons removes the retry updater. Known NPC/self/group filters and native secret
+atlas path remain unchanged; unknown data never qualifies as an enemy.
+
+This repairs a reproduced delayed-data gap; native target-only behavior still
+needs confirmation. The reported saved threat capture had0 seen plates and its
+base-icon capture was old0.11.25, so it did not establish a current filter failure.
+Badge code was byte-identical before this fix across recent releases; tint/glow/
+flash functions remain text-identical to0.13.1. No provider or CVar changes.
+
+/gcthreat status now records/prints the base class-icon report, pending count,
+nameplateShowEnemies/nameplateShowAll and public target-presence boolean along
+with existing threat/display diagnostics. No player identities/secret values saved.
+
+##0.13.7 live color/position editor and warning duration (current)
+
+Cyan icon > Threat awareness > Hunter: Edit warning opens a persistent, silent,
+clearly marked preview with blue draggable outline and Done on the warning.
+Drag it anywhere on screen; release saves center-relative position. Polling does
+not reset the anchor during dragging. The options window remains available for
+live text size/color changes; moving its heading can make more room. Done closes
+preview without creating aggro. Module OFF also ends editing; an explicitly opened
+editor can configure a disabled module. No extra preview timer/driver.
+
+Warning color opens the stock ColorPickerFrame via SetupColorPickerAndShow.
+Native selection applies all RGB components together and redraws immediately;
+Cancel restores the original color. Size slider opens/updates live preview.
+The native picker stays above our preview, whose foreground restores on picker close.
+Removed RGB and numeric X/Y sliders and the five-second Test warning flow. Existing
+color/size/position settings remain compatible; no provider/profile migration.
+
+Warning duration1–30 seconds (default5) holds text after the most recent confirmed
+threat, avoiding rapid disappearance on short or intermittent readable signals.
+It refreshes while threat remains confirmed. Hold never creates a new audio alert,
+and ends immediately on death, confirmed Cheetah loss, unreadable aspect, warning
+OFF or module OFF. Unknown threat can extend no deadline; only the previous real
+signal is retained. Repeat sound is a separate setting. Preferences persist.
+
+Native acceptance: drag/color-picker visibility, live resizing, cancel, Done,
+reload position/color/duration and world/PvP/dungeon Cheetah warning. Previous
+missing-text native issue is still open until Tony confirms; offline tests cannot
+establish native visibility. Reportv4 retains preview and duration diagnostics.
+This section supersedes older RGB/X/Y/timed-preview instructions below.
+
+##0.13.6 text visibility and preview — native confirmation open
+
+Tony hears the alarm during actual combat but sees no text. Read-only saved
+settings inspection found the default nonempty text, red RGB1/.12/.12, size28,
+X0/Y180 and warning/sound enabled. No saved-position/color explanation was found;
+the precise native cause is not yet confirmed. Do not claim a proven root cause.
+
+The shared renderer now uses FULLSCREEN_DIALOG/framelevel100, explicit text/frame
+Show/alpha1, centered natural-height text, shadow and inherited-font fallback when
+SetFont fails. Both real alerts and Test warning use it. Test warning is clearly
+prefixed Preview, lasts5s and makes no threat/sound; its temporary updater clears
+on expiry or module OFF. Real Cheetah/class/threat/death gates remain unchanged.
+
+/gcthreat status reportv4 includes frame/text shown, actual frame visibility,
+font-set outcome, native text bounds, configured position/size and preview flag.
+A combat alarm alone still cannot establish text visibility. Test the preview,
+then actual Cheetah aggro. If missing, capture status while the warning should be
+visible and reload to save it; no secret targeting data is inspected or persisted.
+
+Sound choice uses the shared Options dropdown helper rather than a cycling button.
+Existing indices1–3 are stable; additional native SOUNDKIT choices are appended
+and shown only when supported. Settings windows close their dropdown on page
+change/hide. No new file/dependency or external addon/settings modification.
+
+## Hunter Cheetah warning — 0.13.3
+
+Implemented, native acceptance OPEN. In the shared **Threat awareness** page,
+scroll to **Hunter: Cheetah stun-risk warning**. Master experiment must be enabled.
+
+- Hunter + confirmed Cheetah + readable threat only. NPC tanking/threat or engaged
+  enemy targeting can trigger; target/focus/mouseover/boss tokens support cases
+  with no nameplates. Death, aspect/threat loss, warning OFF or module OFF clears it.
+- Default red **Stun Risk Toggle out of Cheetah**,28px, centered180px above screen
+  center. Editable text (Enter saves, Escape cancels),14–64px size, X/Y and RGB.
+- Sound dropdown: the original Raid warning/Ready check/Alarm clock choices,
+  plus supported Alarm1/2, whisper, map ping, quest completion/acceptance, level-up,
+  battleground ready and raid-boss whisper constants. Unsupported extras are
+  omitted, with no guessed IDs or new library. Test sound previews; toggle mutes. Repeat0–60 seconds;0 is once per threat,
+  default10. A minimum1s throttle prevents rapid retrigger spam.
+- No automatic cancel/cast. Unknown/restricted aura, class, death or threat is
+  never treated as confirmed. Native badge tint may work with a secret targeting
+  result while this audible/text alarm cannot legally use it. Combat alone is
+  insufficient. Native world/PvP/dungeon/boss coverage needs actual-client testing.
+- `/gcthreat status` includes the current Cheetah gate; saved report persists on
+  reload/logout. No identities or secret values are recorded.
+
+Uses the existing optional module/poller/DB; no new dependency/runtime file or
+third-party changes. It remains functional without Efficiency Alerts through the
+supported direct player-aura API; when available, reuses its aura/form model.
+[Forever aura API](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua)
+and [unit threat API](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitDocumentation.lua)
+explicitly document secret/restricted results. Generic attacker-strip/per-distance
+appearance requests below are separate pending features, not claimed implemented.
 
 ## Shared settings page — November 22
 

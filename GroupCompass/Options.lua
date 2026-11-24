@@ -29,8 +29,9 @@ end
 local function closeMenu()
     if openMenu then openMenu:Hide(); openMenu = nil end
 end
-local function dropdown(title, key, choices, y, parent)
+local function dropdown(title, key, choices, y, parent, getValues, setValue)
     parent = parent or mapPage
+    getValues, setValue = getValues or settings.Get, setValue or settings.Set
     text(parent, title, 24, y)
     local picker, menu
     picker = button(parent, "", 230, 24, y - 20, function()
@@ -50,7 +51,7 @@ local function dropdown(title, key, choices, y, parent)
             for i, choice in ipairs(choices) do
                 local value, label = choice[1], choice[2]
                 button(menu, label, 218, 6, -6 - (i - 1) * 25, function()
-                    closeMenu(); settings.Set(key, value)
+                    closeMenu(); setValue(key, value)
                 end)
             end
         end
@@ -58,10 +59,13 @@ local function dropdown(title, key, choices, y, parent)
     end)
     controls[key] = function()
         for _, choice in ipairs(choices) do
-            if choice[1] == settings.Get()[key] then picker:SetText(choice[2] .. "  v"); return end
+            if choice[1] == getValues()[key] then picker:SetText(choice[2] .. "  v"); return end
         end
     end
+    controls[key]()
+    return picker, controls[key]
 end
+options.Dropdown = dropdown
 local function slider(title, key, y, parent)
     local label = text(parent, title, 24, y)
     local range = settings.Ranges[key]
@@ -138,9 +142,14 @@ local function createPanel()
     panel = CreateFrame("Frame", "GroupCompassOptions", UIParent, "BackdropTemplate")
     panel:SetSize(780, 700); panel:SetPoint("CENTER"); panel:SetFrameStrata("DIALOG")
     panel:EnableMouse(true); panel:SetClampedToScreen(true)
+    panel:SetMovable(true)
     panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
     panel:SetBackdropColor(.06, .08, .07, .98); panel:SetBackdropBorderColor(.55, .5, .35, 1)
     text(panel, "BlizzVision", 24, -20, "GameFontNormalLarge")
+    local drag = CreateFrame("Button", "GroupCompassOptionsDragHandle", panel)
+    drag:SetPoint("TOPLEFT", 12, -8); drag:SetSize(710, 32); drag:RegisterForDrag("LeftButton")
+    drag:SetScript("OnDragStart", function() panel:StartMoving() end)
+    drag:SetScript("OnDragStop", function() panel:StopMovingOrSizing() end)
     pageTitle = text(panel, "", 202, -52, "GameFontNormalLarge")
     button(panel, "X", 26, 742, -12, function() panel:Hide() end)
     local pageCount = 0
@@ -160,8 +169,10 @@ local function createPanel()
     compassPage = page("compass", "Compass", "Interface\\Icons\\INV_Misc_Map_01", 500)
     mapPage = page("map", "Markers", "Interface\\AddOns\\GroupCompass\\Textures\\person.tga", 780)
     local waypointPage = page("waypoints", "Waypoints & help", "Interface\\Icons\\INV_Misc_Map02", 548)
+    local permanentPage
+    if addon.PermanentWaypoints then permanentPage = page("permanent", "Permanent waypoints", "Interface\\Icons\\INV_Misc_Map02", 548) end
     local threatPage
-    if addon.ThreatAwareness then threatPage = page("threat", "Threat awareness", "Interface\\Icons\\Ability_DualWield", 548) end
+    if addon.ThreatAwareness then threatPage = page("threat", "Threat awareness", "Interface\\Icons\\Ability_DualWield", 1220) end
     local efficiencyPage
     if addon.EfficiencyUI then efficiencyPage = page("efficiency", "Efficiency Alerts", "Interface\\Icons\\Spell_Holy_BlessingOfWisdom", 548) end
     otherPage = page("other", "Other addons", "Interface\\Icons\\Trade_Engineering", 500)
@@ -210,10 +221,11 @@ local function createPanel()
     targetPreview = CreateFrame("Frame", nil, mapPage); targetPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -250)
     addon.PartyMarkers.DecorateTarget(targetPreview)
     addon.WaypointUI.BuildPage(waypointPage)
+    if permanentPage then addon.PermanentWaypoints.BuildPage(permanentPage) end
     if threatPage then addon.ThreatAwareness.BuildPage(threatPage) end
     if efficiencyPage then addon.EfficiencyUI.BuildPage(efficiencyPage) end
     text(otherPage, "Other addon controls — hover for help", 24, -18, "GameFontNormal")
-    local otherMessage = text(otherPage, "Resume guide: /path > Guidance > RestedXP guide > Resume guide.\nThis bottom red button refreshes [RXP] after a reload.", 24, -286)
+    local otherMessage = text(otherPage, "", 24, -226)
     otherMessage:SetWidth(440); otherMessage:SetHeight(92)
     local function openOther(kind)
         local ok, err
@@ -223,10 +235,6 @@ local function createPanel()
                 if not WorldMapFrame or not WorldMapFrame:IsShown() then ToggleWorldMap() end
                 ok = true
             else err = "World map is unavailable." end
-        elseif kind == "restedxp" then
-            local command = SlashCmdList and SlashCmdList.ACECONSOLE_RXP
-            if type(command) == "function" then ok, err = pcall(command, "")
-            else err = "Enable RestedXP, then open Options > AddOns > RestedXP Guides." end
         else ok, err = addon.Routing.OpenSettings(kind == "report" and "report" or "") end
         if ok then panel:Hide() else otherMessage:SetText(err or "Could not open this addon's controls.") end
     end
@@ -234,11 +242,9 @@ local function createPanel()
         "Open the world map. TomTom's map shortcut can add a waypoint; return to Waypoints & help to manage saved points.")
     button(otherPage, "Shortest Path settings", 250, 24, -96, function() openOther("path") end,
         "Open /path. Guidance controls guide following and Resume guide; Interface controls its own arrow and compass.")
-    button(otherPage, "RestedXP settings", 250, 24, -136, function() openOther("restedxp") end,
-        "Open /rxp. General > Features > Hide waypoint arrow hides its arrow. Keep Show all Enabled Frames checked.")
-    button(otherPage, "TomTom settings", 250, 24, -176, function() openOther("tomtom") end,
+    button(otherPage, "TomTom settings", 250, 24, -136, function() openOther("tomtom") end,
         "Open /tomtom. Waypoint Arrow controls its floating arrow without deleting saved points.")
-    button(otherPage, "Route report (diagnostics)", 250, 24, -216, function() openOther("report") end,
+    button(otherPage, "Route report (diagnostics)", 250, 24, -176, function() openOther("report") end,
         "Open /path report to troubleshoot planning and drawing. It does not change the route or send a report automatically.")
     button(panel, "Show minimap icon", 164, 18, -610, options.ShowMinimapIcon,
         "Restore only our cyan minimap icon at the lower-right. Button collectors may apply hiding again later.")
@@ -252,6 +258,9 @@ local function createPanel()
     panel:SetScript("OnShow", function() selectPage(currentPage) end)
     UISpecialFrames[#UISpecialFrames + 1] = "GroupCompassOptions"
     selectPage(currentPage)
+end
+function options.Close()
+    if panel then panel:Hide() end
 end
 function options.Open(key)
     if not panel then createPanel() end
@@ -301,7 +310,7 @@ function options.Initialize()
     local function tooltip(tip)
         tip:SetText("BlizzVision")
         tip:AddLine("Left-click: Open BlizzVision settings for the compass, markers, waypoints, Threat awareness and Efficiency Alerts.", 1, 1, 1, true)
-        tip:AddLine("Right-click: Open navigation choices for RestedXP guide controls, party members and TomTom waypoints.", 1, 1, 1, true)
+        tip:AddLine("Right-click: Choose a party member, TomTom or permanent waypoint, or manage the current route.", 1, 1, 1, true)
         tip:AddLine("Left-drag: Move this icon around the minimap.", 0.8, 0.8, 0.8, true)
     end
     local icons = LibStub and LibStub("LibDBIcon-1.0", true)

@@ -4,10 +4,10 @@ if not addon.Efficiency then return end
 local ui, model = {}, addon.Efficiency
 addon.EfficiencyUI = ui
 local get, public, number = model.Get, model.Public, model.Number
-local defaults = {enabled = true, racials = true, spells = true, weapons = true, xp = true, camp = true,
+local defaults = {enabled = true, racials = true, spells = true, weapons = true, xp = true,
     iconSize = 30, width = 520, x = 0, y = -180}
-local db, bar, status, title, selection, page
-local buttons, labels, controls = {}, {}, {}
+local db, bar, status, title, selection, page, handle, done
+local buttons, dividers, controls = {}, {}, {}
 local driver = CreateFrame("Frame")
 local dirty, moving, syncing, elapsed = false, false, false, 0
 local function combat() return InCombatLockdown and InCombatLockdown() end
@@ -26,6 +26,22 @@ local function clearCooldown(widget)
 end
 local function refreshButton(button, auras, unknown, weapon, forms)
     local entry = button.entry
+    if entry.members then
+        local preferred = entry.members[1]
+        for _, member in ipairs(entry.members) do
+            if member.priority < preferred.priority then preferred = member end
+        end
+        entry = preferred
+        for _, member in ipairs(button.entry.members) do
+            if auras[member.name] or forms[member.id] == true then entry = member; break end
+        end
+        button.icon:SetTexture(entry.icon)
+    end
+    if entry.itemID then
+        local icon = get(C_Item and C_Item.GetItemIconByID or GetItemIcon, entry.itemID)
+        if public(icon) and (type(icon) == "number" or type(icon) == "string") then button.icon:SetTexture(icon) end
+    end
+    button.displayEntry = entry
     local state, aura, extra
     if entry.id then
         state, aura = model.BuffState(entry.name, auras, unknown)
@@ -37,43 +53,28 @@ local function refreshButton(button, auras, unknown, weapon, forms)
             extra = number(current.remaining) and current.remaining > 0 and formatTime(current.remaining) or "ON"
         end
     else state, aura, extra = model.ReminderState(entry, auras, unknown) end
-    button.state = state
+    button.state, button.detail = state, extra
     button:SetChecked(state == "active" or state == "partial")
     button.remaining:SetText(""); button.remaining:SetTextColor(.3, 1, .45)
-    button.stacks:SetText("")
-    if extra then button.remaining:SetText(extra)
+    button.stacks:SetText(""); button.notice:SetText("")
+    if entry.slot and state == "active" and extra ~= "ON" then button.remaining:SetText(extra or "")
     elseif aura then
         if number(aura.expirationTime) and aura.expirationTime > 0 then
-            button.remaining:SetText((state == "waiting" and "CD " or "B ") .. formatTime(math.max(0, aura.expirationTime - GetTime())))
-            if state == "waiting" then button.remaining:SetTextColor(1, .8, .3) end
-        elseif not public(aura.expirationTime) then button.remaining:SetText("B ?")
-        else button.remaining:SetText("ON") end
-        if entry.stacks then
-            if number(aura.applications) then button.stacks:SetText(aura.applications .. "/" .. entry.stacks)
-            else button.stacks:SetText("?") end
-        elseif number(aura.applications) and aura.applications > 1 then button.stacks:SetText(aura.applications) end
-        if state == "waiting" then
-            button.remaining:SetTextColor(1, .8, .3)
-            button.remaining:SetText("CD " .. (number(aura.expirationTime) and formatTime(math.max(0, aura.expirationTime - GetTime())) or "?"))
+            button.remaining:SetText(formatTime(math.max(0, aura.expirationTime - GetTime())))
         end
-    elseif state == "unknown" then button.remaining:SetText("?")
-    elseif state == "active" then button.remaining:SetText("ON")
-    elseif entry.id then button.remaining:SetText("OFF")
-    else
-        button.remaining:SetText("MISSING"); button.remaining:SetTextColor(1, .72, .2)
+        if entry.stacks then
+            button.stacks:SetText(number(aura.applications) and (aura.applications .. "/" .. entry.stacks) or "?")
+        elseif number(aura.applications) and aura.applications > 1 then button.stacks:SetText(aura.applications) end
     end
-    local usable = entry.id and get(C_Spell and C_Spell.IsSpellUsable or IsUsableSpell, entry.id)
-    -- Native boolean color selection handles a secret castability result without Lua branching.
-    if not public(usable) then
-        local curve = C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
-        local channel = get(curve, usable, 1, .4)
-        if not public(channel) or number(channel) then button.icon:SetVertexColor(channel, channel, channel) else button.icon:SetVertexColor(.4, .4, .4) end
-    elseif entry.id then local tone = usable == true and 1 or .4; button.icon:SetVertexColor(tone, tone, tone)
-    else button.icon:SetVertexColor(state == "unknown" and .4 or 1, state == "unknown" and .4 or 1, state == "unknown" and .4 or 1) end
+    if state == "unknown" then button.notice:SetText("?")
+    elseif state == "missing" and (not entry.id or button.entry.members) then button.notice:SetText("!") end
+    local active = state == "active" or state == "partial"
+    button.icon:SetDesaturated(not active)
+    local tone = active and 1 or .4
+    button.icon:SetVertexColor(tone, tone, tone)
     if entry.id then
         -- Same native swipe as the paladin bar, independent of the green buff timer.
         local duration = get(C_Spell and C_Spell.GetSpellCooldownDuration, entry.id, true)
-        button.cdLabel:SetText("CD")
         if public(duration) and duration and button.cooldown.SetCooldownFromDurationObject then
             button.cooldown:SetCooldownFromDurationObject(duration)
         else
@@ -81,10 +82,9 @@ local function refreshButton(button, auras, unknown, weapon, forms)
             if number(start) and number(length) and public(enabled) and public(rate) then
                 if CooldownFrame_Set then CooldownFrame_Set(button.cooldown, start, length, enabled, false, rate)
                 else button.cooldown:SetCooldown(start, length) end
-                button.cdLabel:SetText(length > 1.5 and start + length > GetTime() and "CD" or "")
-            else clearCooldown(button.cooldown); button.cdLabel:SetText("CD ?") end
+            else clearCooldown(button.cooldown); button.notice:SetText("?") end
         end
-    else clearCooldown(button.cooldown); button.cdLabel:SetText("") end
+    else clearCooldown(button.cooldown) end
 end
 function ui.Refresh()
     if not bar or not db.enabled then return end
@@ -107,28 +107,27 @@ local function makeButton(index)
         b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
         b:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
         b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetAllPoints()
-        b:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2")
-        b:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
-        b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
-        b:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
     end
     if not b.cooldown then
         b.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate"); b.cooldown:SetAllPoints(b.icon)
     end
     b.cooldown:SetSwipeColor(0, 0, 0); b.cooldown:SetDrawEdge(false)
-    b.remaining = text(b, "", 0, -32); b.remaining:SetWidth(62)
-    b.cdLabel = text(b, "", 0, 10); b.cdLabel:SetTextColor(1, .8, .3)
+    b.remaining = text(b, "", 2, -2); b.remaining:SetWidth(26)
+    b.notice = text(b, "", 20, -1); b.notice:SetTextColor(1, .72, .2)
     b.stacks = b.Count or text(b, "", 12, -18)
     b:SetScript("OnEnter", function(self)
-        local entry = self.entry
+        local entry = self.displayEntry or self.entry
         if not entry then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if entry.id and GameTooltip.SetSpellByID then GameTooltip:SetSpellByID(entry.id)
         elseif entry.slot and GameTooltip.SetInventoryItem then GameTooltip:SetInventoryItem("player", entry.slot)
         else GameTooltip:SetText(entry.name) end
-        GameTooltip:AddLine(entry.help or "Left-click to cast on yourself. Green B = buff time remaining; CD swipe = ability cooldown. Alternatives need not all be active.", 1, 1, 1, true)
-        if entry.group == "camp" then GameTooltip:AddLine("Camp or equivalent class buff. Missing does not mean a usable campsite is nearby.", 1, 1, 1, true) end
-        GameTooltip:AddLine("State: " .. (self.state or "pending"), 1, 1, 1); GameTooltip:Show()
+        local help = self.entry.members and "Shows your active alternative. Change aspects/seals on your normal action bar; this indicator does not cast."
+            or entry.help or "Left-click to cast on yourself. Green time = buff duration; dark swipe/numbers = ability cooldown."
+        GameTooltip:AddLine(help, 1, 1, 1, true)
+        GameTooltip:AddLine("State: " .. (self.state or "pending"), 1, 1, 1)
+        if self.detail and self.detail ~= "" then GameTooltip:AddLine(self.detail, 1, 1, 1) end
+        GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     buttons[index] = b; return b
@@ -137,15 +136,15 @@ local function createBar()
     bar = CreateFrame("Frame", "GroupCompassEfficiencyAlerts", UIParent, "BackdropTemplate")
     bar:SetFrameStrata("MEDIUM"); bar:SetClampedToScreen(true)
     bar:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-    bar:SetBackdropColor(.04, .04, .04, .8); bar:SetBackdropBorderColor(.4, .35, .2, .7)
+    bar:SetBackdropColor(0, 0, 0, 0); bar:SetBackdropBorderColor(0, 0, 0, 0)
     title = text(bar, "Efficiency Alerts", 8, -6)
     selection = CreateFrame("Frame", nil, bar, "BackdropTemplate")
     selection:SetAllPoints(); selection:SetBackdrop({edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2})
     selection:SetBackdropBorderColor(.15, .7, 1, 1); selection:Hide()
-    local handle = CreateFrame("Button", nil, bar)
+    handle = CreateFrame("Button", nil, bar)
     handle:SetPoint("TOPLEFT"); handle:SetSize(210, 24); handle:RegisterForDrag("LeftButton")
     handle:RegisterForClicks("RightButtonUp")
-    handle:SetScript("OnClick", function() addon.Options.Open("efficiency") end)
+    handle:SetScript("OnClick", function() if moving then ui.ToggleMove() else addon.Options.Open("efficiency") end end)
     bar:SetMovable(true)
     handle:SetScript("OnDragStart", function() if moving and not combat() then bar:StartMoving() end end)
     handle:SetScript("OnDragStop", function()
@@ -154,6 +153,10 @@ local function createBar()
         local x, y = bar:GetCenter(); local px, py = UIParent:GetCenter()
         if number(x) and number(y) and number(px) and number(py) then db.x, db.y = x - px, y - py end
     end)
+    done = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
+    done:SetPoint("TOPRIGHT", -4, -1); done:SetSize(48, 20); done:SetText("Done")
+    done:SetScript("OnClick", function() ui.ToggleMove() end)
+
 end
 function ui.Apply()
     if not db then return end
@@ -163,50 +166,62 @@ function ui.Apply()
     if not C_Spell and not GetSpellInfo then return end
     if not bar then createBar() end
     for _, b in ipairs(buttons) do b.entry = nil; b:SetAttribute("type", nil); b:Hide() end
-    for _, label in ipairs(labels) do label:Hide() end
+    for _, divider in ipairs(dividers) do divider:Hide() end
     if not db.enabled then bar:Hide(); return end
-    local spells = model.Discover()
+    local spells = model.Slots()
     local entries = {}
     for _, s in ipairs(spells) do entries[#entries + 1] = s end
     for _, s in ipairs(model.Weapons()) do entries[#entries + 1] = s end
     local level = get(UnitLevel, "player")
     for _, s in ipairs(model.Reminders) do if s.group ~= "xp" or not number(level) or level < 60 then entries[#entries + 1] = s end end
-    local count, line = 0, 0
-    local cell, y = math.max(66, db.iconSize + 8), 29
-    local columns = math.max(1, math.floor((db.width - 16) / cell))
+    local count, dividerCount, x, y = 0, 0, 8, 24
+    local cell, rowHeight = db.iconSize + 6, db.iconSize + 16
     for _, group in ipairs(model.Groups) do
         local grouped = {}
         if db[group[1]] then for _, entry in ipairs(entries) do if entry.group == group[1] then grouped[#grouped + 1] = entry end end end
         if #grouped > 0 then
-            line = line + 1
-            local label = labels[line] or text(bar, "", 0, 0); labels[line] = label
-            label:ClearAllPoints(); label:SetPoint("TOPLEFT", 8, -y); label:SetText(group[2]); label:Show(); y = y + 25
-            for i, entry in ipairs(grouped) do
+            if count > 0 and x > 8 then
+                if x + 8 + db.iconSize > db.width - 8 then x, y = 8, y + rowHeight
+                else
+                    dividerCount = dividerCount + 1
+                    local divider = dividers[dividerCount] or bar:CreateTexture(nil, "BACKGROUND"); dividers[dividerCount] = divider
+                    divider:ClearAllPoints(); divider:SetPoint("TOPLEFT", x, -y)
+                    divider:SetSize(1, db.iconSize); divider:SetColorTexture(.65, .55, .3, .5); divider:Show()
+                    x = x + 8
+                end
+            end
+            for _, entry in ipairs(grouped) do
+                if x + db.iconSize > db.width - 8 then x, y = 8, y + rowHeight end
                 count = count + 1
                 local b = buttons[count] or makeButton(count)
                 b.entry = entry
                 b:SetScale(db.iconSize / 30); b:SetSize(30, 30)
-                b:ClearAllPoints(); b:SetPoint("TOPLEFT", bar, "TOPLEFT", (8 + ((i - 1) % columns) * cell) * 30 / db.iconSize, -(y + math.floor((i - 1) / columns) * (db.iconSize + 29)) * 30 / db.iconSize)
+                b:ClearAllPoints(); b:SetPoint("TOPLEFT", bar, "TOPLEFT", x * 30 / db.iconSize, -y * 30 / db.iconSize)
                 b.icon:SetTexture(entry.icon)
-                b.remaining:ClearAllPoints(); b.remaining:SetPoint("TOPLEFT", 0, -32)
-                b.remaining:SetWidth((cell - 4) * 30 / db.iconSize)
+                b.remaining:ClearAllPoints(); b.remaining:SetPoint("TOPLEFT", 2, -2)
+                b.remaining:SetWidth(26)
                 if b.remaining.GetFont then
                     local font, _, flags = b.remaining:GetFont()
-                    b.remaining:SetFont(font, 10 * 30 / db.iconSize, flags)
-                    b.cdLabel:SetFont(font, 10 * 30 / db.iconSize, flags)
+                    b.remaining:SetFont(font, 9 * 30 / db.iconSize, flags)
                 end
                 if entry.id then b:SetAttribute("type", "spell"); b:SetAttribute("spell", entry.id); b:SetAttribute("unit", "player") end
-                b:Show()
+                b:Show(); x = x + cell
             end
-            y = y + math.ceil(#grouped / columns) * (db.iconSize + 29) + 6
         end
     end
-    bar:SetSize(db.width, math.max(65, y + 8))
+    bar:SetSize(db.width, y + db.iconSize + 18)
+    handle:SetSize(db.width - 60, 22)
     bar:ClearAllPoints(); bar:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
-    selection:SetShown(moving); bar:Show()
+    selection:SetShown(moving); done:SetShown(moving); bar:Show()
     title:SetText(moving and "Efficiency Alerts — drag title to move" or "Efficiency Alerts")
-    if status then status:SetText("Checked = active; dim = unusable. CD swipe = cooldown; green B = buff time.\nRight-click the bar title to return here. Layout changes wait until combat ends.") end
+    if status then status:SetText("Lit = active; gray = inactive. Green time = buff; dark swipe = cooldown. ! = missing; ? = unknown.\nMove bar hides settings. Drag its title, then click Done on the bar.") end
     ui.Refresh()
+end
+function ui.ToggleMove()
+    if combat() then if status then status:SetText("Move the bar after combat ends.") end; return end
+    if not db or not db.enabled then if status then status:SetText("Enable the bar before moving it.") end; return end
+    moving = not moving; ui.Apply()
+    if moving then addon.Options.Close() end
 end
 function ui.Set(key, value)
     if not db or defaults[key] == nil then return end
@@ -221,7 +236,7 @@ function ui.Report()
     local entries = model.Discover()
     local auras, unknown = model.Auras()
     local report = {version = 1, learned = {}, auraUnknown = unknown,
-        campingCombined = auras.campingUnknown, foodUnknown = auras.foodUnknown or false,
+        foodUnknown = auras.foodUnknown or false,
         nativeArt = SmallActionButtonMixin ~= nil, pendingLayout = dirty,
         errors = model.Issues.count, lastError = model.Issues.last,
         locale = GetLocale and GetLocale() or "unknown"}
@@ -258,11 +273,8 @@ function ui.BuildPage(parent)
         controls[key] = {slider = s, label = label, title = row[2]}
     end
     local edit = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    edit:SetSize(190, 24); edit:SetPoint("TOPLEFT", 24, -392); edit:SetText("Move bar / finish moving")
-    edit:SetScript("OnClick", function()
-        if combat() then status:SetText("Move the bar after combat ends."); return end
-        moving = not moving; ui.Apply()
-    end)
+    edit:SetSize(190, 24); edit:SetPoint("TOPLEFT", 24, -392); edit:SetText("Move bar")
+    edit:SetScript("OnClick", ui.ToggleMove)
     status = text(page, "", 24, -435); status:SetWidth(440); status:SetHeight(64)
     local report = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     report:SetSize(170, 24); report:SetPoint("TOPLEFT", 24, -510); report:SetText("Diagnostic report")

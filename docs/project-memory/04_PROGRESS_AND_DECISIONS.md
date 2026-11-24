@@ -1,5 +1,114 @@
 # Progress, Verification and Decisions — Group Compass
 
+## November 23 — Permanent waypoints0.14.0
+
+Completed the expanded voice request: selected built-in SW/IF trainer/city shortcuts
+with all/none/individual checkboxes and their own direct right-click section.
+107 references, per-character flags, stock route API, no TomTom duplication or
+runtime Questie dependency. All23 suites + two removal startups and47 syntax checks
+pass; all36 installed files match ZIP/source. Native trainer/UI/routes/persistence
+remain open. Prior work preserved; no commit/push/provider/Drive/settings-file write.
+
+## November23 —0.13.8 target-only PvP native check remains OPEN
+
+Target-only symptom clarified.0-plate threat capture/old base scan cannot identify
+current native cause; recent base icon code and tint/glow rules unchanged. Reproduced
+late metadata not retried; fixed on existing driver with unresolved-only0.2s retry,
+stopping on resolution/removal/disable.22 suites + two removal startups,45 syntax,
+structure/ZIP and35 installed matches PASS. Reload, clear target facing nearby
+enemies; verify icons/glow without targeting. If not, /gcthreat status then reload
+now saves class scan/pending/CVars with threat in one report. Native resolution
+not yet confirmed. No commit/push/provider/settings-file/Drive writes; prior work
+preserved. Full files/evidence in latest PROJECT_STATUS.md.
+
+## November23 —0.13.7 live editor/duration native check
+
+Installed native color picker/live Cancel, persistent Edit warning with drag/
+Done and live size; no RGB/X/Y sliders or expiring test loop. New duration1–30s,
+default5s after last confirmed threat, no audio from hold; Cheetah loss/death/OFF
+clear.22 suites + two removal startups,45 syntax checks,structure/ZIP and35 installed
+matches pass. Native: reload, edit/drag/color/size/Done/reload persistence and real
+Cheetah duration/clear/sound. Missing-text native issue remains open until observed.
+No commit/push/provider/SavedVariables-file/Drive write. Prior work preserved;
+see latest PROJECT_STATUS.md for complete behavior/files/evidence.
+
+## November23 —0.13.6 missing-text native check remains OPEN
+
+Saved config defaults valid; exact cause unconfirmed. Installed foreground,
+explicitly visible/shadowed warning renderer with font fallback,5s silent Test
+warning and reportv4 display diagnostics. Replaced cycling sound control with
+shared dropdown and extra supported native sounds; saved original indices stable.
+22 suites + two removal startups,45 syntax checks,structure/ZIP and35 installed
+matches pass. Reload > Threat awareness > Hunter > Test warning; select/Test sound,
+then real Cheetah aggro. If text absent, status during preview/aggro then reload.
+Do not claim native resolution from offline tests. No commit/push/provider or
+SavedVariables writes; earlier work preserved. Detailed current status has files.
+
+## November23 —0.13.5 remove left-click RestedXP entry too
+
+Tony extended the shortcut removal to left-click options. Removed the Other
+addons > RestedXP settings button, its now-unused slash-handler branch and the
+resume-guide blurb. Closed the gap between remaining addon buttons; the launcher
+hover no longer advertises removed right-click guide controls. Right-click
+RestedXP entry was already removed in0.13.4. Guide integration and standalone
+Shortest Path/TomTom/map/report settings are unchanged.
+
+This follow-up changed GroupCompass/Options.lua,GroupCompass.toc;
+tests/options_test.lua,classic_test.lua; README.md; docs/NAVIGATION_GUIDE.md,
+PROJECT_STATUS.md; project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md,
+04_PROGRESS_AND_DECISIONS.md. Existing outstanding work preserved. No commit/push.
+
+Checks: python scripts/run_tests.py PASS (22 suites plus two removal startups);
+45 Lua syntax checks PASS; build_zip.py structure/archive/source checks PASS;
+git diff --check PASS. Regression verifies no RestedXP entry is constructed in
+left-click settings and none appears in right-click lists. All35 Forever files
+matched0.13.4 before install and now match0.13.5 source/package. No provider,
+SavedVariables, backups or Drive mirror writes. Native check: /reload, inspect
+both cyan-icon menus and hover help. Visual acceptance remains open.
+
+## November23 —0.13.4 remove RestedXP right-click shortcut
+
+Removed RestedXP guide controls button and the empty Guides heading at Tony's
+request. Tracked quest retains its own heading only when supported. Party and
+TomTom direct actions, route controls, footer and guide integrations are unchanged.
+Native guide settings remain accessible through left-click Other addons.
+
+Changed this task: GroupCompass/RouteMenu.lua, GroupCompass.toc;
+tests/route_menu_test.lua, classic_test.lua; README.md;
+docs/NAVIGATION_GUIDE.md, PROJECT_STATUS.md; project-memory/00_START_HERE.md,
+03_ACTIONS_AND_TODOS.md,04_PROGRESS_AND_DECISIONS.md. Generated0.13.4 ZIP.
+All prior uncommitted Efficiency/threat/menu work preserved; no commit or push.
+
+Checks: focused route-menu test PASS (shortcut absent with provider present/missing,
+no empty Guides section, direct actions preserved); python scripts/run_tests.py
+PASS (22 suites + both removal startups);45 Lua5.1 syntax checks PASS;
+python scripts/build_zip.py and git diff --check PASS. Before install all35 files
+matched0.13.3; all35 Forever files now match0.13.4 source/archive. No provider,
+SavedVariables or backup writes. Native check: /reload, right-click cyan icon;
+confirm no RestedXP controls or Guides heading. Drive mirror not updated.
+
+## November23 —0.13.3 readability and alarm
+
+Separate menu heading/action/empty states; preserve direct destination access.
+Gray inactive Efficiency icons, colored active with on-icon timer, real bag item
+art and no stealth. Cheetah alarm now implemented with all requested Cheetah text,
+size/position/RGB/sound/mute/repeat options in existing Threat module. Readable
+Hunter+aspect+threat gate only; secret PvP/dungeon inputs remain unsupported for
+alarm triggering.22 suites + two removal startups,45 syntax checks, structure/ZIP
+and35 installed hashes pass. Native visual/sound/data/settings checks open. No
+new commit/push/provider/SavedVariables/Drive write; previous work preserved.
+
+## November23 — focused action-style Efficiency0.13.2
+
+Tony rejects the dashboard/spellbook and camp benefits. Keep four toggle groups:
+weapons, racials, XP and curated class upkeep (hunter current aspect/paladin seal).
+Alternatives share one fixed status slot, avoiding protected click changes in
+combat. No arbitrary self-buff discovery, Feign Death or camp/tent code. Compact
+native button rows, dividers and tooltip details; Move hides settings with Done
+on the bar, and settings header now drags.22 suites, optional removal startups,
+45 compile checks, structure/ZIP and35 installed-byte matches pass. Native visual,
+class-state and reload checks remain open. No new commit/push/Drive write.
+
 ## November 23 — BlizzVision branding
 
 Tony chose BlizzVision as the broader visibility-toolkit name. Implemented

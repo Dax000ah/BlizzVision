@@ -1,5 +1,20 @@
 # BlizzVision for WoW Classic Era/Hardcore and Forever
 
+**0.14.2 waypoint visibility:** under **Waypoints & help** or at the bottom of the
+quick waypoint menu, check **Show waypoints from other addons** to restore
+addon-managed TomTom points in our list, compass and
+right-click menu. Default off, saved per character. Nothing is deleted or stopped;
+shown managed points identify their owning addon. Your own points and Permanent
+waypoints are unaffected.
+
+**Permanent waypoints:** cyan icon left-click > **Permanent waypoints**.
+Choose individual entries, **Select all**, or **None** from 107 built-in Forever
+destinations: Stormwind, Ironforge and 105 class/profession/support trainers.
+Checked locations appear in their own right-click section; click one for its
+golden path. Choices start empty and persist per character. No TomTom points are
+created, and unchecking does not cancel an active route. Shortest Path supplies
+routing. [Catalog, sources and checks](docs/PERMANENT_WAYPOINTS.md).
+
 **0.13.1 — renamed to BlizzVision:** a visibility toolkit for hard-to-see game
 information: compass/navigation, markers, threat awareness and Efficiency Alerts.
 Open **`/blizzvision`** or left-click the cyan minimap icon. AddOns, the options
@@ -10,26 +25,68 @@ saved preferences, waypoints, minimap placement and route integration are retain
 The installed folder/TOC and SavedVariables keep the internal **GroupCompass**
 identity for compatibility. Install only the packaged **GroupCompass** folder;
 BlizzVision is its displayed name. Do not install a second copy under another
-folder. The release archive is **BlizzVision-0.13.1.zip**.
+folder. The release archive is **BlizzVision-0.14.2.zip**.
 
-**0.13.0 Efficiency Alerts:** a new default-on upkeep bar, configured from
-**cyan GC icon > Efficiency Alerts** or `/gcefficiency`. Uses the native small
-paladin-style button art in Forever, secure self-cast clicks, checked active
-icons, dim unusable icons and native cooldown swipes. Green **B** timers show
-buff time independently; **CD** marks cooldowns. Stack counts remain visible.
+**0.13.8 PvP icon retry:** unresolved player/class metadata is retried on the
+existing class-icon driver, so late data can draw a badge without selecting that
+player or receiving another event. Retries stop on resolution/removal/disable.
+Red/yellow tint, glow and flash rules are unchanged. Native target-only symptoms
+still need a live retest. `/gcthreat status` now includes the class-icon scan,
+nameplate CVars and target-presence state in the same saved report.
 
-Groups: racial abilities, learned class buffs/upkeep, temporary weapon
-enhancements, XP/rest and camp benefits. Each group can be disabled separately.
-Change **Icon size** and **Bar width**; use **Move bar / finish moving**, drag the
-bar title, then click again to lock. Right-click its title to return to settings.
-Layout changes wait until combat ends. No automatic spell casting or replacement
-of the native StanceBar/Edit Mode layout. Preferences and position persist.
+**0.13.7 live warning editor:** Threat awareness > Hunter > **Edit warning** keeps
+an on-screen preview visible until **Done**. Drag its blue outline to position it;
+change **Warning text size** to resize live. **Warning color...** opens WoW's
+native color picker with live updates; Cancel restores the original color. No
+RGB or X/Y sliders, and no timed preview/retest loop.
 
-Research/catalog, limits and native checks: [Efficiency Alerts](docs/EFFICIENCY_ALERTS.md).
-Some XP/camp names are English-only; restricted, unresolved combined Camping or
-unverified food-XP data shows **?**, not a false missing reminder. Native appearance,
-clicks and catalog coverage still require in-game acceptance. `/gcefficiency status`
-saves a small diagnostic on reload/logout. No new required addon dependency.
+**Warning duration** (1–30s; default5s) keeps the real text readable after the last
+confirmed threat signal. Continued threat refreshes it; leaving Cheetah, death or
+warning/module OFF clears it immediately. This does not repeat sounds from old
+threat. Sound dropdown and independent sound-repeat controls remain unchanged.
+
+The warning sound dropdown and Test sound remain available. Real alerts retain
+foreground text, shadow, font fallback and `/gcthreat status` display diagnostics.
+Live gameplay/appearance confirmation is still required.
+
+**0.13.3:** right-click targets now use left-aligned headings with counts and
+indented gray empty messages. Only destinations/actions get buttons. No empty
+message gets a heading divider. Direct access, routing and scrolling are unchanged.
+
+Efficiency icons are **dark gray when inactive** and **colored when active**, with
+remaining buff time on the icon. The sleeping bag uses its actual client item icon.
+Stealth/Shadowmeld and campfire/tent benefits are excluded.
+
+**Hunter Cheetah alarm:** cyan icon > **Threat awareness**, scroll to **Hunter:
+Cheetah stun-risk warning**. Configure warning on/off, sound/mute/preview, repeat
+interval (0 = once per threat), message, live text size, drag position and native color picker.
+Default: red **Stun Risk Toggle out of Cheetah**, raid-warning sound,10s repeats.
+Requires confirmed active Cheetah and readable aggro/engaged targeting. Secret PvP
+or dungeon data cannot trigger the alarm. No automatic casting/aspect switching.
+`/gcthreat status` reports its latest gate/reason; `/reload` saves the diagnostic.
+
+**Efficiency Alerts:** a compact action-style bar with racial abilities,
+weapon buffs, XP/rest reminders and focused class upkeep. Hunters get one current
+aspect indicator; paladins get one seal indicator. Other classes get their key
+upkeep buffs. No Feign Death, combat rotation, cast bars or campfire benefits.
+
+Open **cyan icon > Efficiency Alerts** or `/gcefficiency`. Toggle each group,
+change **Icon size** (20–48) and **Bar width** (280–1000). **Move bar** closes
+settings; drag the bar title and click **Done** on the bar. The options window
+can also be dragged by its heading. Preferences and bar position persist.
+
+Native small action-button art shows checked active icons, gray inactive icons,
+cooldown swipes, green buff timers and stack counts. No constant tracker lists or
+ON/OFF/CD labels. Hover for details: **!** = missing, **?** = unknown. A combined
+aspect/seal indicator shows the active choice; change it using your normal action
+bar. Single-spell and racial buttons retain their prepared secure self-cast clicks.
+No automatic casting; layout changes wait until combat ends.
+
+Food XP, sleeping-bag stacks and rested XP remain; campfire/tent reminders are
+removed. Some XP names are English-only; unreadable state stays unknown. Native
+appearance and per-class coverage need in-game acceptance. See
+[Efficiency Alerts](docs/EFFICIENCY_ALERTS.md) and [tests](docs/TESTING.md).
+`/gcefficiency status` saves a diagnostic on reload/logout. No new dependency.
 
 **0.12.0 shared settings:** left-click the cyan icon or `/blizzvision options`.
 Use the persistent left-side pages: **Compass**, **Markers**, **Waypoints & help**,
@@ -168,7 +225,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   BlizzVision in AddOns. You should see `BlizzVision 0.13.1 loaded` in chat.
+   BlizzVision in AddOns. You should see `BlizzVision 0.14.2 loaded` in chat.
 3. Use `/blizzvision demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/blizzvision demo reset` places new samples.
@@ -217,7 +274,8 @@ Members are current-location snapshots: reselect after they move. Retry resubmit
 our current target; Stop cancels only our route. For other journeys use Shortest
 Path's controls. Its automatic guide/arrow followers stay as configured there.
 
-**RestedXP guide controls...** opens Shortest Path settings. Choose Guidance >
+Our left- and right-click menus have no RestedXP-specific shortcuts. Configure
+guide following directly in Shortest Path (`/path`): Guidance >
 Follow RestedXP guides, then RestedXP guide > Resume guide. The upstream API has
 no one-click guide-resume or next-turn getter. Use Shortest Path's native arrow/
 compass for turns; our bar continues to show members and TomTom destinations.

@@ -47,12 +47,36 @@ local entries = model.Discover()
 assert(#entries == 2 and entries[1].id == 2 and entries[2].group == "racials", "deduplicate rank; include active racial; exclude attack and passive")
 C_Spell.IsSelfBuff=function(id)return id==6 end
 book[#book+1]={spellID=6,name='New Forever self buff',isPassive=false}
-assert(#model.Discover()==3, 'native self-buff classification includes learned additions without a new hardcoded spell ID')
+assert(#model.Discover()==2, 'arbitrary self-buffs must not expand the focused upkeep list')
 book[#book]=nil
 class, race = "HUNTER", "NightElf"
 book = {{spellID=10,name="Aspect of the Monkey",isPassive=false}, {spellID=11,name="Elune's Light",isPassive=false}, {spellID=4,name="Fireball",isPassive=false}}
 entries = model.Discover()
 assert(#entries == 2 and entries[1].group == "spells" and entries[2].group == "racials", "race/class detection refreshes without mage leftovers")
+spellNames[13165]='Aspect of the Hawk'
+book[#book+1]={spellID=13165,name='Aspect of the Hawk',isPassive=false}
+book[#book+1]={spellID=6,name='Feign Death',isPassive=false}
+local slots=model.Slots()
+assert(#slots==2 and slots[1].members and #slots[1].members==2,'all aspects share one indicator; Feign Death excluded even when self-buff')
+book[#book]=nil;book[#book]=nil
+book[#book+1]={spellID=1784,name='Stealth',isPassive=false}
+book[#book+1]={spellID=20580,name='Shadowmeld',isPassive=false,subName='Racial'}
+assert(#model.Slots()==2,'neither regular stealth nor racial stealth belongs in efficiency')
+book[#book]=nil;book[#book]=nil
+
+local hunterBook = book
+class = "PALADIN"
+spellNames[20154] = "Seal of Righteousness"; spellNames[20165] = "Seal of Light"
+book = {{spellID=20154,name="Seal of Righteousness",isPassive=false},
+    {spellID=20165,name="Seal of Light",isPassive=false},
+    {spellID=465,name="Devotion Aura",isPassive=false},
+    {spellID=19740,name="Blessing of Might",isPassive=false}}
+spellNames[465]="Devotion Aura";spellNames[19740]="Blessing of Might"
+local paladinSlots=model.Slots()
+assert(#paladinSlots==1 and paladinSlots[1].name=="Seal" and #paladinSlots[1].members==2,
+    "paladin class indicator is one seal, without unrelated aura/blessing trackers")
+class, book = "HUNTER", hunterBook
+
 local weapons = model.Weapons()
 assert(#weapons == 1 and weapons[1].slot == 16 and weapons[1].state == "active" and weapons[1].remaining == 60, "shield excluded; weapon milliseconds converted")
 enchanted = false
@@ -82,27 +106,19 @@ local bag = model.Reminders[2]
 assert(model.ReminderState(bag, {['Well-Rested']={applications=1}},false)=="partial")
 assert(model.ReminderState(bag, {['Well-Rested']={applications=3}},false)=="active")
 assert(model.ReminderState(bag, {['Well-Rested']={applications=secret}},false)=="unknown")
-local intellect = model.Reminders[10]
-assert(intellect.name == "Intellect")
-assert(model.ReminderState(intellect,{['Arcane Intellect']={}},false)=="active", "class equivalent satisfies campsite bonus")
-assert(model.ReminderState(intellect,{campingUnknown=true},false)=="unknown", "unresolved combined Camping is not missing")
+for _,group in ipairs(model.Groups)do assert(group[1]~='camp')end
+assert(#model.Reminders==3,'only food, sleeping bag and rested-XP reminders remain')
+for _,reminder in ipairs(model.Reminders)do assert(reminder.name~='Camp Tent' and reminder.group~='camp')end
 local oldAuras=auras
 auras={{name='Well Fed',expirationTime=500},{name='Camping',expirationTime=600}}
 spellNames[19705]='Well Fed'
 C_TooltipInfo={GetUnitBuff=function(_,index)return {lines={{leftText=index==1 and 'Experience gained from kills increased by 5%.' or 'Incense Candle'}}}end}
 buffs,unknown=model.Auras()
 assert(model.ReminderState(model.Reminders[1],buffs,unknown)=='active')
-assert(model.ReminderState(intellect,buffs,unknown)=='active')
 C_TooltipInfo=nil
 buffs,unknown=model.Auras()
 assert(model.ReminderState(model.Reminders[1],buffs,unknown)=='unknown','ordinary Well Fed without readable XP evidence is not assumed XP food')
 auras=oldAuras
-C_UnitAuras.GetDebuffDataByIndex=function(_,index)if index==1 then return {name='Boosted Rest',expirationTime=800}end end
-buffs,unknown=model.Auras()
-assert(model.ReminderState(model.Reminders[4],buffs,unknown)=='waiting','tent reuse is a debuff cooldown, not an active XP buff')
-UnitXPMax=function()return 10000 end;xp=500
-assert(model.ReminderState(model.Reminders[4],{},false)=='active','enough rested reserve makes a tent unnecessary')
-
 -- Real UI module: secure actions, native art/cooldown handoffs, combat deferral,
 -- independent buff/cooldown presentation, settings and persistence.
 local frames = {}
@@ -111,6 +127,7 @@ local function region()
     function t:SetText(v) self.text=v end
     function t:SetTextColor(...) self.color={...} end
     function t:SetVertexColor(...) self.color={...} end
+    function t:SetDesaturated(v) self.desaturated=v end
     function t:SetTexture(v) self.texture=v end
     function t:SetColorTexture(...)self.color={...}end
     for _,k in ipairs({'SetPoint','ClearAllPoints','SetWidth','SetHeight','SetAllPoints','SetSize'}) do t[k]=function()end end
@@ -165,18 +182,27 @@ local spellButton
 for _,f in ipairs(frames)do if f.entry and f.entry.name=='Eureka!'then spellButton=f end end
 assert(spellButton and spellButton.attrs.type=='spell' and spellButton.attrs.spell==3 and spellButton.attrs.unit=='player')
 assert(spellButton.template=='SmallActionButtonTemplate,SecureActionButtonTemplate')
-assert(spellButton.checked and spellButton.remaining.text=='B 6s' and spellButton.cooldown.duration==cooldownObject, 'buff and cooldown coexist independently')
-local tentButton
-for _,f in ipairs(frames)do if f.entry and f.entry.name=='Camp Tent'then tentButton=f end end
-assert(tentButton.remaining.text=='CD 12m' and not tentButton.checked, 'tent reuse gets an amber CD timer, not a green buff timer')
+assert(spellButton.checked and spellButton.remaining.text=='6s' and spellButton.cooldown.duration==cooldownObject, 'buff and cooldown coexist independently without permanent CD/OFF labels')
+assert(bar.height<=120, 'all fixture groups must fit compact action-style rows, not separate dashboard sections')
 local weaponButton
 for _,f in ipairs(frames)do if f.entry and f.entry.slot==16 then weaponButton=f end end
-assert(weaponButton.remaining.text=='MISSING','absent weapon enhancements have a visible reminder')
-enchanted=true;ui.Refresh();assert(weaponButton.remaining.text=='1m' and weaponButton.checked)
+assert(weaponButton.icon.desaturated and weaponButton.icon.color[1]==.4)
+assert(weaponButton.remaining.text=='' and weaponButton.notice.text=='!','missing enhancements use a compact badge and hover details')
+enchanted=true;ui.Refresh();assert(weaponButton.remaining.text=='1m' and weaponButton.checked and not weaponButton.icon.desaturated)
 enchanted=false
+local savedBuffs=auras
+auras={};ui.Refresh()
+assert(spellButton.icon.desaturated and spellButton.icon.color[1]==.4,'inactive racial must be dark gray, even if castable')
+local bagButton
+for _,f in ipairs(frames)do if f.entry and f.entry.name=='Sleeping bag' then bagButton=f end end
+C_Item.GetItemIconByID=function(id)assert(id==211527);return 424242 end
+ui.Refresh();assert(bagButton.icon.texture==424242 and bagButton.icon.desaturated,'bag uses the native item icon, gray without XP buff')
+auras={{name='Well-Rested',applications=1,duration=7200,expirationTime=7300}};ui.Refresh()
+assert(not bagButton.icon.desaturated and bagButton.remaining.text=='2h','earned XP buff lights up with its real time')
+auras=savedBuffs
 usable=secret
 C_CurveUtil={EvaluateColorValueFromBoolean=function(v,a,b)assert(v==secret and a==1 and b==.4);return secret end}
-ui.Refresh();assert(spellButton.icon.color[1]==secret,'secret usability goes only to native color setter')
+ui.Refresh();assert(spellButton.icon.color[1]==1 and not spellButton.icon.desaturated,'active state drives lighting, independent of secret usability')
 inCombat=true
 ui.Set('racials',false);ui.Set('width',800)
 assert(bar.width==520 and spellButton.entry,'layout/group changes defer until combat ends')
@@ -195,10 +221,33 @@ ui.Set('enabled',true)
 local page=CreateFrame('Frame')
 ui.BuildPage(page)
 assert(page.scripts.OnShow)
+local closed=0
+addon.Options={Close=function()closed=closed+1 end}
+ui.ToggleMove();assert(closed==1, 'moving must close settings so the bar is reachable')
+local finish
+for _,f in ipairs(frames)do if f.text=='Done' and f.parent==bar then finish=f end end
+assert(finish and finish.shown, 'finish control must be on the bar, independent of hidden settings')
+finish.scripts.OnClick();assert(not finish.shown)
+inCombat=true;ui.ToggleMove();assert(closed==1,'combat cannot start moving a secure bar');inCombat=false
 local report=ui.Report()
 assert(report.nativeArt and #report.learned==2 and GroupCompassEfficiencyDB.report==report)
 ui.Initialize();assert(GroupCompassEfficiencyDB.report==report,'saved diagnostic survives reload initialization')
+-- A combined aspect slot changes appearance in combat without changing its action.
+class,race="HUNTER","NightElf"
+book={{spellID=13163,name="Aspect of the Monkey",isPassive=false},
+    {spellID=13165,name="Aspect of the Hawk",isPassive=false}}
+ui.Set('spells',true);ui.Set('enabled',true)
+local aspect
+for _,f in ipairs(frames)do if f.entry and f.entry.members then aspect=f end end
+assert(aspect and not aspect.attrs.type,'family indicator must not bind a changing secure action')
+auras={{name="Aspect of the Monkey"}}
+inCombat=true;ui.Refresh()
+assert(aspect.displayEntry.id==13163 and aspect.checked)
+auras={{name="Aspect of the Hawk"}};ui.Refresh()
+assert(aspect.displayEntry.id==13165 and aspect.checked and not aspect.attrs.type)
+inCombat=false
 ui.Set('enabled',false)
+class,race="MAGE","Gnome"
 -- Actual legacy adapter and classic secure-button fallback, not a modern shim.
 C_Spell,C_SpellBook,C_UnitAuras,SmallActionButtonMixin=nil,nil,nil,nil
 spellNames[2],spellNames[3]='Arcane Intellect','Eureka!'
@@ -219,4 +268,4 @@ assert(loadfile('GroupCompass/EfficiencyUI.lua'))('GroupCompass',legacy)
 legacy.EfficiencyUI.Initialize()
 local legacySpell=GroupCompassEfficiencyButton1
 assert(legacySpell.template=='SecureActionButtonTemplate' and legacySpell.cooldown.length==120)
-io.write('PASS: efficiency race/class discovery, ranks, aura errors/secrets, weapon slots, rest/stack/equivalent buffs, native art, secure click attributes, independent timers, combat deferral and saved preferences\n')
+io.write('PASS: efficiency race/class discovery, ranks, aura errors/secrets, weapon slots, rest/stacks, no camp, focused upkeep, native art, secure click attributes, independent timers, combat deferral and saved preferences\n')

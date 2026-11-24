@@ -80,12 +80,28 @@ function waypoints.Initialize()
     importProvider = nil
     importLegacy()
 end
-function waypoints.List()
+local function allPoints()
     if waypoints.UsesTomTom() then importLegacy(); return bridge.List() end
     return {}
 end
+function waypoints.ShowAddonWaypoints() return db.showAddonWaypoints == true end
+function waypoints.SetShowAddonWaypoints(value)
+    db.showAddonWaypoints = value == true
+    notify("sync")
+    if addon.RouteMenu and addon.RouteMenu.Refresh then addon.RouteMenu.Refresh() end
+end
+function waypoints.List()
+    local points = allPoints()
+    if waypoints.ShowAddonWaypoints() then return points end
+    local visible = {}
+    for _, point in ipairs(points) do
+        if not point.readOnly then visible[#visible + 1] = point end
+    end
+    return visible
+end
 function waypoints.Find(pointID)
-    for _, point in ipairs(waypoints.List()) do if point.id == pointID then return point end end
+    -- Visibility never invalidates an accepted destination or changes ownership.
+    for _, point in ipairs(allPoints()) do if point.id == pointID then return point end end
 end
 function waypoints.Update(pointID, name, icon)
     local point = waypoints.Find(pointID)

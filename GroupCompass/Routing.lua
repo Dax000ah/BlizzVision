@@ -150,7 +150,11 @@ function routing.SelectSource(kind, id)
     if inCombat() then return false, "Change routes after combat ends." end
     if kind == "tomtom" then local ok, _, why = routing.Start(id, true); return ok, why end
     local saved
-    if kind == "party" then
+    if kind == "permanent" then
+        local permanent = addon.PermanentWaypoints
+        saved = permanent and permanent.IsSelected(id) and permanent.Find(id)
+        if not saved then return false, "Permanent waypoint is not selected or no longer exists." end
+    elseif kind == "party" then
         for _, member in ipairs(addon.Tracking.RouteTargets()) do if member.id == id then saved = member; break end end
         if not saved or not saved.mapID then return false, saved and saved.reason or "Member is no longer in the group." end
         saved = {mapID = saved.mapID, x = saved.x, y = saved.y, name = saved.name .. " (location snapshot)"}

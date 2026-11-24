@@ -1,6 +1,108 @@
 # Active Actions and TODOs — Group Compass
 
-## November 23 — TODO: hunter Cheetah threat warning (not implemented)
+## November 23 — verify 0.14.2 two-place waypoint toggle
+
+Toggle Show waypoints from other addons in Waypoints & help and in the quick
+menu footer. Verify matching checks and immediate rows/compass updates; ensure
+footer fits while large lists scroll. Offline callback/synchronization/size tests
+pass. Native appearance and persistence gates remain open.
+
+## November 23 — 0.14.1 addon-managed waypoint visibility
+
+Implemented per-character Show waypoints from other addons checkbox, default off.
+One shared List filter covers our page/compass/menu; Find remains unfiltered so an
+accepted route survives hiding. Owner labels shown when enabled. No deletion or
+provider changes. Native checkbox/menu/compass/reload acceptance remains open;
+see newest PROJECT_STATUS and TESTING entries.
+
+## November 23 — verify Permanent waypoints0.14.0
+
+Native UI PASS November23: page/sidebar,107 count, all/none/individual selection,
+tooltip and scrolling to final IF entries. Original zero selections restored.
+Route/menu execution, live reload persistence and physical placements remain open.
+
+Restart Forever. Left-click cyan > Permanent waypoints:107 entries, city/trainer
+groups, individual/all/none, scroll and persistent sidebar. Right-click only shows
+checked entries in their own section; test SW/IF routes, None and reload persistence.
+No bulk TomTom creation or cancellation when unchecking. Check old saved points and
+actual Forever trainer coordinates, class/profession requirements and indoor access.
+23 suites + two removal startups,47 syntax,structure/ZIP and36 installed matches
+pass. Native acceptance open. See PERMANENT_WAYPOINTS.md and newest status.
+
+## November23 —0.13.8 target-only PvP native check remains OPEN
+
+Target-only symptom clarified.0-plate threat capture/old base scan cannot identify
+current native cause; recent base icon code and tint/glow rules unchanged. Reproduced
+late metadata not retried; fixed on existing driver with unresolved-only0.2s retry,
+stopping on resolution/removal/disable.22 suites + two removal startups,45 syntax,
+structure/ZIP and35 installed matches PASS. Reload, clear target facing nearby
+enemies; verify icons/glow without targeting. If not, /gcthreat status then reload
+now saves class scan/pending/CVars with threat in one report. Native resolution
+not yet confirmed. No commit/push/provider/settings-file/Drive writes; prior work
+preserved. Full files/evidence in latest PROJECT_STATUS.md.
+
+## November23 —0.13.7 live editor/duration native check
+
+Installed native color picker/live Cancel, persistent Edit warning with drag/
+Done and live size; no RGB/X/Y sliders or expiring test loop. New duration1–30s,
+default5s after last confirmed threat, no audio from hold; Cheetah loss/death/OFF
+clear.22 suites + two removal startups,45 syntax checks,structure/ZIP and35 installed
+matches pass. Native: reload, edit/drag/color/size/Done/reload persistence and real
+Cheetah duration/clear/sound. Missing-text native issue remains open until observed.
+No commit/push/provider/SavedVariables-file/Drive write. Prior work preserved;
+see latest PROJECT_STATUS.md for complete behavior/files/evidence.
+
+## November23 —0.13.6 missing-text native check remains OPEN
+
+Saved config defaults valid; exact cause unconfirmed. Installed foreground,
+explicitly visible/shadowed warning renderer with font fallback,5s silent Test
+warning and reportv4 display diagnostics. Replaced cycling sound control with
+shared dropdown and extra supported native sounds; saved original indices stable.
+22 suites + two removal startups,45 syntax checks,structure/ZIP and35 installed
+matches pass. Reload > Threat awareness > Hunter > Test warning; select/Test sound,
+then real Cheetah aggro. If text absent, status during preview/aggro then reload.
+Do not claim native resolution from offline tests. No commit/push/provider or
+SavedVariables writes; earlier work preserved. Detailed current status has files.
+
+## November23 — verify0.13.5 removal from both menus
+
+Reload; right-click has no RestedXP controls; left-click Other addons has no
+RestedXP settings or resume blurb. Hover help must not advertise the removed
+entry. Guide behavior and remaining settings links unchanged.22 suites, two
+removal startups,45 syntax checks and35 installed-file matches pass. Native visual
+check open. Prior work preserved; no commit/push. See latest status.
+
+## November23 — verify0.13.4 shortcut removal
+
+Reload; right-click cyan icon: no RestedXP guide-controls button or empty Guides
+heading. Party/waypoint/route actions remain. Guide behavior unchanged.22 suites,
+two removal startups,45 syntax checks, structure/ZIP and35 installed files pass.
+Native visual check remains open; no commit/push/Drive write. See latest status.
+
+## November23 — verify0.13.3 route list and Cheetah warning
+
+Reload. Right-click cyan: counted left-aligned headings and indented gray empty
+text; no heading divider on empty messages. Efficiency: inactive racial/XP/stone/
+seal icons gray, active colored with timer on icon; native bag item art, no stealth.
+Threat awareness scroll to Hunter: actual Cheetah aggro warning, no other aspect/
+class, clear on loss/death, sound choice/preview/mute/repeat, text/size/X/Y/RGB,
+and persistence. Test world/PvP/dungeon bosses, absent plates and secret/unavailable
+data.22 suites + two removal startups,45 syntax checks and35 installed-byte matches
+pass. Native tests remain OPEN. See PROJECT_STATUS.md and TESTING.md.
+
+## November 23 — native check: compact Efficiency0.13.2
+
+Supersedes the old broad catalog/camp acceptance below. /reload, then Efficiency
+Alerts: weapons/racials/XP plus current hunter aspect or paladin seal; other class
+upkeep only. Verify compact native button appearance, actual aspect/seal switches,
+no Feign Death/camp/tent, green buff timers vs cooldown, tooltip details, group
+choices/sizing, Move closes settings/Done locks bar, settings header drags, and
+position/preferences survive reload. Combined-family slots are status indicators;
+use normal action bars to switch.22 offline suites + two removal startups and45
+compile checks pass;35 installed files match0.13.2. Native gates remain open.
+No new commit/push or Drive write. Detailed closeout in PROJECT_STATUS.md.
+
+## November 23 — hunter Cheetah requirements (implemented0.13.3; native checks open)
 
 Add a hunter-only warning under **BlizzVision > Threat awareness** that reminds
 Tony to switch out of Aspect of the Cheetah after drawing aggro. Requirements:
@@ -25,7 +127,7 @@ Tony to switch out of Aspect of the Cheetah after drawing aggro. Requirements:
   world/PvP/dungeon/boss; new/persistent/ended threat; unknown/restricted inputs;
   text/sound preferences and reload persistence; module OFF cleanup.
 
-Status: documented only at Tony's request. No runtime or installed-file changes.
+Status: implemented0.13.3. Verify the acceptance matrix in Forever; see newest status.
 
 ## November 23 — verify BlizzVision rename0.13.1
 

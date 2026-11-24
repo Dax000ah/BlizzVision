@@ -84,3 +84,15 @@ assert(r.Stop() and not ours)
 methods.version=3; r.Refresh(); assert(not r.Sources())
 methods.version=1; r.Command("3"); assert(ours); r.Command("stop"); assert(not ours)
 io.write("PASS: stock API allowlist, repeated requests, owned cancellation, snapshots, quest capability and native settings handoff\n")
+
+assert(loadfile('GroupCompass/PermanentWaypoints.lua'))('GroupCompass',addon)
+local permanent=addon.PermanentWaypoints
+local count=requests
+assert(not r.SelectSource('permanent','sw-city') and requests==count,'unchecked destination cannot route')
+permanent.Set('sw-city',true)
+assert(r.SelectSource('permanent','sw-city') and last[1]==1453 and math.abs(last[2]-.7129)<1e-9 and math.abs(last[3]-.7223)<1e-9)
+points={};assert(r.SelectSource('retry') and last[1]==1453,'catalog routing/retry does not create or require TomTom points')
+combat=true;count=requests;assert(not r.SelectSource('permanent','sw-city') and requests==count);combat=false
+permanent.Set('sw-city',false);assert(not r.SelectSource('permanent','sw-city'))
+ShortestPathForever=nil;r.Refresh();assert(not r.SelectSource('permanent','sw-city'),'missing provider is reported safely')
+io.write('PASS: checked permanent destinations use stock Navigate, combat/missing provider guards, no TomTom duplication and snapshot retry\n')

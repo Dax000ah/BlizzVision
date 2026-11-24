@@ -3,6 +3,7 @@ addon.PartyMarkers = {}
 local markers, driver = {}, nil
 local targetMarker, targetPlateUnit
 local diagnostic
+local retryElapsed = 0
 local classTexture = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
 local function readable(value) return not (issecretvalue and issecretvalue(value)) end
 local function allowed(plate)
@@ -59,21 +60,23 @@ function addon.PartyMarkers.RefreshTarget()
     targetMarker:Show()
 end
 local function eligiblePlayer(unit, enemies)
-    if not readable(unit) or type(unit) ~= "string" then return false, "unit unavailable" end
+    if not readable(unit) or type(unit) ~= "string" then return false, "unit unavailable", true end
     local player = UnitIsPlayer and UnitIsPlayer(unit)
     local self = UnitIsUnit and UnitIsUnit(unit, "player")
-    if not readable(player) then return false, "player check restricted" end
+    if not readable(player) then return false, "player check restricted", true end
+    if player == nil then return false, "player data unavailable", true end
     if not player then return false, "not player" end
-    if not readable(self) then return false, "identity check restricted" end
+    if not readable(self) then return false, "identity check restricted", true end
     if self then return false, "self" end
     local party = UnitInParty and UnitInParty(unit)
     local raid = UnitInRaid and UnitInRaid(unit)
     if enemies then
-        if not readable(party) then return false, "party check restricted" end
-        if not readable(raid) then return false, "raid check restricted" end
+        if not readable(party) then return false, "party check restricted", true end
+        if not readable(raid) then return false, "raid check restricted", true end
         if party or raid then return false, "group member" end
         local attackable = UnitCanAttack and UnitCanAttack("player", unit)
-        if not readable(attackable) then return false, "hostility check restricted" end
+        if not readable(attackable) then return false, "hostility check restricted", true end
+        if attackable == nil then return false, "hostility data unavailable", true end
         return attackable == true, "not attackable"
     end
     return (readable(party) and party) or (readable(raid) and raid), "not grouped"
@@ -127,11 +130,18 @@ local function inPvP()
     return flagged == true, flagged == true and "outdoor flagged" or "outdoor unflagged"
 end
 
+local function retryUnresolved(_, delta)
+    retryElapsed = retryElapsed + delta
+    if retryElapsed >= .2 then addon.PartyMarkers.Refresh() end
+end
+
 function addon.PartyMarkers.Refresh()
+    retryElapsed = 0
+    if driver then driver:SetScript("OnUpdate", nil) end
     for _, marker in pairs(markers) do marker:Hide() end
     local settings = addon.Settings.Get()
     diagnostic = {enabled = settings.showPartyClassIcons, auto = settings.autoPvPClassIcons,
-        mode = "off", context = "not sampled", plates = 0, drawn = 0, native = 0, skipped = {}, stage = "nameplates"}
+        mode = "off", context = "not sampled", plates = 0, drawn = 0, native = 0, pending = 0, skipped = {}, stage = "nameplates"}
     if not settings.showPartyClassIcons then return end
     if not C_NamePlate or not C_NamePlate.GetNamePlates then
         diagnostic.context = "nameplate API unavailable"
@@ -140,7 +150,8 @@ function addon.PartyMarkers.Refresh()
     local enemies, context = false, "automatic PvP off"
     if settings.autoPvPClassIcons then enemies, context = inPvP() end
     diagnostic.mode, diagnostic.context = enemies and "enemy" or "party", context
-    local function skipped(reason)
+    local function skipped(reason, pending)
+        if pending then diagnostic.pending = diagnostic.pending + 1 end
         diagnostic.skipped[reason] = (diagnostic.skipped[reason] or 0) + 1
     end
     local size = enemies and 32 or 26
@@ -151,7 +162,7 @@ function addon.PartyMarkers.Refresh()
         if allowed(plate) then
             local unit = plateUnit(plate)
             diagnostic.stage = "player eligibility"
-            local eligible, reason = eligiblePlayer(unit, enemies)
+            local eligible, reason, pending = eligiblePlayer(unit, enemies)
             if eligible then
                 diagnostic.stage = "class data"
                 local _, class = UnitClass(unit)
@@ -171,15 +182,18 @@ function addon.PartyMarkers.Refresh()
                         marker:Show()
                         diagnostic.drawn = diagnostic.drawn + 1
                         if nativeClass then diagnostic.native = diagnostic.native + 1 end
-                    else skipped("native class display failed") end
-                elseif not readable(class) then skipped("class restricted")
-                elseif type(class) ~= "string" then skipped("class unavailable")
+                    else skipped("native class display failed", true) end
+                elseif not readable(class) then skipped("class restricted", true)
+                elseif type(class) ~= "string" then skipped("class unavailable", true)
                 elseif not CLASS_ICON_TCOORDS then skipped("texture coordinates missing")
                 else skipped("class texture unavailable") end
-            else skipped(reason) end
+            else skipped(reason, pending) end
         else skipped("forbidden plate") end
     end
     diagnostic.stage = "complete"
+    -- Nameplate events may precede usable unit/class data. Retry only unresolved
+    -- plates on the existing driver; stop as soon as they resolve, leave or disable.
+    if diagnostic.pending > 0 and driver then driver:SetScript("OnUpdate", retryUnresolved) end
 end
 
 function addon.PartyMarkers.Report()
@@ -213,10 +227,10 @@ function addon.PartyMarkers.Report()
             if value == "1" then cvar = "on" elseif value == "0" then cvar = "off" end
         end
     end
-    return string.format("Class icons: %s (%s); enabled %s; auto PvP %s; enemy nameplates %s.\nIcon scan: plates %d; drawn %d; shown %d; visible %d; transparent %d; native class icons %d; texture coords %s; skipped: %s.",
+    return string.format("Class icons: %s (%s); enabled %s; auto PvP %s; enemy nameplates %s.\nIcon scan: plates %d; drawn %d; shown %d; visible %d; transparent %d; native class icons %d; texture coords %s; pending %d; skipped: %s.",
         diagnostic.mode, diagnostic.context, diagnostic.enabled and "on" or "off",
         diagnostic.auto and "on" or "off", cvar, diagnostic.plates, diagnostic.drawn, shown, visible, transparent, diagnostic.native,
-        CLASS_ICON_TCOORDS and "available" or "missing", #skips > 0 and table.concat(skips, ", ") or "none")
+        CLASS_ICON_TCOORDS and "available" or "missing", diagnostic.pending, #skips > 0 and table.concat(skips, ", ") or "none")
 end
 -- Optional effects use this handle for their halo and removable enemy tint.
 function addon.PartyMarkers.GetClassMarker(plate, unit)
