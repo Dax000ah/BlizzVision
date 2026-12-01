@@ -1,5 +1,22 @@
 # Group Compass — Project Memory
 
+## November 30 — 0.14.5 keep after arrival
+
+Tony clarified the distinction is retention after arriving, with manual deletion.
+Checkbox applies to Save my location and Add Waypoint, using TomTom persistenttrue
+and per-point cleardistance0. Unchecked retains arrival defaults. Deneb is a personal
+kept TomTom point, not the draft0.14.4 built-in entry; catalog stays107. Existing own
+UID can be converted in place via the keep command; no provider edits or auto-seed.
+
+## November 28 — 0.14.3 waypoint management
+
+Quick-menu Manage waypoints opens shared Waypoints & help. Existing retry remains;
+Stop this route is now Clear waypoint route (no saved-point deletion). Permanent
+catalog is always inline below saved TomTom points, with checkbox in place of Edit
+and Navigate on every row. No separate Permanent sidebar. Checkbox controls only
+quick-menu visibility; unchecked locations can navigate through the same stock
+SelectSource path. Native checks in TESTING remain open; no commit/push requested.
+
 ## November 23 — 0.14.2 quick-menu visibility checkbox
 
 Show waypoints from other addons now appears in both Waypoints & help and the

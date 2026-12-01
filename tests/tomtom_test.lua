@@ -25,6 +25,7 @@ local function provider()
         end
     else
         api.waypoints, api.waypointprofile = {}, api.waydb.profile
+        function api:DefaultCallbacks(opts) return {distance={},minimap={},world={}} end
         function api:GetKey(uid) return string.format("%d:%.8f:%.8f:%s",uid[1],uid[2],uid[3],tostring(uid.title)) end
         function api:AddWaypoint(map,x,y,opts)
             self.waypoints[map] = self.waypoints[map] or {}
@@ -188,6 +189,30 @@ if TOMTOM_SOURCE_PATH then
     end
     assert(restored and restored.uid~=pasted.uid and restored.mapID==10 and restored.x==.63 and restored.y==.71)
 end
+local kept=assert(w.Add(1417,.271,.588,"Deneb Walker - First Aid Books",true))
+assert(kept.uid.persistent and kept.uid.cleardistance==0 and not kept.readOnly)
+local renamed=assert(w.Update(kept.id,"Deneb kept","star"))
+assert(renamed.uid.cleardistance==0 and api:UIDIsSaved(renamed.uid),'editing retains keep-after-arrival and reload persistence')
+local ownedExisting=api:AddWaypoint(10,.21,.31,{title="Our existing point",from="GroupCompass",persistent=true,cleardistance=10})
+local oldCallbacks=ownedExisting.callbacks
+assert(w.Add(10,.21,.31,"Our existing point",true).uid==ownedExisting)
+assert(ownedExisting.cleardistance==0 and ownedExisting.callbacks~=oldCallbacks and api:IsValidWaypoint(ownedExisting),'convert own existing point without deletion or duplicate')
+local rollback=api:AddWaypoint(10,.24,.34,{title="Rollback keep",from="GroupCompass",persistent=true,cleardistance=10})
+local originalCallbacks=rollback.callbacks
+api.failDraw=1
+assert(not w.Add(10,.24,.34,"Rollback keep",true))
+assert(rollback.cleardistance==10 and rollback.callbacks==originalCallbacks and api:IsValidWaypoint(rollback),'failed conversion restores original behavior')
+local collision=api:AddWaypoint(10,.2,.3,{title="Arrival collision",persistent=true,cleardistance=10})
+local rejected,reason=w.Add(10,.2,.3,"Arrival collision",true)
+assert(not rejected and reason:find("already exists",1,true) and collision.cleardistance==10,'never silently change an existing waypoint')
+local normal=assert(w.Add(10,.22,.33,"Normal arrival"))
+assert(normal.uid.cleardistance~=0 or api.profile.persistence.cleardistance==0,'unchecked keeps provider defaults')
+if TOMTOM_SOURCE_PATH then
+    api:ReloadWaypoints();loaded.Waypoints.Initialize()
+    for _,item in ipairs(loaded.Waypoints.List())do if item.name=="Deneb kept" then kept=item end end
+    assert(kept.uid~=renamed.uid and kept.uid.cleardistance==0,'keep-after-arrival survives actual provider reload')
+else kept=renamed end
+assert(w.Remove(kept.id) and not api:IsValidWaypoint(kept.uid),'kept points remain manually removable')
 TomTom=nil
 assert(#w.List()==0 and #GroupCompassWaypointsDB.points==1 and not w.Add(10,.2,.3,"No provider"), "missing provider preserves legacy records without a duplicate store")
 io.write(TOMTOM_SOURCE_PATH and "PASS: actual installed TomTom registry/API composition (UI pins doubled)\n" or "PASS: TomTom bridge migration, shared CRUD/icons, persistence, failures, ownership, map isolation and nearest-20 cap\n")

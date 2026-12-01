@@ -169,8 +169,6 @@ local function createPanel()
     compassPage = page("compass", "Compass", "Interface\\Icons\\INV_Misc_Map_01", 500)
     mapPage = page("map", "Markers", "Interface\\AddOns\\GroupCompass\\Textures\\person.tga", 780)
     local waypointPage = page("waypoints", "Waypoints & help", "Interface\\Icons\\INV_Misc_Map02", 548)
-    local permanentPage
-    if addon.PermanentWaypoints then permanentPage = page("permanent", "Permanent waypoints", "Interface\\Icons\\INV_Misc_Map02", 548) end
     local threatPage
     if addon.ThreatAwareness then threatPage = page("threat", "Threat awareness", "Interface\\Icons\\Ability_DualWield", 1220) end
     local efficiencyPage
@@ -221,7 +219,6 @@ local function createPanel()
     targetPreview = CreateFrame("Frame", nil, mapPage); targetPreview:SetPoint("CENTER", mapPage, "TOPLEFT", 332, -250)
     addon.PartyMarkers.DecorateTarget(targetPreview)
     addon.WaypointUI.BuildPage(waypointPage)
-    if permanentPage then addon.PermanentWaypoints.BuildPage(permanentPage) end
     if threatPage then addon.ThreatAwareness.BuildPage(threatPage) end
     if efficiencyPage then addon.EfficiencyUI.BuildPage(efficiencyPage) end
     text(otherPage, "Other addon controls — hover for help", 24, -18, "GameFontNormal")

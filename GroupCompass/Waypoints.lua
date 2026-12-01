@@ -112,16 +112,16 @@ function waypoints.Update(pointID, name, icon)
     notify("edit")
     return updated, err or "Saved " .. updated.label
 end
-function waypoints.Add(mapID, x, y, name)
+function waypoints.Add(mapID, x, y, name, keepAfterArrival)
     if not id(mapID) or not coordinate(x) or not coordinate(y) then return nil, "Use map coordinates from 0 to 100." end
     if waypoints.UsesTomTom() then
-        local point, err = bridge.Add(mapID, x, y, cleanName(name, "(TomTom)"))
+        local point, err = bridge.Add(mapID, x, y, cleanName(name, "(TomTom)"), nil, keepAfterArrival == true)
         if point then notify("add"); return point, "Added " .. point.label end
         return nil, err
     end
     return nil, waypoints.Status()
 end
-function waypoints.AddHere(name)
+function waypoints.AddHere(name, keepAfterArrival)
     if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetPlayerMapPosition then
         return nil, "Player map position API unavailable."
     end
@@ -130,7 +130,7 @@ function waypoints.AddHere(name)
     local position = C_Map.GetPlayerMapPosition(mapID, "player")
     if not readable(position) or not position then return nil, "Player map position unavailable." end
     local x, y = position:GetXY()
-    return waypoints.Add(mapID, x, y, name)
+    return waypoints.Add(mapID, x, y, name, keepAfterArrival)
 end
 
 local function zoneKey(name) return (name:lower():gsub("%s+", "")) end
@@ -175,7 +175,7 @@ local function resolveZone(zone)
 end
 
 local function decimal(token) return token and tonumber((token:gsub(",", "."))) end
-function waypoints.AddFromText(line)
+function waypoints.AddFromText(line, keepAfterArrival)
     if not waypoints.UsesTomTom() then return nil, waypoints.Status() end
     local usage = "Enter [zone] X Y [description], e.g. Westfall 37.4 50.7 Burned-Out Remains."
     if not readable(line) or type(line) ~= "string" or line:find("[\r\n]") then return nil, usage end
@@ -203,7 +203,7 @@ function waypoints.AddFromText(line)
                 reason = "Player map unavailable. Enter a zone name."
             end
             if not id(mapID) then return nil, reason end
-            return waypoints.Add(mapID, x, y, name ~= "" and name or "TomTom waypoint")
+            return waypoints.Add(mapID, x, y, name ~= "" and name or "TomTom waypoint", keepAfterArrival)
         end
     end
     return nil, usage
@@ -280,11 +280,13 @@ function waypoints.Command(command)
         return
     elseif action == "here" then
         local _, message = waypoints.AddHere(rest); print("BlizzVision: " .. message); return
+    elseif action == "keep" then
+        local _, message = waypoints.AddFromText(rest, true); print("BlizzVision: " .. message); return
     end
     local x, y, name = command:match("^(%S+)%s+(%S+)%s*(.-)$")
     x, y = tonumber(x), tonumber(y)
     if x and y and C_Map and C_Map.GetBestMapForUnit then
         local _, message = waypoints.Add(C_Map.GetBestMapForUnit("player"), x / 100, y / 100, name)
         print("BlizzVision: " .. message)
-    else print("BlizzVision: /blizzvision waypoint here [name] | X Y [name] | list | remove ID") end
+    else print("BlizzVision: /blizzvision waypoint here [name] | X Y [name] | keep [zone] X Y [name] | list | remove ID") end
 end

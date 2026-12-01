@@ -1,5 +1,105 @@
 # Group Compass project checkpoints
 
+## December 1 — local 0.14.5 checkpoint
+
+Tony requested checking in the outstanding waypoint work. Reviewed22 modified
+files (no untracked files): consolidated permanent rows/Navigate, Manage waypoints
+handoff and clear wording, Keep after arrival for pasted/current-location points,
+guarded existing-point conversion, regression tests and documentation. No source
+edits during checkpoint preparation. UTF-8/credential-pattern/temporary-file review
+PASS; structure/no-orphan and git diff --check PASS. Prior work preserved.
+
+Re-ran python scripts/run_tests.py:23 suites plus both optional-module-removal
+startup replays PASS.45 Lua5.1 loadfile checks PASS. Installed TomTom4.4 registry/
+callback/reload composition replay PASS with UI pins doubled. Existing0.14.5 ZIP
+integrity and all36 source/archive/Forever installed-file comparisons PASS.
+Remote main checked read-only at2336a76; local main was92e1c57, three commits ahead
+before this checkpoint. No push, fetch, provider/data/backup/Drive writes.
+
+Native arrival/checkbox/reload acceptance stays OPEN in TESTING and active actions.
+Deneb's in-game conversion is still unconfirmed; documented keep command remains
+the safe manual completion step. This source checkpoint does not claim live
+arrival verification or implement the earlier separate VisualNavigation request.
+
+## November 30 — 0.14.5 keep user waypoints after arrival
+
+Tony clarified that user-created permanent points means remain after arrival and
+allow manual deletion. Added Keep after arrival (remove manually) checkbox for
+both Save my location and pasted Add Waypoint. Defaults unchecked to preserve
+existing behavior. Existing TomTomBridge.Add path forwards persistenttrue plus
+cleardistance0 only when checked; unchecked follows provider arrival defaults.
+No duplicate waypoint store, provider patch, auto-seed or new runtime file.
+
+Exact existing saved BlizzVision point can be converted in place with Keep checked
+or `/blizzvision waypoint keep [zone] X Y [name]`. Rebuilds provider default callbacks
+with zero clear distance and preserves its arrival distance/UID/ownership/arrow.
+Foreign-owned/name collisions rejected; conversion refresh failure rolls back.
+Existing Edit preserves settings; Remove deletes normally and does not resurrect.
+
+Deneb Walker is NOT a locked built-in catalog item: removed the draft0.14.4 entry
+and its now-unneeded Arathi category/prefix code. Catalog returns to107 unchanged
+city/trainer locations. Existing saved selections retained. Native inspection
+confirmed personal Deneb at map1417,.271,.588, fromGroupCompass, savedtrue,
+cleardistance10. User's keyboard/controller focus changed during attempted UI
+conversion, so no mutation/reload was submitted and no conversion success claimed.
+To finish that character's point: `/reload`, then
+`/blizzvision waypoint keep Arathi Highlands 27.1 58.8 Deneb Walker - First Aid Books`.
+This converts the existing point without replacing its route or creating a duplicate.
+
+Changed this follow-up: GroupCompass/TomTomBridge.lua, Waypoints.lua, WaypointUI.lua,
+GroupCompass.toc; tests/tomtom_test.lua, waypoint_ui_test.lua, classic_test.lua;
+README.md; docs/PERMANENT_WAYPOINTS.md, TESTING.md, PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md. Prior0.14.3 UI work remains
+uncommitted and preserved. Draft0.14.4-only catalog/test changes were removed.
+
+Checks:23 Lua5.1 suites and two optional-removal startups PASS;45 loadfile checks
+PASS. Actual installed TomTom4.4 registry/default callbacks/ReloadWaypoints replay
+PASS with native UI pins doubled: kept persistence, rename, same-UID conversion,
+failure rollback, foreign collision protection and manual deletion. Native arrival,
+checkbox appearance and gameplay reload still OPEN. Structure/ZIP/source checks
+PASS. Installed0.14.5 over byte-verified0.14.4 in exact authorized Forever folder;
+36 source/archive/install matches. No other-addon, SavedVariables-file, backup,
+Drive or Git commit/push writes. Final diff reviewed for redundant draft code.
+
+## November 28 — 0.14.3 waypoint management installed
+
+Started from clean main92e1c57, three commits ahead of tracked origin. Added fixed
+Manage waypoints quick-menu footer button opening existing Options.Open("waypoints")
+and closing the menu. Kept Recalculate this route; renamed Stop this route to Clear
+waypoint route with existing non-deletion/ownership tooltip and behavior. These
+route controls remain conditional on our accepted/current route, not foreign guides.
+
+Consolidated the existing Permanent page builder into Waypoints & help below saved
+TomTom points and removed its redundant sidebar category. All107 catalog locations
+are always listed there, retain grouped titles/all/none/tooltips and selection DB,
+and now have checkbox in the Edit column plus Navigate. Parent scroll height grows
+to fit the catalog; no second list store or page. SelectSource permanent now validates
+catalog existence without requiring quick-menu selection, enabling unchecked direct
+navigation. Combat/provider guards and no-TomTom creation remain unchanged.
+
+Changed: GroupCompass/Options.lua, WaypointUI.lua, PermanentWaypoints.lua,
+Routing.lua, RouteMenu.lua, GroupCompass.toc; tests/options_test.lua,
+permanent_waypoints_test.lua, routing_test.lua, route_menu_test.lua, classic_test.lua;
+README.md; docs/PERMANENT_WAYPOINTS.md, TESTING.md, PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,02_DESIGN.md,03_ACTIONS_AND_TODOS.md.
+Reviewed final diff and call paths; no orphan Permanent page references found.
+
+Executed python scripts/run_tests.py PASS (23 Lua5.1 suites plus two optional-module
+removal startup replays),45 recursive runtime/top-level-test loadfile checks PASS,
+python scripts/build_zip.py structure/no-orphan/ZIP integrity/source equality PASS,
+git diff --check PASS. Updated coverage exercises real inline options construction,
+unchecked permanent Navigate without TomTom or selection mutation, unknown keys,
+combat/missing-provider guards and Manage handoff plus retained retry/clear actions.
+First suite run exposed a test-only removed-tab expectation, corrected to verify
+the consolidated page; final suite passes. All36 installed files matched0.14.2
+before install; all36 now match0.14.3 source/archive in authorized Forever folder.
+
+Native OPEN: reload and inspect Manage handoff, inline list/checkbox/hover/Navigate,
+small-screen scroll/footer fit, quick-menu updates/reload persistence and real
+routes/clear without deleting saved points. No native tests claimed. No other addon,
+SavedVariables-file, backup or Drive write; no commit/push requested this task.
+Earlier VisualNavigation request is not implemented by these focused UI changes.
+
 ## November 24 — local 0.14.2 checkpoint
 
 Tony requested checking in all current work, without a push. Reviewed35 outstanding

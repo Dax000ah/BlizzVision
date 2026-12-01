@@ -1,5 +1,14 @@
 # Design Brief and Decisions — Group Compass
 
+## November 28 — one waypoint management page
+
+Permanent catalog controls now live inside Waypoints & help, below the existing
+TomTom list, rather than a separate category. Reuse the existing permanent builder
+and selection DB; add Navigate per row. Selection controls shortcut visibility,
+not permission to navigate. Shared route validation still rejects unknown keys.
+Quick menu has one fixed Manage waypoints handoff; existing retry/stop behavior
+is retained with clear non-deleting wording. No duplicate page or waypoint records.
+
 ## November 23 — selected permanent destinations
 
 One immutable Forever catalog with stable keys, existing per-character waypoint DB

@@ -1,5 +1,32 @@
 # Class-icon failure capture 0.11.23 — native Forever verification
 
+## 0.14.5 keep user waypoints after arrival
+
+Offline coverage verifies checkbox propagation for paste and current location,
+saved/cleardistance0 creation, editing retention, exact-UID conversion, failure
+rollback, rejection of foreign collisions and manual deletion. Actual installed
+TomTom4.4 registry and ReloadWaypoints are exercised with UI pins doubled.
+Native OPEN: reload, paste a point with Keep after arrival checked, approach it
+and confirm it remains; reload and confirm retention; Remove and confirm it stays
+deleted after reload. Unchecked must use the current TomTom default. Existing
+routes/arrows must stay unchanged. Deneb is a personal kept point, not a catalog
+entry; built-in catalog stays107. Physical NPC placement/stock remains unverified.
+
+## 0.14.3 waypoint management consolidation
+
+Offline: quick-menu Manage waypoints opens the shared waypoint page and closes
+the menu; recalculate/clear retain retry/ownership guards. All107 permanent rows
+have checkbox/Navigate, inline under saved TomTom points. Navigate accepts valid
+unchecked catalog entries without changing selection; invalid keys, combat and
+missing provider remain guarded. No duplicate Permanent sidebar or point storage.
+
+Native OPEN: reload, right-click > Manage waypoints, scroll down and verify all
+Permanent locations are present with readable hover details, checkbox and Navigate.
+Check/uncheck and verify quick-menu filtering/reload persistence. Navigate an
+unchecked entry, then Recalculate this route and Clear waypoint route; ensure
+saved points and external journeys are preserved. Verify small-screen scrolling,
+all/none and existing TomTom Edit/Remove/Replace controls remain usable.
+
 ## 0.14.2 shared quick-menu checkbox
 
 The same Show waypoints from other addons checkbox is also fixed above Reload UI

@@ -2,7 +2,7 @@
 ## Title: BlizzVision
 ## Notes: Make hard-to-see information visible: compass, markers, threat awareness and efficiency alerts for Classic and Forever.
 ## Author: Tony
-## Version: 0.14.2
+## Version: 0.14.5
 ## OptionalDeps: ShortestPathForever, TomTom, Leatrix_Plus
 ## SavedVariables: GroupCompassDB, GroupCompassThreatDB, GroupCompassEfficiencyDB
 ## SavedVariablesPerCharacter: GroupCompassWaypointsDB, GroupCompassTrackingReport

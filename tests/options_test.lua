@@ -35,6 +35,7 @@ CreateFrame = function(kind, name, parent)
     if name then _G[name] = f end
     f.SetSize = function(self, w, h) self.width, self.height = w, h end
     f.SetHeight=function(self,h)self.height=h end
+    f.GetHeight=function(self)return self.height end
     f.SetScale=function(self,v)self.scale=v end
     f.GetText=function(self)return self.text end
     f.ClearFocus=function(self)self.focus=false end
@@ -185,6 +186,8 @@ local shared={Settings=addon.Settings,MarkerStyle=addon.MarkerStyle,PartyMarkers
         MapShortcut=function()return "Alt + right-click"end,Status=function()return "TomTom missing"end,
         Find=function()end,OpenSettings=function()return false,"TomTom missing"end},
     Routing={Refresh=function()end,Status=function()return "No route"end,CanStop=function()return false end}}
+local permanentRequest
+shared.Routing.SelectSource=function(kind,key)permanentRequest={kind,key};return true,"Requested"end
 assert(loadfile("GroupCompass/WaypointUI.lua"))("GroupCompass",shared)
 assert(loadfile("GroupCompass/ThreatAwareness.lua"))("GroupCompass",shared)
 local threatDriver=frames[#frames]
@@ -197,7 +200,12 @@ assert(sharedHost.shown and find("Threat awareness").parent==sharedHost)
 for _,f in ipairs(frames) do
     if f.text=="Add Waypoint" and visible(f) then assert(f.enabled==false) end
 end
-click("Permanent waypoints");assert(sharedHost.shown and find("Waypoints & help").parent==sharedHost)
+assert(sharedHost.shown and find("Waypoints & help").parent==sharedHost)
+for _,f in ipairs(frames)do
+    assert(not (f.parent==sharedHost and f.text=="Permanent waypoints"),'permanent rows belong in the waypoint page, not a second category')
+end
+click("Navigate")
+assert(permanentRequest[1]=="permanent" and #shared.PermanentWaypoints.Selected()==0,'inline permanent navigation works without TomTom or checking the shortcut')
 click("Select all");assert(#shared.PermanentWaypoints.Selected()==107)
 click("None");assert(#shared.PermanentWaypoints.Selected()==0)
 click("Threat awareness");assert(sharedHost.shown)

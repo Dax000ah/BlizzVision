@@ -166,7 +166,7 @@ function permanent.SetAll(selected)
     changed(); return true
 end
 function permanent.BuildPage(parent)
-    if page then return end
+    if page then return page:GetHeight() end
     page = parent
     local function label(value, x, y, font)
         local text = page:CreateFontString(nil,"OVERLAY",font or "GameFontHighlightSmall")
@@ -174,7 +174,7 @@ function permanent.BuildPage(parent)
         return text
     end
     label("Permanent waypoints",24,-18,"GameFontNormalLarge")
-    local help = label("Check locations for the right-click menu's Permanent waypoints section. Click a shortcut there for its golden path. Selections are saved for this character; nothing is added to TomTom.",24,-46)
+    local help = label("Check a location to show it in the right-click quick menu. Navigate works even when unchecked. Selections are saved for this character; nothing is added to TomTom.",24,-46)
     help:SetHeight(52)
     local function button(title,x,action)
         local control = CreateFrame("Button",nil,page,"UIPanelButtonTemplate")
@@ -194,18 +194,29 @@ function permanent.BuildPage(parent)
         end
         local point = item
         local check = CreateFrame("CheckButton",nil,page,"UICheckButtonTemplate")
-        check:SetSize(24,24);check:SetPoint("TOPLEFT",22,y)
+        check:SetSize(24,24);check:SetPoint("TOPLEFT",169,y)
         check:SetScript("OnClick",function(self)permanent.Set(point.key,self:GetChecked()==true)end)
-        check:SetScript("OnEnter",function(self)
+        local function showTooltip(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:SetText(point.name)
             GameTooltip:AddLine(string.format("%s - %.2f, %.2f",point.city,point.x*100,point.y*100),1,1,1)
             GameTooltip:AddLine(point.detail,1,1,1,true)
-            GameTooltip:AddLine("Built-in Forever reference location; confirm the trainer in game. Some services have level or skill requirements.",1,1,1,true)
+            GameTooltip:AddLine("Check to show in the quick waypoint menu. Built-in Forever reference; some services have level or skill requirements.",1,1,1,true)
             GameTooltip:Show()
-        end)
+        end
+        check:SetScript("OnEnter",showTooltip)
         local function hideTooltip(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end
         check:SetScript("OnLeave",hideTooltip);check:SetScript("OnHide",hideTooltip)
-        label(point.name,54,y-6);checks[point.key]=check;y=y-28
+        local name = label(point.name,24,y-6); name:SetWidth(142); name:SetWordWrap(false)
+        local navigate = CreateFrame("Button",nil,page,"UIPanelButtonTemplate")
+        navigate:SetPoint("TOPLEFT",225,y);navigate:SetSize(82,24);navigate:SetText("Navigate")
+        navigate:SetScript("OnClick",function()
+            local _, message = addon.Routing.SelectSource("permanent",point.key)
+            print("BlizzVision: " .. message)
+        end)
+        navigate:SetScript("OnEnter",showTooltip)
+        navigate:SetScript("OnLeave",hideTooltip);navigate:SetScript("OnHide",hideTooltip)
+        checks[point.key]=check;y=y-30
     end
     page:SetHeight(-y+24);page:SetScript("OnShow",permanent.Refresh);permanent.Refresh()
+    return -y+24
 end

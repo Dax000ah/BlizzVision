@@ -1,5 +1,20 @@
 # Active Actions and TODOs — Group Compass
 
+## November 30 — verify keep after arrival0.14.5
+
+Reload; Keep after arrival checked must retain both pasted and current-location
+points at arrival and after reload, until Remove. Unchecked uses TomTom defaults.
+Deneb Walker27.1,58.8 Arathi is a personal kept point; not a built-in catalog entry.
+Verify native appearance, arrival/deletion/reload, route preservation and vendor.
+
+## November 28 — verify 0.14.3 waypoint management
+
+Reload. Right-click > Manage waypoints must open Waypoints & help. Scroll below
+TomTom rows to all107 Permanent rows. Verify checkbox/quick-menu filtering,
+unchecked Navigate, all/none, persistent selections and existing saved point edits.
+Recalculate this route and Clear waypoint route must preserve saved points and
+external journeys. Check small-screen scroll/footer fit. Native acceptance OPEN.
+
 ## November 23 — verify 0.14.2 two-place waypoint toggle
 
 Toggle Show waypoints from other addons in Waypoints & help and in the quick

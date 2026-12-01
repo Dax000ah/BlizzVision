@@ -152,8 +152,8 @@ function routing.SelectSource(kind, id)
     local saved
     if kind == "permanent" then
         local permanent = addon.PermanentWaypoints
-        saved = permanent and permanent.IsSelected(id) and permanent.Find(id)
-        if not saved then return false, "Permanent waypoint is not selected or no longer exists." end
+        saved = permanent and permanent.Find(id)
+        if not saved then return false, "Permanent waypoint no longer exists." end
     elseif kind == "party" then
         for _, member in ipairs(addon.Tracking.RouteTargets()) do if member.id == id then saved = member; break end end
         if not saved or not saved.mapID then return false, saved and saved.reason or "Member is no longer in the group." end

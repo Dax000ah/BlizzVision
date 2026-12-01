@@ -84,7 +84,7 @@ local function hover(text)
 end
 assert(not hasText("RestedXP guide controls...") and not hasText("Guides"), "RestedXP shortcut and its empty heading must be absent")
 assert(hover("Recalculate this route"):find("old location snapshot",1,true))
-assert(hover("Stop this route"):find("does not delete a waypoint",1,true))
+assert(hover("Clear waypoint route"):find("does not delete a waypoint",1,true))
 assert(hover("Friend"):find("Select them again",1,true))
 assert(hover("Inn"):find("independent arrow",1,true))
 click("Friend")
@@ -98,10 +98,10 @@ points = {}; menu.Toggle({})
 assert(hasText("No saved waypoints. Add one in Waypoints & help.") and #selected == 2)
 fail = true; click("Recalculate this route")
 assert(GroupCompassRouteMenu.shown and hasText("Provider failed"))
-fail = false; click("Stop this route"); assert(selected[#selected][1] == "stop")
+fail = false; click("Clear waypoint route"); assert(selected[#selected][1] == "stop")
 sources.owned,sources.retry=false,false
 menu.Toggle({})
-assert(not hasText("Recalculate this route") and not hasText("Stop this route"),"foreign guides must not show our route controls")
+assert(not hasText("Recalculate this route") and not hasText("Clear waypoint route"),"foreign guides must not show our route controls")
 assert(GroupCompassRouteMenu.height<432,"empty sections keep direct navigation compact")
 sources.quest=true;menu.Toggle({});menu.Toggle({});click("Selected Blizzard quest")
 assert(selected[#selected][1]=="quest")
@@ -158,3 +158,9 @@ menu.Toggle({});permanent.SetAll(true)
 assert(hasText('Permanent waypoints (107)') and GroupCompassRouteMenu.height==680,'all selected destinations stay accessible in bounded scrolling')
 permanent.SetAll(false);assert(not hasText('SW: Stormwind City') and not hasText('Permanent waypoints (107)'))
 io.write('PASS: permanent checkboxes refresh own direct menu section; no section when none selected; all107 remain reachable\n')
+
+local managedPage
+addon.Options={Open=function(key)managedPage=key end}
+if not GroupCompassRouteMenu.shown then menu.Toggle({}) end
+click("Manage waypoints")
+assert(managedPage=="waypoints" and not GroupCompassRouteMenu.shown, "manage hands off to the shared waypoint options")

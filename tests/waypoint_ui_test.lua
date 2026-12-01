@@ -26,9 +26,9 @@ C_Map = {
 addon.TomTomBridge={Provider=function() return tomtomAvailable and addon.TomTomBridge or nil end,
     MapShortcut=function() return "Alt + right-click" end,
     List=function() return points end,
-    Add=function(map,x,y,name,icon)
+    Add=function(map,x,y,name,icon,keep)
         local p={id=#points+1,mapID=map,x=x,y=y,name=name,icon=icon or "tomtom",source="tomtom",tag="T"..(#points+1)}
-        p.label="["..p.tag.."] "..name; points[#points+1]=p; return p
+        p.keep=keep; p.label="["..p.tag.."] "..name; points[#points+1]=p; return p
     end,
     Update=function(p,name,icon) p.name,p.icon,p.label=name,icon,"["..p.tag.."] "..name; return p end,
     Remove=function(p) for i,item in ipairs(points) do if item==p then table.remove(points,i); return true end end end}
@@ -75,8 +75,10 @@ assert(loadfile("GroupCompass/WaypointUI.lua"))("GroupCompass", addon)
 local page=CreateFrame("Frame", "WaypointTestPage", UIParent)
 addon.Options={TogglePage=function(key)assert(key=="waypoints");page:SetShown(not page:IsShown())end}
 addon.WaypointUI.BuildPage(page);page:Hide();addon.WaypointUI.Toggle();assert(page.shown and #UISpecialFrames==0)
-local managedToggle
-for _,frame in ipairs(frames) do if frame.kind=="CheckButton" and frame.parent==page then managedToggle=frame end end
+local managedToggle,keepToggle
+for _,frame in ipairs(frames) do if frame.kind=="CheckButton" and frame.parent==page then
+    if not keepToggle then keepToggle=frame else managedToggle=frame end
+end end
 assert(managedToggle and not managedToggle:GetChecked())
 managedToggle:SetChecked(true); managedToggle.scripts.OnClick(managedToggle)
 assert(addon.Waypoints.ShowAddonWaypoints() and managedToggle:GetChecked())
@@ -92,8 +94,10 @@ for _,frame in ipairs(frames) do
         if not input then input = frame else waypointInput = frame end
     end
 end
+keepToggle:SetChecked(true)
 input:SetText("Camp"); click("Save my location")
 assert(#points == 1 and points[1].name == "Camp" and input:GetText() == "")
+assert(points[1].keep==true,'Save my location forwards keep-after-arrival')
 click("Navigate"); assert(attempts==1 and not force)
 click("Replace"); assert(attempts==2 and force)
 click("Stop route"); assert(stops==1)
@@ -129,6 +133,7 @@ local allocations=#frames; addon.WaypointUI.Edit(1); assert(#frames==allocations
 input:SetText("Inn"); input.scripts.OnEnterPressed(); assert(points[1].name == "Inn")
 waypointInput:SetText("55.5 66.6 Pasted camp"); waypointInput:SetFocus(); click("Add Waypoint")
 assert(#points==2 and points[2].name=="Pasted camp" and not waypointInput.focus and waypointInput:GetText()=="")
+assert(points[2].keep==true,'pasted waypoint forwards keep-after-arrival')
 local listUpdated
 for _,region in ipairs(regions) do
     if region.text and region.text:find("Pasted camp  (55.5, 66.6)",1,true) then listUpdated = true end

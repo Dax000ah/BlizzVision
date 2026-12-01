@@ -1,7 +1,7 @@
 local _, addon = ...
 addon.WaypointUI = {}
 local ui, panel, nameBox, rows, content, countText = addon.WaypointUI, nil, nil, {}, nil, nil
-local routeText, stopButton, showAddonWaypoints
+local routeText, stopButton, showAddonWaypoints, keepAfterArrival
 local editor, editName, editTitle, editLocation, editStatus, editingID, selectedIcon
 local iconButtons = {}
 local currentIconButton, sourceText, helpText, saveLocationButton, addWaypointButton
@@ -147,7 +147,7 @@ function ui.BuildPage(parent)
     nameBox:SetAutoFocus(false); nameBox:SetMaxLetters(48)
     nameBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     local function addHere()
-        local point, message = addon.Waypoints.AddHere(nameBox:GetText())
+        local point, message = addon.Waypoints.AddHere(nameBox:GetText(), keepAfterArrival:GetChecked() == true)
         print("BlizzVision: " .. message)
         if point then nameBox:SetText(""); nameBox:ClearFocus() end
     end
@@ -164,7 +164,7 @@ function ui.BuildPage(parent)
         waypointBox:SetText(""); waypointBox:ClearFocus()
     end
     local function addWaypoint()
-        local point, message = addon.Waypoints.AddFromText(waypointBox:GetText())
+        local point, message = addon.Waypoints.AddFromText(waypointBox:GetText(), keepAfterArrival:GetChecked() == true)
         waypointStatus:SetText(message)
         if point then clearWaypointInput() end
     end
@@ -173,9 +173,20 @@ function ui.BuildPage(parent)
         clearWaypointInput(); waypointStatus:SetText("")
     end)
     addWaypointButton = button(panel, "Add Waypoint", 108, 318, -222, addWaypoint)
-    sourceText = label(panel, "", 24, -278); sourceText:SetWidth(402); sourceText:SetHeight(30)
+    keepAfterArrival = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    keepAfterArrival:SetSize(24, 24); keepAfterArrival:SetPoint("TOPLEFT", 24, -278)
+    keepAfterArrival:SetChecked(false)
+    label(keepAfterArrival, "Keep after arrival (remove manually)", 27, -6)
+    keepAfterArrival:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Keep after arrival")
+        GameTooltip:AddLine("Applies to Add Waypoint and Save my location. Saves through reload and disables TomTom's arrival removal for the new point. Use Remove when finished. Unchecked uses TomTom's normal arrival settings.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    keepAfterArrival:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+    keepAfterArrival:SetScript("OnHide", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+    sourceText = label(panel, "", 24, -310); sourceText:SetWidth(402); sourceText:SetHeight(30)
     showAddonWaypoints = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-    showAddonWaypoints:SetSize(24, 24); showAddonWaypoints:SetPoint("TOPLEFT", 24, -308)
+    showAddonWaypoints:SetSize(24, 24); showAddonWaypoints:SetPoint("TOPLEFT", 24, -340)
     label(showAddonWaypoints, "Show waypoints from other addons", 27, -6)
     showAddonWaypoints:SetScript("OnClick", function(self)
         addon.Waypoints.SetShowAddonWaypoints(self:GetChecked())
@@ -188,13 +199,20 @@ function ui.BuildPage(parent)
     showAddonWaypoints:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     showAddonWaypoints:SetScript("OnHide", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 24, -338); scroll:SetSize(378, 110)
+    scroll:SetPoint("TOPLEFT", 24, -370); scroll:SetSize(378, 110)
     content = CreateFrame("Frame", nil, scroll); content:SetSize(378, 1); scroll:SetScrollChild(content)
-    countText = label(panel, "", 24, -464); countText:SetWidth(266); countText:SetWordWrap(false)
-    stopButton = button(panel, "Stop route", 125, 300, -458, function()
+    countText = label(panel, "", 24, -496); countText:SetWidth(266); countText:SetWordWrap(false)
+    stopButton = button(panel, "Stop route", 125, 300, -490, function()
         local _, message = addon.Routing.Stop(); print("BlizzVision: " .. message)
     end)
-    routeText = label(panel, "", 24, -494); routeText:SetWidth(402); routeText:SetHeight(28)
+    routeText = label(panel, "", 24, -526); routeText:SetWidth(402); routeText:SetHeight(28)
+    panel:SetHeight(580)
+    if addon.PermanentWaypoints then
+        local permanent = CreateFrame("Frame", nil, panel)
+        permanent:SetPoint("TOPLEFT", 0, -572); permanent:SetSize(518, 1)
+        local height = addon.PermanentWaypoints.BuildPage(permanent)
+        if height then panel:SetHeight(572 + height) end
+    end
     panel:SetScript("OnShow", ui.Refresh)
     panel:SetScript("OnHide", function()
         waypointBox:ClearFocus(); nameBox:ClearFocus()

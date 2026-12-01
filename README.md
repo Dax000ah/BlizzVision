@@ -1,13 +1,27 @@
 # BlizzVision for WoW Classic Era/Hardcore and Forever
 
-**0.14.2 waypoint visibility:** under **Waypoints & help** or at the bottom of the
+**Keep after arrival:** in **Waypoints & help**, check **Keep after arrival
+(remove manually)** before **Add Waypoint** or **Save my location**. The point
+survives reaching it and reload; remove it manually when finished. Unchecked
+uses TomTom's normal arrival removal. Existing BlizzVision points at the exact
+same name/location can be converted by adding again with the checkbox checked.
+The command equivalent is `/blizzvision waypoint keep Arathi Highlands 27.1 58.8 Deneb Walker - First Aid Books`.
+
+**0.14.5 waypoint management:** the quick menu has **Manage waypoints**, which
+opens **Waypoints & help**. **Recalculate this route** retries the active destination;
+**Clear waypoint route** stops only our active route without deleting saved points.
+Permanent locations are always listed on the waypoint page with a checkbox for
+quick-menu visibility and a **Navigate** button that also works when unchecked.
+
+**Waypoint visibility:** under **Waypoints & help** or at the bottom of the
 quick waypoint menu, check **Show waypoints from other addons** to restore
 addon-managed TomTom points in our list, compass and
 right-click menu. Default off, saved per character. Nothing is deleted or stopped;
 shown managed points identify their owning addon. Your own points and Permanent
 waypoints are unaffected.
 
-**Permanent waypoints:** cyan icon left-click > **Permanent waypoints**.
+**Permanent waypoints:** cyan icon left-click > **Waypoints & help**, then scroll
+to **Permanent waypoints** below the saved TomTom list.
 Choose individual entries, **Select all**, or **None** from 107 built-in Forever
 destinations: Stormwind, Ironforge and 105 class/profession/support trainers.
 Checked locations appear in their own right-click section; click one for its
@@ -25,7 +39,7 @@ saved preferences, waypoints, minimap placement and route integration are retain
 The installed folder/TOC and SavedVariables keep the internal **GroupCompass**
 identity for compatibility. Install only the packaged **GroupCompass** folder;
 BlizzVision is its displayed name. Do not install a second copy under another
-folder. The release archive is **BlizzVision-0.14.2.zip**.
+folder. The release archive is **BlizzVision-0.14.5.zip**.
 
 **0.13.8 PvP icon retry:** unresolved player/class metadata is retried on the
 existing class-icon driver, so late data can draw a badge without selecting that
@@ -225,7 +239,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   BlizzVision in AddOns. You should see `BlizzVision 0.14.2 loaded` in chat.
+   BlizzVision in AddOns. You should see `BlizzVision 0.14.5 loaded` in chat.
 3. Use `/blizzvision demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/blizzvision demo reset` places new samples.

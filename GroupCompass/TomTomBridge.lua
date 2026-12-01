@@ -97,10 +97,11 @@ local function icons(opts, icon)
         opts.worldmap_displayID, opts.minimap_displayID = nil, nil
     end
 end
-function bridge.Add(mapID, x, y, name, icon)
+function bridge.Add(mapID, x, y, name, icon, keepAfterArrival)
     local api = bridge.Provider()
     if not api then return nil, "Enable TomTom to use its waypoints." end
     local opts = {title = name, from = "GroupCompass", persistent = true, crazy = false, silent = true}
+    if keepAfterArrival then opts.cleardistance = 0 end
     if icon and icon ~= "tomtom" then icons(opts, icon) end
     local uid, err = call(api, "AddWaypoint", mapID, x, y, opts)
     if not valid(uid) then return nil, err or "TomTom did not create the waypoint." end
@@ -110,6 +111,26 @@ function bridge.Add(mapID, x, y, name, icon)
         local saved, saveError = call(api, "UIDIsSaved", uid)
         if not saved then
             return nil, saveError or "This waypoint already exists for this session. Save it in TomTom or use a different name."
+        end
+    end
+    if keepAfterArrival and uid.cleardistance ~= 0 then
+        -- AddWaypoint can return an existing UID. Only convert our own saved
+        -- default-callback point; never replace another addon's callbacks.
+        if uid.from ~= "GroupCompass" or type(api.ClearWaypoint) ~= "function"
+            or type(api.SetWaypoint) ~= "function" or type(api.DefaultCallbacks) ~= "function" then
+            return nil, "A waypoint with this name and location already exists. Use a different name for Keep after arrival."
+        end
+        local callbacks, callbackError = call(api, "DefaultCallbacks", {cleardistance = 0, arrivaldistance = uid.arrivaldistance})
+        if not callbacks then return nil, callbackError or "TomTom could not set arrival behavior." end
+        local priorDistance, priorCallbacks = uid.cleardistance, uid.callbacks
+        local _, clearError = call(api, "ClearWaypoint", uid)
+        if clearError then return nil, clearError end
+        uid.cleardistance, uid.callbacks = 0, callbacks
+        local _, refreshError = call(api, "SetWaypoint", uid, callbacks, uid.minimap, uid.world)
+        if refreshError then
+            uid.cleardistance, uid.callbacks = priorDistance, priorCallbacks
+            local _, restoreError = call(api, "SetWaypoint", uid, priorCallbacks, uid.minimap, uid.world)
+            return nil, refreshError .. (restoreError and " Restore failed: " .. restoreError or " Original retained.")
         end
     end
     return point(uid)

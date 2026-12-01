@@ -1,8 +1,27 @@
-# Permanent waypoints — 0.14.0
+# Permanent waypoints — 0.14.5
 
-Left-click the cyan BlizzVision icon > **Permanent waypoints**. Check individual
+User-created points can be kept after arrival: check **Keep after arrival (remove
+manually)** in Waypoints & help before Add Waypoint or Save my location. These
+are ordinary editable/removable TomTom points, saved through reload with per-point
+cleardistance0. Unchecked uses TomTom's normal arrival distance; all points created
+here remain saved through reload until removed. This is distinct from the built-in
+catalog below. Deneb Walker belongs to this user-created type, not the locked catalog.
+Paste `Arathi Highlands 27.1 58.8 Deneb Walker - First Aid Books` with Keep checked,
+or `/blizzvision waypoint keep Arathi Highlands 27.1 58.8 Deneb Walker - First Aid Books`.
+Repeating the exact name/location converts an existing saved BlizzVision point in
+place without removing it or retargeting the active journey. Other-addon collisions
+are rejected. No one-off character import or recreation after manual removal.
+
+Left-click the cyan BlizzVision icon > **Waypoints & help**, or use **Manage
+waypoints** in the right-click quick menu. Scroll below the saved TomTom points
+to the always-listed Permanent waypoints. Check individual
 locations, **Select all**, or **None**. Selections start empty and persist per
 character in the existing `GroupCompassWaypointsDB.permanent` table.
+
+Each permanent row has a checkbox in place of Edit, plus Navigate. The checkbox
+only controls quick-menu visibility; Navigate works for unchecked points too.
+Permanent locations have no Edit or Remove operation. Select all/None and city/
+trainer grouping remain; the separate sidebar category is consolidated here.
 
 Right-click the icon: checked locations appear directly under **Permanent
 waypoints**, with SW/IF prefixes and location tooltips. Click one to request its

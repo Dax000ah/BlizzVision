@@ -30,7 +30,9 @@ p.SetAll(false);assert(#p.Selected()==0)
 local function object(parent,kind)
     local f={parent=parent,kind=kind,scripts={},shown=true}
     frames[#frames+1]=f
-    for _,key in ipairs({'SetPoint','SetWidth','SetSize','SetJustifyH','SetHeight'})do f[key]=function()end end
+    for _,key in ipairs({'SetPoint','SetWidth','SetSize','SetJustifyH','SetWordWrap'})do f[key]=function()end end
+    function f:SetHeight(v)self.height=v end
+    function f:GetHeight()return self.height end
     function f:SetText(v)self.text=v end
     function f:SetScript(k,v)self.scripts[k]=v end
     function f:SetChecked(v)self.checked=v end
@@ -40,6 +42,8 @@ local function object(parent,kind)
 end
 CreateFrame=function(kind,_,parent)return object(parent,kind)end
 local page=object(nil,'page');p.BuildPage(page)
+local routed
+addon.Routing={SelectSource=function(kind,key) routed={kind,key};return true,'Requested' end}
 local checks,all,none={},nil,nil
 for _,f in ipairs(frames)do
     if f.kind=='CheckButton' then checks[#checks+1]=f end
@@ -47,6 +51,10 @@ for _,f in ipairs(frames)do
     if f.text=='None' then none=f end
 end
 assert(#checks==107 and all and none)
+local navigate
+for _,f in ipairs(frames)do if f.text=='Navigate' then navigate=f;break end end
+assert(navigate);navigate.scripts.OnClick()
+assert(routed[1]=='permanent' and routed[2]==p.All()[1].key and #p.Selected()==0,'unchecked entries navigate without changing quick-menu selection')
 all.scripts.OnClick();for _,f in ipairs(checks)do assert(f.checked)end
 none.scripts.OnClick();for _,f in ipairs(checks)do assert(not f.checked)end
 checks[1].checked=true;checks[1].scripts.OnClick(checks[1]);assert(#p.Selected()==1)

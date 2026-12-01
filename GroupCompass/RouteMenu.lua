@@ -61,7 +61,7 @@ local function refresh()
             "Recalculate the selected BlizzVision destination. A member keeps the old location snapshot; select the member again to refresh it.")
     end
     if sources and sources.owned then
-        add("Stop this route", function() choose("stop") end, unavailable,
+        add("Clear waypoint route", function() choose("stop") end, unavailable,
             "Cancel only our route. This does not delete a waypoint or stop a separate guide or TomTom arrow.")
     end
     local offset = 0
@@ -157,6 +157,9 @@ function addon.RouteMenu.Toggle(anchor)
         local reload = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
         reload:SetSize(90, 24); reload:SetPoint("BOTTOMLEFT", 16, 14); reload:SetText("Reload UI")
         reload:SetScript("OnClick", function() ReloadUI() end)
+        local manage = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
+        manage:SetSize(138, 24); manage:SetPoint("BOTTOMLEFT", 116, 14); manage:SetText("Manage waypoints")
+        manage:SetScript("OnClick", function() menu:Hide(); addon.Options.Open("waypoints") end)
         local done = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
         done:SetSize(90, 24); done:SetPoint("BOTTOMRIGHT", -16, 14); done:SetText("Done")
         done:SetScript("OnClick", function() menu:Hide() end)
