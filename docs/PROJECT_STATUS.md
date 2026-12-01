@@ -1,5 +1,100 @@
 # Group Compass project checkpoints
 
+## December 1 — 0.14.8 remove map button and authorized publish checkpoint
+
+Tony explicitly requested removing Open world map from Other addons, checking in
+all outstanding work and pushing. Removed the button and now-unused map handler
+branch; moved Shortest Path settings, TomTom settings and route report up40px and
+their error area likewise. Updated real-page regression to require button absence
+while retaining all three provider-link success/error checks. Normal map key and
+other addon code remain untouched. Includes prior0.14.6/0.14.7 waypoint layout work.
+
+Changed this step: GroupCompass/Options.lua, GroupCompass.toc; tests/options_test.lua,
+classic_test.lua; README.md; docs/TESTING.md,PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,03_ACTIONS_AND_TODOS.md. Remaining changed files are
+the reviewed waypoint layout/test/design work recorded below.14 total modified
+files reviewed; no untracked files, detected credential patterns or temp artifacts.
+No obsolete map handler remains; no new dependencies or provider modifications.
+
+Executed python scripts/run_tests.py PASS (23 Lua5.1 suites, two optional-removal
+startup replays),45 source/test loadfile checks PASS, build_zip.py structure/
+no-orphan/archive integrity/source equality PASS, git diff --check PASS. Before
+install all36 Forever files matched0.14.7; all36 now match0.14.8 source/archive.
+Native earlier waypoint appearance/arrival and Deneb conversion checks remain OPEN;
+no live appearance pass claimed. Reload > Other addons confirms removal visually.
+
+Remote origin is https://github.com/Dax000ah/BlizzVision.git; main verified read-only
+at2336a76 before publishing. Local main92afed5 was four commits ahead before this
+checkpoint. Commit/push authorized for all legitimate outstanding changes; final
+hash and remote synchronization are verified in the closeout. No history rewrite,
+backup, SavedVariables-file, other-addon or Drive write.
+
+## December 1 — 0.14.7 one-line labels and no inner scroll box installed
+
+Tony rejected the0.14.6 two-line centered appearance and nested scrolling shown
+in his screenshot. Explicit LEFT alignment was missing from the shared waypoint
+label helper; now set for all its labels. Saved row uses a single non-wrapping
+450px normal-highlight name/zone/coordinates line, with Edit/Navigate/Remove below
+and56px spacing. Full owner/location details remain in the existing tooltip.
+Permanent rows also use one name/coordinates line and checkbox/Navigate below.
+
+Removed saved-list ScrollFrame and obsolete separate-location FontString. Its
+plain content Frame is a direct child of the existing options body, grows for
+all visible points and uses only the main page scrollbar. Existing Refresh now
+repositions footer/Permanent section and resizes the page from the visible count,
+including empty/filter/delete transitions. No new handlers/state stores, data,
+provider, retention or navigation changes. Prior0.14.6 work preserved/superseded.
+
+Changed across this UI task: GroupCompass/WaypointUI.lua, PermanentWaypoints.lua,
+GroupCompass.toc; tests/waypoint_ui_test.lua,permanent_waypoints_test.lua,
+classic_test.lua; README.md; docs/TESTING.md,PROJECT_STATUS.md;
+project-memory/00_START_HERE.md,02_DESIGN.md,03_ACTIONS_AND_TODOS.md.
+Reviewed final diff/call paths and searched for leftover row.location/inner scroll
+references; none remain. No new files or dependencies.
+
+Executed python scripts/run_tests.py PASS:23 Lua5.1 suites and two optional-module
+removal startup replays.45 Lua5.1 loadfile checks PASS; build_zip.py structure/
+no-orphan/ZIP integrity/source equality and git diff --check PASS. Regression
+coverage checks one-line left alignment, no nested ScrollFrame, direct body parent,
+list/page growth and shrink/restoration, plus unchanged existing action tests.
+Verified all36 installed files matched0.14.6 first; installed0.14.7 and all36 now
+match source/archive. Native OPEN: reload and inspect actual text/spacing, one
+page scrollbar, all entries and footer movement after add/remove/filter changes.
+No live visual pass claimed. No commit/push or other-addon/data/backup/Drive writes.
+
+## December 1 — 0.14.6 readable waypoint rows installed
+
+Tony's screenshot showed long names/locations clipped into142px beside actions,
+and ambiguous scope of the nearby other-addon checkbox. Saved waypoint rows now
+use450px wrapped name, separate zone/coordinates/owner line and actions below,
+with94px row height and a three-row viewport. Permanent names also widen to294px,
+wrap and expose location/coordinates on their own line; checkbox/Navigate remain
+on the right with64px row spacing. Whole-page scroll height follows new geometry.
+
+Visible headings separate Add waypoints from Saved waypoints. Keep after arrival
+has visible text stating it applies to both add buttons above. The other-addon
+checkbox is grouped with the saved list, with visible explanation that it filters
+the list, compass and quick menu and deletes nothing. No CRUD, selection, saved
+data, routing, provider, timer or event-handler changes. No new runtime files.
+
+Changed: GroupCompass/WaypointUI.lua, PermanentWaypoints.lua, GroupCompass.toc;
+tests/waypoint_ui_test.lua, permanent_waypoints_test.lua, classic_test.lua;
+README.md; docs/TESTING.md, PROJECT_STATUS.md; project-memory/00_START_HERE.md,
+02_DESIGN.md,03_ACTIONS_AND_TODOS.md. Started with clean main92afed5; no prior
+outstanding changes. Final diff reviewed for clipping geometry and reused handlers.
+
+Executed python scripts/run_tests.py PASS (23 Lua5.1 suites and two optional-module
+removal startup replays);45 Lua5.1 loadfile checks PASS; build_zip.py structure/
+no-orphan/ZIP integrity/source checks PASS; git diff --check PASS. Updated existing
+UI tests verify wrapped names and distinct visible zone/coordinate lines while
+retaining action/filter/keep/navigation coverage. Before install all36 Forever
+files matched0.14.5; now all36 match0.14.6 source/archive in authorized exact folder.
+
+Native OPEN: reload and inspect long names/coordinates at real game font/scale,
+both scrollbars and row/button spacing, visible checkbox scope and existing actions.
+Offline layout properties do not establish actual native visual appearance.
+No other-addon/SavedVariables-file/backup/Drive writes; no commit or push requested.
+
 ## December 1 — local 0.14.5 checkpoint
 
 Tony requested checking in the outstanding waypoint work. Reviewed22 modified

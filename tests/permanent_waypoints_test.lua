@@ -30,7 +30,9 @@ p.SetAll(false);assert(#p.Selected()==0)
 local function object(parent,kind)
     local f={parent=parent,kind=kind,scripts={},shown=true}
     frames[#frames+1]=f
-    for _,key in ipairs({'SetPoint','SetWidth','SetSize','SetJustifyH','SetWordWrap'})do f[key]=function()end end
+    for _,key in ipairs({'SetPoint','SetSize','SetJustifyH'})do f[key]=function()end end
+    function f:SetWidth(v)self.width=v end
+    function f:SetWordWrap(v)self.wrap=v end
     function f:SetHeight(v)self.height=v end
     function f:GetHeight()return self.height end
     function f:SetText(v)self.text=v end
@@ -51,6 +53,11 @@ for _,f in ipairs(frames)do
     if f.text=='None' then none=f end
 end
 assert(#checks==107 and all and none)
+local readableName
+for _,f in ipairs(frames)do
+    if f.text=="Stormwind City - 71.3, 72.2" and f.width==450 and not f.wrap and f.height==18 then readableName=true end
+end
+assert(readableName,'permanent names and coordinates share one left-aligned line')
 local navigate
 for _,f in ipairs(frames)do if f.text=='Navigate' then navigate=f;break end end
 assert(navigate);navigate.scripts.OnClick()

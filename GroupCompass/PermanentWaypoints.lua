@@ -194,7 +194,7 @@ function permanent.BuildPage(parent)
         end
         local point = item
         local check = CreateFrame("CheckButton",nil,page,"UICheckButtonTemplate")
-        check:SetSize(24,24);check:SetPoint("TOPLEFT",169,y)
+        check:SetSize(24,24);check:SetPoint("TOPLEFT",24,y-26)
         check:SetScript("OnClick",function(self)permanent.Set(point.key,self:GetChecked()==true)end)
         local function showTooltip(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:SetText(point.name)
@@ -206,16 +206,18 @@ function permanent.BuildPage(parent)
         check:SetScript("OnEnter",showTooltip)
         local function hideTooltip(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end
         check:SetScript("OnLeave",hideTooltip);check:SetScript("OnHide",hideTooltip)
-        local name = label(point.name,24,y-6); name:SetWidth(142); name:SetWordWrap(false)
+        local name = label(string.format("%s - %.1f, %.1f",point.name,point.x*100,point.y*100),24,y-2,"GameFontHighlight")
+        name:SetWidth(450); name:SetHeight(18); name:SetWordWrap(false)
+        label("Quick menu",54,y-32)
         local navigate = CreateFrame("Button",nil,page,"UIPanelButtonTemplate")
-        navigate:SetPoint("TOPLEFT",225,y);navigate:SetSize(82,24);navigate:SetText("Navigate")
+        navigate:SetPoint("TOPLEFT",150,y-26);navigate:SetSize(82,24);navigate:SetText("Navigate")
         navigate:SetScript("OnClick",function()
             local _, message = addon.Routing.SelectSource("permanent",point.key)
             print("BlizzVision: " .. message)
         end)
         navigate:SetScript("OnEnter",showTooltip)
         navigate:SetScript("OnLeave",hideTooltip);navigate:SetScript("OnHide",hideTooltip)
-        checks[point.key]=check;y=y-30
+        checks[point.key]=check;y=y-60
     end
     page:SetHeight(-y+24);page:SetScript("OnShow",permanent.Refresh);permanent.Refresh()
     return -y+24

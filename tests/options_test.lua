@@ -156,10 +156,9 @@ for _, case in ipairs({{"Shortest Path settings",""},{"TomTom settings","tomtom"
 end
 openError="Unavailable";click("Shortest Path settings");assert(host.shown);openError=nil
 for _,frame in ipairs(frames) do assert(frame.text ~= "RestedXP settings", "left-click settings must have no RestedXP-specific shortcut") end
-local mapOpens=0
-ToggleWorldMap=function()mapOpens=mapOpens+1;WorldMapFrame={IsShown=function()return true end}end
-click("Open world map");assert(mapOpens==1 and not host.shown)
-addon.Options.Open("other");click("Open world map");assert(mapOpens==1)
+for _,frame in ipairs(frames) do
+    assert(frame.text~="Open world map", "Other addons must not contain a world-map shortcut")
+end
 addon.Options.Open("map");local allocation=#frames
 click("Diamond  v");click("Compass")
 assert(host.shown and not sliders[6].parent.shown)

@@ -1,5 +1,29 @@
 # Group Compass — Project Memory
 
+## December 1 — 0.14.8 remove map shortcut and publish checkpoint
+
+Tony requested removing Open world map from Other addons, then commit and push all
+current work. Removed that button and now-unused handler branch; remaining three
+provider links compact upward. Includes outstanding one-line/inline waypoint UI
+changes. Earlier native appearance/arrival and Deneb conversion gates remain open.
+
+## December 1 — 0.14.7 one line and inline waypoint list
+
+Tony rejects wrapped/separate centered lines and inner saved-list scrolling.
+Saved labels now explicitly LEFT, one non-wrapping name/zone/coordinates line in
+normal highlight font with buttons below. Saved list is a plain Frame under the
+options body, dynamically sized for all points; footer/Permanent section follows.
+Permanent rows also have one name/coordinate line with checkbox/Navigate below.
+Only the outer shared page scrolls. Native appearance remains to be checked.
+
+## December 1 — 0.14.6 readable waypoint management
+
+Saved rows now use450px wrapped name and separate location/owner line with actions
+below; viewport three94px rows. Add waypoints groups creation and Keep after arrival
+with explicit two-button scope. Saved waypoints groups the other-addon checkbox,
+scope text and saved list. Permanent names widen/wrap and coordinates are visible.
+Only presentation changes; native visual verification remains open.
+
 ## November 30 — 0.14.5 keep after arrival
 
 Tony clarified the distinction is retention after arriving, with manual deletion.

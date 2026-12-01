@@ -1,5 +1,12 @@
 # BlizzVision for WoW Classic Era/Hardcore and Forever
 
+**Readable waypoint rows:** one left-aligned name/location line with
+Edit, Navigate and Remove directly below. All saved rows are inline; only the
+main options page scrolls. **Add waypoints** groups the creation fields
+and Keep after arrival. **Saved waypoints** groups the other-addon filter and list;
+its explanation identifies that it filters our list, compass and quick menu.
+Permanent locations also use a single name/coordinates line with controls below.
+
 **Keep after arrival:** in **Waypoints & help**, check **Keep after arrival
 (remove manually)** before **Add Waypoint** or **Save my location**. The point
 survives reaching it and reload; remove it manually when finished. Unchecked
@@ -7,7 +14,7 @@ uses TomTom's normal arrival removal. Existing BlizzVision points at the exact
 same name/location can be converted by adding again with the checkbox checked.
 The command equivalent is `/blizzvision waypoint keep Arathi Highlands 27.1 58.8 Deneb Walker - First Aid Books`.
 
-**0.14.5 waypoint management:** the quick menu has **Manage waypoints**, which
+**0.14.8 waypoint management:** the quick menu has **Manage waypoints**, which
 opens **Waypoints & help**. **Recalculate this route** retries the active destination;
 **Clear waypoint route** stops only our active route without deleting saved points.
 Permanent locations are always listed on the waypoint page with a checkbox for
@@ -39,7 +46,7 @@ saved preferences, waypoints, minimap placement and route integration are retain
 The installed folder/TOC and SavedVariables keep the internal **GroupCompass**
 identity for compatibility. Install only the packaged **GroupCompass** folder;
 BlizzVision is its displayed name. Do not install a second copy under another
-folder. The release archive is **BlizzVision-0.14.5.zip**.
+folder. The release archive is **BlizzVision-0.14.8.zip**.
 
 **0.13.8 PvP icon retry:** unresolved player/class metadata is retried on the
 existing class-icon driver, so late data can draw a badge without selecting that
@@ -108,7 +115,8 @@ Use the persistent left-side pages: **Compass**, **Markers**, **Waypoints & help
 are inline on Markers. Waypoints and threat settings now stay in this window;
 `/gcthreat` selects its page. Right-click the icon to see members and TomTom
 points directly under headings, with no category drilldown. Long lists scroll.
-Open world map, TomTom settings and other provider links live in Other addons.
+TomTom settings, Shortest Path settings and route diagnostics live in Other addons.
+The world-map shortcut was removed; open the map with your normal map key.
 [Design, research and requested threat additions](docs/UI_REDESIGN.md).
 Existing threat behavior is preserved; alarms, an attacker strip and per-distance
 appearance controls are documented next-phase work, not part of this release.
@@ -239,7 +247,7 @@ before treating the prototype as a supported addon.
    The final path must be `Interface/AddOns/GroupCompass/GroupCompass.toc`.
    Copy the addon folder, not this entire project.
 2. Fully restart the client after installing or updating the manifest. Enable
-   BlizzVision in AddOns. You should see `BlizzVision 0.14.5 loaded` in chat.
+   BlizzVision in AddOns. You should see `BlizzVision 0.14.8 loaded` in chat.
 3. Use `/blizzvision demo` to toggle simulated members, even while solo. They stay
    at fixed world locations, so turning your character moves their labels and
    walking changes the distances. `/blizzvision demo reset` places new samples.

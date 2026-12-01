@@ -5,9 +5,11 @@ local routeText, stopButton, showAddonWaypoints, keepAfterArrival
 local editor, editName, editTitle, editLocation, editStatus, editingID, selectedIcon
 local iconButtons = {}
 local currentIconButton, sourceText, helpText, saveLocationButton, addWaypointButton
+local rowHeight, listWidth = 56, 450
+local permanentSection, permanentHeight
 local function label(parent, value, x, y, template)
     local text = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    text:SetPoint("TOPLEFT", x, y); text:SetText(value); return text
+    text:SetPoint("TOPLEFT", x, y); text:SetJustifyH("LEFT"); text:SetText(value); return text
 end
 local function button(parent, title, width, x, y, click)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -26,23 +28,29 @@ function ui.Refresh()
     addWaypointButton:SetEnabled(tomtom)
     routeText:SetText(addon.Routing.Status())
     stopButton:SetEnabled(addon.Routing.CanStop())
-    content:SetHeight(math.max(1, #points * 30))
+    content:SetHeight(math.max(1, #points * rowHeight))
+    local footer = 496 + #points * rowHeight
+    countText:SetPoint("TOPLEFT", 24, -footer)
+    stopButton:SetPoint("TOPLEFT", 348, -footer + 6)
+    routeText:SetPoint("TOPLEFT", 24, -footer - 30)
+    if permanentSection then permanentSection:SetPoint("TOPLEFT", 0, -footer - 70) end
+    panel:SetHeight(footer + 70 + (permanentHeight or 6))
     for _, row in ipairs(rows) do row:Hide() end
     for index, point in ipairs(points) do
         local row = rows[index]
         if not row then
             row = CreateFrame("Frame", nil, content); rows[index] = row
-            row:SetSize(378, 28); row:SetPoint("TOPLEFT", 0, -(index - 1) * 30)
-            row.text = label(row, "", 0, -6); row.text:SetWidth(142); row.text:SetWordWrap(false)
+            row:SetSize(listWidth, rowHeight); row:SetPoint("TOPLEFT", 0, -(index - 1) * rowHeight)
+            row.text = label(row, "", 0, -2, "GameFontHighlight"); row.text:SetWidth(listWidth); row.text:SetHeight(18); row.text:SetWordWrap(false)
             row:EnableMouse(true)
-            row.edit = button(row, "Edit", 50, 145, 0, function() ui.Edit(row.point.id) end)
-            row.navigate = button(row, "Navigate", 82, 201, 0, function()
+            row.edit = button(row, "Edit", 50, 0, -24, function() ui.Edit(row.point.id) end)
+            row.navigate = button(row, "Navigate", 82, 58, -24, function()
                 local _, reason, message = addon.Routing.Start(row.point.id, row.confirmReplace)
                 row.confirmReplace = reason == "replace"
                 row.navigate:SetText(row.confirmReplace and "Replace" or "Navigate")
                 print("BlizzVision: " .. message)
             end)
-            row.remove = button(row, "Remove", 70, 290, 0, function()
+            row.remove = button(row, "Remove", 70, 148, -24, function()
                 local removed, err = addon.Waypoints.Remove(row.point.id)
                 if not removed and err then print("BlizzVision: " .. err) end
             end)
@@ -62,7 +70,9 @@ function ui.Refresh()
         end
         row.point = point
         row.edit:SetEnabled(not point.readOnly); row.remove:SetEnabled(not point.readOnly)
-        row.text:SetText(string.format("%s  (%.1f, %.1f)", point.label, point.x * 100, point.y * 100))
+        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(point.mapID)
+        row.text:SetText(string.format("%s - %s %.1f, %.1f", point.label,
+            info and info.name or "Map " .. point.mapID, point.x * 100, point.y * 100))
         row:Show()
     end
 end
@@ -137,7 +147,7 @@ end
 function ui.BuildPage(parent)
     if panel then return end
     panel = parent
-    label(panel, "How to add a waypoint", 24, -16, "GameFontNormal")
+    label(panel, "Add waypoints", 24, -16, "GameFontNormalLarge")
     helpText = label(panel, "", 24, -40); helpText:SetWidth(402); helpText:SetHeight(48)
     local visibility = label(panel, "Face the point with your character. Points behind you or in another world won't show on the bar.", 24, -92)
     visibility:SetWidth(402); visibility:SetHeight(30)
@@ -184,9 +194,11 @@ function ui.BuildPage(parent)
     end)
     keepAfterArrival:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     keepAfterArrival:SetScript("OnHide", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
-    sourceText = label(panel, "", 24, -310); sourceText:SetWidth(402); sourceText:SetHeight(30)
+    local keepHelp = label(panel, "Applies to both Save my location and Add Waypoint above.", 24, -308)
+    keepHelp:SetWidth(listWidth); keepHelp:SetHeight(24)
+    label(panel, "Saved waypoints", 24, -346, "GameFontNormalLarge")
     showAddonWaypoints = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-    showAddonWaypoints:SetSize(24, 24); showAddonWaypoints:SetPoint("TOPLEFT", 24, -340)
+    showAddonWaypoints:SetSize(24, 24); showAddonWaypoints:SetPoint("TOPLEFT", 24, -372)
     label(showAddonWaypoints, "Show waypoints from other addons", 27, -6)
     showAddonWaypoints:SetScript("OnClick", function(self)
         addon.Waypoints.SetShowAddonWaypoints(self:GetChecked())
@@ -198,20 +210,20 @@ function ui.BuildPage(parent)
     end)
     showAddonWaypoints:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
     showAddonWaypoints:SetScript("OnHide", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
-    local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 24, -370); scroll:SetSize(378, 110)
-    content = CreateFrame("Frame", nil, scroll); content:SetSize(378, 1); scroll:SetScrollChild(content)
-    countText = label(panel, "", 24, -496); countText:SetWidth(266); countText:SetWordWrap(false)
-    stopButton = button(panel, "Stop route", 125, 300, -490, function()
+    local filterHelp = label(panel, "Includes points created by Questie, Books Forever and other addons. Filters the list below, our compass and quick menu; deletes nothing.", 24, -400)
+    filterHelp:SetWidth(listWidth); filterHelp:SetHeight(36)
+    sourceText = label(panel, "", 24, -440); sourceText:SetWidth(listWidth); sourceText:SetHeight(30)
+    content = CreateFrame("Frame", nil, panel); content:SetPoint("TOPLEFT", 24, -480); content:SetSize(listWidth, 1)
+    countText = label(panel, "", 24, -782); countText:SetWidth(266); countText:SetWordWrap(false)
+    stopButton = button(panel, "Stop route", 125, 348, -776, function()
         local _, message = addon.Routing.Stop(); print("BlizzVision: " .. message)
     end)
-    routeText = label(panel, "", 24, -526); routeText:SetWidth(402); routeText:SetHeight(28)
-    panel:SetHeight(580)
+    routeText = label(panel, "", 24, -812); routeText:SetWidth(listWidth); routeText:SetHeight(28)
+    panel:SetHeight(862)
     if addon.PermanentWaypoints then
-        local permanent = CreateFrame("Frame", nil, panel)
-        permanent:SetPoint("TOPLEFT", 0, -572); permanent:SetSize(518, 1)
-        local height = addon.PermanentWaypoints.BuildPage(permanent)
-        if height then panel:SetHeight(572 + height) end
+        permanentSection = CreateFrame("Frame", nil, panel)
+        permanentSection:SetSize(518, 1)
+        permanentHeight = addon.PermanentWaypoints.BuildPage(permanentSection)
     end
     panel:SetScript("OnShow", ui.Refresh)
     panel:SetScript("OnHide", function()

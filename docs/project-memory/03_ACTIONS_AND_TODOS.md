@@ -1,5 +1,25 @@
 # Active Actions and TODOs — Group Compass
 
+## December 1 — verify0.14.8 Other addons
+
+Reload > Other addons: no Open world map button; remaining Shortest Path settings,
+TomTom settings and route report links should work. Earlier waypoint/arrival native
+gates stay open; removal does not affect the normal map key or other addons.
+
+## December 1 — verify inline waypoint page0.14.7
+
+Reload; confirm single LEFT-aligned name/location lines with controls below, no
+inner saved-list scrollbar, and all rows reachable with the main page scrollbar.
+Add/remove/filter points and verify footer/Permanent position and preserved actions.
+This supersedes0.14.6 wrapping/three-row viewport expectations. Native OPEN.
+
+## December 1 — verify readable waypoint page0.14.6
+
+Reload and inspect long saved/Permanent names, separate zone/coordinates and actions
+without overlap, three-row saved-list scrolling and whole-page scroll reachability.
+Confirm Add/Keep scope vs Saved/other-addon filtering is clear; test existing CRUD,
+navigation and checkbox behavior. Offline checks pass; native appearance OPEN.
+
 ## November 30 — verify keep after arrival0.14.5
 
 Reload; Keep after arrival checked must retain both pasted and current-location

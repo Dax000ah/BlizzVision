@@ -222,26 +222,19 @@ local function createPanel()
     if threatPage then addon.ThreatAwareness.BuildPage(threatPage) end
     if efficiencyPage then addon.EfficiencyUI.BuildPage(efficiencyPage) end
     text(otherPage, "Other addon controls — hover for help", 24, -18, "GameFontNormal")
-    local otherMessage = text(otherPage, "", 24, -226)
+    local otherMessage = text(otherPage, "", 24, -186)
     otherMessage:SetWidth(440); otherMessage:SetHeight(92)
     local function openOther(kind)
         local ok, err
         if kind == "tomtom" then ok, err = addon.Waypoints.OpenSettings()
-        elseif kind == "map" then
-            if ToggleWorldMap then
-                if not WorldMapFrame or not WorldMapFrame:IsShown() then ToggleWorldMap() end
-                ok = true
-            else err = "World map is unavailable." end
         else ok, err = addon.Routing.OpenSettings(kind == "report" and "report" or "") end
         if ok then panel:Hide() else otherMessage:SetText(err or "Could not open this addon's controls.") end
     end
-    button(otherPage, "Open world map", 250, 24, -56, function() openOther("map") end,
-        "Open the world map. TomTom's map shortcut can add a waypoint; return to Waypoints & help to manage saved points.")
-    button(otherPage, "Shortest Path settings", 250, 24, -96, function() openOther("path") end,
+    button(otherPage, "Shortest Path settings", 250, 24, -56, function() openOther("path") end,
         "Open /path. Guidance controls guide following and Resume guide; Interface controls its own arrow and compass.")
-    button(otherPage, "TomTom settings", 250, 24, -136, function() openOther("tomtom") end,
+    button(otherPage, "TomTom settings", 250, 24, -96, function() openOther("tomtom") end,
         "Open /tomtom. Waypoint Arrow controls its floating arrow without deleting saved points.")
-    button(otherPage, "Route report (diagnostics)", 250, 24, -176, function() openOther("report") end,
+    button(otherPage, "Route report (diagnostics)", 250, 24, -136, function() openOther("report") end,
         "Open /path report to troubleshoot planning and drawing. It does not change the route or send a report automatically.")
     button(panel, "Show minimap icon", 164, 18, -610, options.ShowMinimapIcon,
         "Restore only our cyan minimap icon at the lower-right. Button collectors may apply hiding again later.")

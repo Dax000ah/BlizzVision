@@ -1,5 +1,21 @@
 # Design Brief and Decisions — Group Compass
 
+## December 1 — one scrolling surface for waypoints
+
+Follow Tony's corrected layout: single left-aligned line then controls, saved
+rows inline in the existing options page rather than nested scrolling. List height
+and following footer/Permanent section derive from the visible point count on
+existing Refresh. Explicit left alignment fixes the default centered FontString
+layout visible in the screenshot. Retain full hover details and all data/actions.
+
+## December 1 — waypoint labels before actions
+
+Use full saved-row width for wrapped name/location instead of a142px truncated
+column beside three buttons. Move actions below the metadata and enlarge viewport
+to three rows. Permanent rows widen names and expose coordinates. Group creation
+and retention separately from saved-list filtering, with visible scope text next
+to each checkbox. Reuse existing frames/handlers/data; no navigation/provider change.
+
 ## November 28 — one waypoint management page
 
 Permanent catalog controls now live inside Waypoints & help, below the existing

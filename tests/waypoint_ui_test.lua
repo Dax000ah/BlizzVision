@@ -37,7 +37,8 @@ addon.Waypoints.Initialize()
 addon.Waypoints.OnChanged = function() addon.WaypointUI.Refresh() end
 local function region()
     local r = {SetPoint = function() end, SetText = function(self, text) self.text = text end,
-        SetWidth = function() end, SetWordWrap = function() end, SetHeight=function() end,
+        SetJustifyH = function(self,v) self.justify=v end,
+        SetWidth = function(self,v) self.width=v end, SetWordWrap = function(self,v) self.wrap=v end, SetHeight=function(self,v) self.height=v end,
         SetSize=function() end, SetTexture=function(self,path) self.path=path end, SetVertexColor=function() end}
     regions[#regions+1]=r; return r
 end
@@ -46,7 +47,7 @@ CreateFrame = function(kind, name, parent)
     frames[#frames+1] = f; if name then _G[name] = f end
     f.SetSize = function(self,w,h) self.width,self.height = w,h end
     f.SetHeight = function(self,h) self.height = h end
-    f.SetPoint = function() end; f.CreateFontString = region
+    f.SetPoint = function(self,...) self.anchor={...} end; f.CreateFontString = region
     f.CreateTexture = function(self) self.texture=region(); return self.texture end
     f.SetBackdropBorderColor = function(self,...) self.border={...} end
     f.SetFocus = function(self) self.focus=true end; f.ClearFocus = function(self) self.focus=false end
@@ -136,8 +137,19 @@ assert(#points==2 and points[2].name=="Pasted camp" and not waypointInput.focus 
 assert(points[2].keep==true,'pasted waypoint forwards keep-after-arrival')
 local listUpdated
 for _,region in ipairs(regions) do
-    if region.text and region.text:find("Pasted camp  (55.5, 66.6)",1,true) then listUpdated = true end
+    if region.text=="[T2] Pasted camp - Test zone 55.5, 66.6" then
+        listUpdated = region.width==450 and not region.wrap and region.height==18 and region.justify=="LEFT"
+    end
 end
+for _,frame in ipairs(frames)do assert(not(frame.kind=="ScrollFrame" and frame.parent==page),'saved list must use only the options page scrolling') end
+local activeRow
+for _,frame in ipairs(frames)do if frame.point and frame.navigate and frame.point.id==points[2].id then activeRow=frame end end
+assert(activeRow and activeRow.parent.parent==page and activeRow.parent.height==#points*56,'inline list height grows to show all entries')
+local preserved=points
+points={};addon.WaypointUI.Refresh()
+assert(activeRow.parent.height==1 and page.height==572,'empty/filtered list shrinks page and following footer')
+points=preserved;addon.WaypointUI.Refresh()
+assert(activeRow.parent.height==#points*56 and page.height==572+#points*56,'restoring points reflows the main page')
 assert(listUpdated and #addon.Waypoints.Sample()==2 and attempts==2, "creation refreshes the list and markers without starting a route")
 waypointInput:SetText("12 34 By Enter"); waypointInput.scripts.OnEnterPressed()
 assert(#points==3 and points[3].name=="By Enter")

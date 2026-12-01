@@ -1,5 +1,37 @@
 # Class-icon failure capture 0.11.23 — native Forever verification
 
+## 0.14.8 Other addons without world-map shortcut
+
+Real options-page composition regression asserts no Open world map button exists
+and exercises remaining Shortest Path settings, TomTom settings and report links.
+Native: reload > Other addons, verify those three links and no map shortcut.
+Earlier waypoint0.14.7 visual/arrival gates remain open independently.
+
+## 0.14.7 single-line waypoint rows; no inner scroll box
+
+Offline checks require one left-aligned non-wrapping saved name/zone/coordinates
+line, no saved-list ScrollFrame, and inline container height following the point
+count. Permanent name/coordinates are also one line with controls below. Existing
+CRUD/keep/filter/navigation tests remain active. Native OPEN: reload, inspect
+one-line labels/buttons below, main-page-only scrolling and reachability of every
+saved and Permanent row. Add/delete/filter points and confirm footer/Permanent
+section follows the changed list size. Full labels/owner details remain in hover
+tooltips for unusually long entries. Native font appearance is not established
+by offline layout assertions.
+
+## 0.14.6 readable waypoint rows and control scope
+
+Offline: saved row title width450/wrap/28px, independent zone/coordinates line,
+and permanent title width294/wrap/28px with visible coordinates. Existing editing,
+navigation, deletion, keep/filter toggles and hosted-page tests remain active.
+Native OPEN: reload; inspect long names (Deneb, GearQuest, Dalaran) and locations
+at normal/small screen scales. Confirm buttons below saved names do not overlap
+details, the saved-list viewport shows three94px rows, both scrollbars reach all
+entries, and Permanent check/Navigate rows show names and coordinates. Add waypoints
+must clearly contain Keep after arrival; Saved waypoints must group the other-addon
+filter with its scope explanation. Toggle/add/edit/remove/navigation behavior and
+selection persistence must stay unchanged. No native pass claimed by offline tests.
+
 ## 0.14.5 keep user waypoints after arrival
 
 Offline coverage verifies checkbox propagation for paste and current location,
